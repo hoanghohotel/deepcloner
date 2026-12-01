@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -26,11 +26,11 @@ jobs:
           REG_VER="$(python3 -c "import json; print('v' + json.load(open('adapters/registry.json'))['version'])")"
           test "$TAG" = "$REG_VER"
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '22'
 
@@ -71,6 +71,20 @@ jobs:
           Path('dist/RELEASE_NOTES.md').write_text(notes, encoding='utf-8')
           PY
 
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: deepcloner-${{ github.ref_name }}-dist
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+            dist/distribution-manifest.json
+            dist/sbom.cdx.json
+            dist/RELEASE_MANIFEST.json
+            dist/RELEASE_NOTES.md
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Create Draft GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -79,6 +93,8 @@ jobs:
             dist/*.zip \
             dist/SHA256SUMS.txt \
             dist/distribution-manifest.json \
+            dist/sbom.cdx.json \
+            dist/RELEASE_MANIFEST.json \
             --draft \
             --title "DeepCloner ${GITHUB_REF_NAME}" \
             --notes-file dist/RELEASE_NOTES.md

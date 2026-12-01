@@ -18,7 +18,7 @@ class UniversalInstallerTests(unittest.TestCase):
         self.tmp.cleanup()
     def test_all_paths_unique_after_dedup(self):
         plan = m.build_plan(list(m.TARGETS), self.root, 'project')
-        self.assertEqual(len(plan), 10)
+        self.assertEqual(len(plan), 11)
         self.assertIn('amp', plan[self.root/'.agents/skills/deepcloner'])
     def test_install_doctor(self):
         plan = m.build_plan(['codex','claude','gemini','opencode','amp'],self.root,'project')

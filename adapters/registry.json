@@ -164,6 +164,19 @@
       "project_markers": [".grok"],
       "invocation": "/deepcloner <URL> (Grok Build CLI only)",
       "live_discovery": "NOT_TESTED"
+    },
+    "antigravity": {
+      "display_name": "Antigravity",
+      "classification": "agent_skill",
+      "archive_name": "deepcloner-antigravity-skill.zip",
+      "manifest_path": ".agent/skills/deepcloner/SKILL.md",
+      "skill_dir": ".agent/skills/deepcloner",
+      "user_skill_dir": ".gemini/antigravity/skills/deepcloner",
+      "archive_skill_dir": ".agent/skills/deepcloner",
+      "executable": "agy",
+      "project_markers": [".agent", ".gemini/antigravity"],
+      "invocation": "/deepcloner <URL>",
+      "live_discovery": "NOT_TESTED"
     }
   }
 }
