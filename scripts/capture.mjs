@@ -20,8 +20,8 @@ const page = await context.newPage();
 const resources=[];
 page.on('response', r => {
   const u = new URL(r.url());
-  if (/token|signature|secret|key|auth|session|credential/i.test(u.search)) u.search='[REDACTED]';
-  resources.push({url:u.toString(),status:r.status(),type:r.request().resourceType(),contentType:r.headers()['content-type']||''});
+  if (!['http:', 'https:'].includes(u.protocol) || resources.length >= 3000) return;
+  resources.push({url:u.origin+u.pathname,status:r.status(),type:r.request().resourceType(),contentType:r.headers()['content-type']||''});
 });
 try {
   await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:30000});
@@ -36,18 +36,19 @@ try {
   await page.waitForTimeout(400);
   const data=await page.evaluate(()=>{
     const clean=(s)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,200);
+    const safeUrl = raw => { try {const u=new URL(raw,location.href);return /^https?:$/.test(u.protocol)?u.origin+u.pathname:'';} catch{return '';} };
     const sel='header,nav,main,aside,button,a,input,[role="dialog"],[role="menu"],[role="tab"],h1,h2,h3';
     return {
       title:document.title,
       finalURL:location.origin+location.pathname,
       headings:[...document.querySelectorAll('h1,h2,h3')].map(n=>({tag:n.tagName,text:clean(n.innerText)})).slice(0,250),
-      links:[...new Set([...document.querySelectorAll('a[href]')].map(a=>a.href.split('#')[0]))].slice(0,1000),
+      links:[...new Set([...document.querySelectorAll('a[href]')].map(a=>safeUrl(a.href)).filter(Boolean))].slice(0,1000),
       elements:[...document.querySelectorAll(sel)].slice(0,600).map(el=>{
         const r=el.getBoundingClientRect(),s=getComputedStyle(el);
         return {tag:el.tagName,role:el.getAttribute('role'),text:clean(el.innerText||el.getAttribute('aria-label')),box:{x:r.x,y:r.y,width:r.width,height:r.height},style:{fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing,color:s.color,backgroundColor:s.backgroundColor,padding:s.padding,margin:s.margin,gap:s.gap,borderRadius:s.borderRadius,display:s.display,position:s.position,overflow:s.overflow}};
       }),
       fonts:[...document.fonts].map(f=>({family:f.family,style:f.style,weight:f.weight,status:f.status})),
-      images:[...document.images].map(i=>({src:i.currentSrc?i.currentSrc.split('?')[0]:'',width:i.naturalWidth,height:i.naturalHeight})).slice(0,1000),
+      images:[...document.images].map(i=>({src:i.currentSrc?safeUrl(i.currentSrc):'',width:i.naturalWidth,height:i.naturalHeight})).slice(0,1000),
       scrollHeight:document.documentElement.scrollHeight
     };
   });

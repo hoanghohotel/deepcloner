@@ -1,3 +1,13 @@
+## [1.5.3] — Stability & Security audit candidate — 2026-12-01
+
+- Hardened evidence verification: reject invalid mode, malformed route records, empty selective scope, non-boolean completion flags, non-PNG evidence and incorrect pixel diffs.
+- Safer installer: retain upgrade backups, refuse unrelated skill directories, delegate legacy installer to the universal implementation. Legacy entry point no longer creates Gemini slash-command files automatically.
+- Strip query/fragment/userinfo from automated capture URL metadata; cap resource records. Screenshot, paths and visible text still require manual privacy review.
+- Harden malformed AI output checks; assign explicit supported task IDs.
+- Keep Ubuntu 24.04 pinned; move GitHub Actions to v6, add OS-specific installer and unpacked Chromium extension smoke jobs, require them in the gate.
+- Add regression tests, Dependabot for Actions, and audit documentation.
+- Candidate only: new GitHub checks, real activeTab capture, Firefox native extension, real devices, live AI host discovery, full website fidelity and security scanners remain unverified. See AUDIT-1.5.3.md.
+
 ## CI add-on for v1.5.2 (separate package, not v1.6.0)
 
 - Added GitHub Actions for core tests, extension packaging, and actual browser fixture tests; extension API in popup test is mocked.

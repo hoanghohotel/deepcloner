@@ -1,6 +1,6 @@
-# DeepCloner Universal Installer 1.5.2 — 简体中文指南
+# DeepCloner Universal Installer 1.5.3 — 简体中文指南
 
-**安装器 1.5.2** 用于部署 **DeepCloner Agent Skill 1.5.1**。它不会安装 Codex/Claude/Gemini 程序，也不会注册原生插件市场。安装器本身无需 API Key 或联网。
+**安装器 1.5.3** 用于部署 **DeepCloner Agent Skill 1.5.3**。它不会安装 Codex/Claude/Gemini 程序，也不会注册原生插件市场。安装器本身无需 API Key 或联网。
 
 ## 要求
 
@@ -50,4 +50,7 @@ python universal_installer.py doctor --platform codex,claude,gemini,opencode --p
 - **没有权限：** 选择可写项目目录，不要无故提升为管理员。
 - **插件 ZIP 无效：** 此安装器提供的是 Agent Skill，不是原生 marketplace plugin。
 
-安装器完全离线运行，不读取密码、Cookies、网页证据或自动上传文件。i18n、Blueprint、Web AI Bridge 功能沿用 1.5.1。
+安装器完全离线运行，不读取密码、Cookies、网页证据或自动上传文件。i18n、Blueprint、Web AI Bridge 功能沿用 1.5.3。
+
+
+1.5.3 升级时保留 `.deepcloner-backup-*` 备份。旧版 `install.py` 使用同一安全安装器，不再自动生成 Gemini 斜杠命令。删除备份前，请先移出技能发现目录。

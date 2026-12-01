@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPTS=ROOT/'scripts'
@@ -22,8 +23,9 @@ class VerificationTests(unittest.TestCase):
             run=Path(temp)/'run'
             subprocess.run([sys.executable,str(SCRIPTS/'plan.py'),'https://example.com','--out',str(run)],check=True,capture_output=True)
             manifest=json.loads((run/'manifest.json').read_text())
-            for f in ('ref.png','local.png','diff.png','report.md'):
-                (run/f).write_bytes(b'test-data')
+            for f, color in [('ref.png','white'), ('local.png','white'), ('diff.png','black')]:
+                Image.new('RGB',(8,8),color).save(run/f)
+            (run/'report.md').write_text('Fixture only')
             manifest['report']='report.md'
             manifest['routes']=[{'path':'/','archetype':'landing','status':'VERIFIED','referenceScreenshot':'ref.png','localScreenshot':'local.png','diffScreenshot':'diff.png','interactionTest':'PASS','responsiveTest':'PASS','visualReview':'PASS'}]
             (run/'manifest.json').write_text(json.dumps(manifest))

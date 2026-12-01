@@ -11,7 +11,9 @@ spec.loader.exec_module(m)
 class UniversalInstallerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
+        # Canonicalize the trusted temp root, just as the installer CLI does.
+        # macOS can expose temporary directories via /var -> /private/var.
+        self.root = Path(self.tmp.name).resolve()
     def tearDown(self):
         self.tmp.cleanup()
     def test_all_paths_unique_after_dedup(self):
@@ -60,6 +62,30 @@ class UniversalInstallerTests(unittest.TestCase):
         except OSError:self.skipTest('symlinks unsupported')
         with self.assertRaises(RuntimeError):
             m.install_plan(m.build_plan(['cursor'],self.root,'project'),ROOT,True,False)
+    def test_symlink_parent_rejected(self):
+        outside = self.root / 'outside'
+        outside.mkdir()
+        link = self.root / '.cursor'
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks unsupported')
+        plan = m.build_plan(['cursor'], self.root, 'project')
+        with self.assertRaises(RuntimeError):
+            m.install_plan(plan, ROOT, True, False)
+        self.assertFalse((outside / 'skills').exists())
+    def test_canonical_project_root(self):
+        # Simulate a system-provided alias for a trusted temporary root.
+        actual = self.root / 'actual'
+        actual.mkdir()
+        alias = self.root / 'alias'
+        try:
+            alias.symlink_to(actual, target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks unsupported')
+        plan = m.build_plan(['codex'], alias.resolve(), 'project')
+        m.install_plan(plan, ROOT, False, False)
+        self.assertTrue((actual / '.agents/skills/deepcloner/SKILL.md').is_file())
     def test_detect_project_markers(self):
         (self.root/'.opencode').mkdir()
         (self.root/'CLAUDE.md').write_text('test')

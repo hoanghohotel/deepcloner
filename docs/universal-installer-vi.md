@@ -1,6 +1,6 @@
-# DeepCloner Universal Installer 1.5.2 — Hướng dẫn tiếng Việt
+# DeepCloner Universal Installer 1.5.3 — Hướng dẫn tiếng Việt
 
-**Bộ cài 1.5.2** cài **DeepCloner Agent Skill 1.5.1** vào thư mục agent. Nó không tự cài chương trình Codex/Claude/Gemini và không đăng ký plugin marketplace. Không cần API key hay Internet.
+**Bộ cài 1.5.3** cài **DeepCloner Agent Skill 1.5.3** vào thư mục agent. Nó không tự cài chương trình Codex/Claude/Gemini và không đăng ký plugin marketplace. Không cần API key hay Internet.
 
 ## Điều kiện
 
@@ -51,4 +51,7 @@ Cài tất cả đường dẫn đã hỗ trợ: `python universal_installer.py 
 - **Skill chưa hiện:** đóng/mở lại phiên agent, kiểm tra quyền và đường dẫn skill theo phiên bản ứng dụng.
 - **Plugin archive invalid:** dùng gói plugin native của nền tảng; bộ cài này tạo *Agent Skills*, không tạo marketplace plugin.
 
-Bộ cài chạy offline, không đọc mật khẩu, cookie, dữ liệu khảo sát hay tự tải dữ liệu lên cloud. Toàn bộ quy tắc i18n, Blueprint và Web AI Bridge giữ nguyên từ v1.5.1.
+Bộ cài chạy offline, không đọc mật khẩu, cookie, dữ liệu khảo sát hay tự tải dữ liệu lên cloud. Toàn bộ quy tắc i18n, Blueprint và Web AI Bridge giữ nguyên từ v1.5.3.
+
+
+Bản 1.5.3 giữ lại bản sao `.deepcloner-backup-*` khi nâng cấp. `install.py` dùng cùng cơ chế an toàn, không tự tạo lệnh Gemini slash command. Di chuyển bản sao ra khỏi thư mục phát hiện skill trước khi xóa.
