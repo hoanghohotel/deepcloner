@@ -9,22 +9,30 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.1283,
-      "pixelMismatchRatio": 0.7821,
-      "ssim": 0.5528,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0088,
+      "pixelMismatchRatio": 0.0184,
+      "ssim": 0.9507,
       "components": {
         "loginForm": {
-          "meanNormalizedDiff": 0.266,
-          "pixelMismatchRatio": 0.5454,
-          "ssim": 0.1136
+          "screenshotBox": {
+            "x": 574,
+            "y": 154,
+            "width": 292,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.0678,
+          "pixelMismatchRatio": 0.163,
+          "ssim": 0.7819
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
-      "status": "FAIL",
-      "reason": "visual_threshold_exceeded"
+      "status": "PASS",
+      "reason": null
     },
     {
       "profile": "desktop-chromium",
@@ -34,34 +42,60 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.1924,
-      "pixelMismatchRatio": 0.8498,
-      "ssim": 0.1337,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.081,
+      "pixelMismatchRatio": 0.2244,
+      "ssim": 0.622,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0473,
-          "pixelMismatchRatio": 0.9708,
-          "ssim": 0.094
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.015,
+          "pixelMismatchRatio": 0.0542,
+          "ssim": 0.8331
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0486,
-          "pixelMismatchRatio": 0.9963,
-          "ssim": 0.0859
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
         },
         "productCards": {
-          "meanNormalizedDiff": 0.1083,
-          "pixelMismatchRatio": 0.4426,
-          "ssim": -0.0288
+          "screenshotBox": {
+            "x": 190,
+            "y": 154,
+            "width": 505,
+            "height": 240
+          },
+          "meanNormalizedDiff": 0.1187,
+          "pixelMismatchRatio": 0.3786,
+          "ssim": 0.4778
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.0739,
-          "pixelMismatchRatio": 0.9299,
-          "ssim": 0.0301
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 900
+          },
+          "meanNormalizedDiff": 0.0649,
+          "pixelMismatchRatio": 0.1891,
+          "ssim": 0.8152
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -74,34 +108,60 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.0874,
-      "pixelMismatchRatio": 0.234,
-      "ssim": 0.3961,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0799,
+      "pixelMismatchRatio": 0.2234,
+      "ssim": 0.6208,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0171,
-          "pixelMismatchRatio": 0.0582,
-          "ssim": 0.2197
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0157,
+          "pixelMismatchRatio": 0.0559,
+          "ssim": 0.8289
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0146,
-          "pixelMismatchRatio": 0.0398,
-          "ssim": 0.3264
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
         },
         "productCards": {
-          "meanNormalizedDiff": 0.092,
-          "pixelMismatchRatio": 0.353,
-          "ssim": 0.0336
+          "screenshotBox": {
+            "x": 190,
+            "y": 154,
+            "width": 505,
+            "height": 240
+          },
+          "meanNormalizedDiff": 0.0866,
+          "pixelMismatchRatio": 0.3423,
+          "ssim": 0.4857
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.0723,
-          "pixelMismatchRatio": 0.1962,
-          "ssim": 0.4584
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 900
+          },
+          "meanNormalizedDiff": 0.0659,
+          "pixelMismatchRatio": 0.1888,
+          "ssim": 0.8111
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -114,34 +174,60 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.2153,
-      "pixelMismatchRatio": 0.3735,
-      "ssim": 0.0083,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.1726,
+      "pixelMismatchRatio": 0.3303,
+      "ssim": 0.6027,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0166,
-          "pixelMismatchRatio": 0.0543,
-          "ssim": 0.2142
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0152,
+          "pixelMismatchRatio": 0.0525,
+          "ssim": 0.8201
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0146,
-          "pixelMismatchRatio": 0.0398,
-          "ssim": 0.3264
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
         },
         "productDetail": {
-          "meanNormalizedDiff": 0.2233,
-          "pixelMismatchRatio": 0.4729,
-          "ssim": -0.0811
+          "screenshotBox": {
+            "x": 189,
+            "y": 154,
+            "width": 1062,
+            "height": 619
+          },
+          "meanNormalizedDiff": 0.1441,
+          "pixelMismatchRatio": 0.3934,
+          "ssim": 0.4959
         },
         "footer": {
-          "meanNormalizedDiff": 0.7974,
-          "pixelMismatchRatio": 0.9818,
-          "ssim": -0.005
+          "screenshotBox": {
+            "x": 0,
+            "y": 813,
+            "width": 1440,
+            "height": 87
+          },
+          "meanNormalizedDiff": 0.7985,
+          "pixelMismatchRatio": 0.9817,
+          "ssim": 0.1689
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -154,34 +240,60 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.0536,
-      "pixelMismatchRatio": 0.1538,
-      "ssim": 0.8103,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.047,
+      "pixelMismatchRatio": 0.0749,
+      "ssim": 0.8354,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0131,
-          "pixelMismatchRatio": 0.0473,
-          "ssim": 0.3519
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.011,
+          "pixelMismatchRatio": 0.0432,
+          "ssim": 0.8713
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0154,
-          "pixelMismatchRatio": 0.0434,
-          "ssim": 0.3981
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0138,
+          "pixelMismatchRatio": 0.0416,
+          "ssim": 0.9044
         },
         "shoppingCart": {
-          "meanNormalizedDiff": 0.0423,
-          "pixelMismatchRatio": 0.164,
-          "ssim": 0.1151
+          "screenshotBox": {
+            "x": 65,
+            "y": 114,
+            "width": 1310,
+            "height": 432
+          },
+          "meanNormalizedDiff": 0.0228,
+          "pixelMismatchRatio": 0.0598,
+          "ssim": 0.8195
         },
         "footer": {
-          "meanNormalizedDiff": 0.1651,
-          "pixelMismatchRatio": 0.2255,
-          "ssim": 0.58
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.2287,
+          "pixelMismatchRatio": 0.2775,
+          "ssim": 0.6372
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -194,39 +306,71 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.0399,
-      "pixelMismatchRatio": 0.0657,
-      "ssim": 0.8133,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0477,
+      "pixelMismatchRatio": 0.0734,
+      "ssim": 0.8487,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0121,
-          "pixelMismatchRatio": 0.0449,
-          "ssim": 0.3632
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0096,
+          "pixelMismatchRatio": 0.0392,
+          "ssim": 0.8832
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0146,
-          "pixelMismatchRatio": 0.0406,
-          "ssim": 0.4077
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0129,
+          "pixelMismatchRatio": 0.039,
+          "ssim": 0.9043
         },
         "shoppingCart": {
-          "meanNormalizedDiff": 0.0215,
-          "pixelMismatchRatio": 0.0586,
-          "ssim": 0.1156
+          "screenshotBox": {
+            "x": 65,
+            "y": 114,
+            "width": 1310,
+            "height": 432
+          },
+          "meanNormalizedDiff": 0.0212,
+          "pixelMismatchRatio": 0.0566,
+          "ssim": 0.8361
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.0266,
-          "pixelMismatchRatio": 0.047,
-          "ssim": 0.0502
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 900
+          },
+          "meanNormalizedDiff": 0.059,
+          "pixelMismatchRatio": 0.085,
+          "ssim": 0.8332
         },
         "footer": {
-          "meanNormalizedDiff": 0.1827,
-          "pixelMismatchRatio": 0.2121,
-          "ssim": 0.5102
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.2371,
+          "pixelMismatchRatio": 0.2741,
+          "ssim": 0.6888
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -239,39 +383,71 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.0498,
-      "pixelMismatchRatio": 0.0849,
-      "ssim": 0.8189,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0633,
+      "pixelMismatchRatio": 0.1047,
+      "ssim": 0.8256,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0181,
-          "pixelMismatchRatio": 0.0562,
-          "ssim": 0.3202
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0137,
+          "pixelMismatchRatio": 0.0463,
+          "ssim": 0.8531
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0154,
-          "pixelMismatchRatio": 0.0434,
-          "ssim": 0.3981
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0135,
+          "pixelMismatchRatio": 0.0399,
+          "ssim": 0.9016
         },
         "loginForm": {
-          "meanNormalizedDiff": 0.0319,
-          "pixelMismatchRatio": 0.0791,
-          "ssim": 0.0599
+          "screenshotBox": {
+            "x": 95,
+            "y": 214,
+            "width": 1250,
+            "height": 466
+          },
+          "meanNormalizedDiff": 0.0423,
+          "pixelMismatchRatio": 0.0996,
+          "ssim": 0.8483
         },
         "checkoutForms": {
-          "meanNormalizedDiff": 0.0261,
-          "pixelMismatchRatio": 0.0672,
-          "ssim": 0.0815
+          "screenshotBox": {
+            "x": 80,
+            "y": 114,
+            "width": 1280,
+            "height": 566
+          },
+          "meanNormalizedDiff": 0.0359,
+          "pixelMismatchRatio": 0.0886,
+          "ssim": 0.851
         },
         "footer": {
-          "meanNormalizedDiff": 0.2109,
-          "pixelMismatchRatio": 0.258,
-          "ssim": -0.0179
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.2658,
+          "pixelMismatchRatio": 0.315,
+          "ssim": 0.6177
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -284,34 +460,60 @@
         1440,
         900
       ],
+      "dpr": 1.0,
       "meanNormalizedDiff": 0.0461,
-      "pixelMismatchRatio": 0.0752,
-      "ssim": 0.816,
+      "pixelMismatchRatio": 0.0732,
+      "ssim": 0.8367,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0171,
-          "pixelMismatchRatio": 0.0542,
-          "ssim": 0.3117
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0154,
+          "pixelMismatchRatio": 0.0517,
+          "ssim": 0.8449
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0154,
-          "pixelMismatchRatio": 0.0434,
-          "ssim": 0.3981
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0138,
+          "pixelMismatchRatio": 0.0416,
+          "ssim": 0.9044
         },
         "checkoutForms": {
-          "meanNormalizedDiff": 0.0539,
-          "pixelMismatchRatio": 0.0838,
-          "ssim": 0.5566
+          "screenshotBox": {
+            "x": 65,
+            "y": 114,
+            "width": 1310,
+            "height": 702
+          },
+          "meanNormalizedDiff": 0.0541,
+          "pixelMismatchRatio": 0.0813,
+          "ssim": 0.8232
         },
         "footer": {
-          "meanNormalizedDiff": 0.0296,
-          "pixelMismatchRatio": 0.0591,
-          "ssim": 0.0418
+          "screenshotBox": {
+            "x": 0,
+            "y": 816,
+            "width": 1440,
+            "height": 84
+          },
+          "meanNormalizedDiff": 0.0278,
+          "pixelMismatchRatio": 0.0564,
+          "ssim": 0.8239
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -324,29 +526,49 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.0423,
-      "pixelMismatchRatio": 0.0688,
-      "ssim": 0.794,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0384,
+      "pixelMismatchRatio": 0.0641,
+      "ssim": 0.8459,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0157,
-          "pixelMismatchRatio": 0.0504,
-          "ssim": 0.2954
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.014,
+          "pixelMismatchRatio": 0.0478,
+          "ssim": 0.8553
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0146,
-          "pixelMismatchRatio": 0.0398,
-          "ssim": 0.3264
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
         },
         "footer": {
-          "meanNormalizedDiff": 0.1786,
-          "pixelMismatchRatio": 0.2157,
-          "ssim": 0.5525
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.1587,
+          "pixelMismatchRatio": 0.1926,
+          "ssim": 0.6682
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -359,19 +581,27 @@
         1440,
         900
       ],
-      "meanNormalizedDiff": 0.2251,
-      "pixelMismatchRatio": 0.2739,
-      "ssim": -0.1085,
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.271,
+      "pixelMismatchRatio": 0.8291,
+      "ssim": 0.6996,
       "components": {
         "loginForm": {
-          "meanNormalizedDiff": 0.2483,
-          "pixelMismatchRatio": 0.4362,
-          "ssim": 0.0299
+          "screenshotBox": {
+            "x": 574,
+            "y": 154,
+            "width": 292,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.1268,
+          "pixelMismatchRatio": 0.3017,
+          "ssim": 0.6577
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -384,19 +614,27 @@
         1640,
         2360
       ],
-      "meanNormalizedDiff": 0.1174,
-      "pixelMismatchRatio": 0.7636,
-      "ssim": 0.6586,
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.0997,
+      "pixelMismatchRatio": 0.1958,
+      "ssim": 0.8659,
       "components": {
         "loginForm": {
-          "meanNormalizedDiff": 0.0263,
-          "pixelMismatchRatio": 0.5322,
-          "ssim": 0.2332
+          "screenshotBox": {
+            "x": 246,
+            "y": 248,
+            "width": 1148,
+            "height": 424
+          },
+          "meanNormalizedDiff": 0.1182,
+          "pixelMismatchRatio": 0.2797,
+          "ssim": 0.8439
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -409,19 +647,60 @@
         1640,
         2360
       ],
-      "meanNormalizedDiff": 0.2472,
-      "pixelMismatchRatio": 0.8491,
-      "ssim": 0.0227,
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.2026,
+      "pixelMismatchRatio": 0.3688,
+      "ssim": 0.5585,
       "components": {
-        "loginForm": {
-          "meanNormalizedDiff": 0.0332,
-          "pixelMismatchRatio": 0.5317,
-          "ssim": 0.0977
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0241,
+          "pixelMismatchRatio": 0.0557,
+          "ssim": 0.8457
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0223,
+          "pixelMismatchRatio": 0.0476,
+          "ssim": 0.9029
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 30,
+            "y": 308,
+            "width": 1580,
+            "height": 480
+          },
+          "meanNormalizedDiff": 0.1475,
+          "pixelMismatchRatio": 0.3275,
+          "ssim": 0.5556
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 2360
+          },
+          "meanNormalizedDiff": 0.2159,
+          "pixelMismatchRatio": 0.4275,
+          "ssim": 0.5652
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -434,39 +713,49 @@
         1640,
         2360
       ],
-      "meanNormalizedDiff": 0.169,
-      "pixelMismatchRatio": 0.34,
-      "ssim": 0.0576,
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.1992,
+      "pixelMismatchRatio": 0.3708,
+      "ssim": 0.5647,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0242,
-          "pixelMismatchRatio": 0.0507,
-          "ssim": 0.1791
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0246,
+          "pixelMismatchRatio": 0.0565,
+          "ssim": 0.8426
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0152,
-          "pixelMismatchRatio": 0.0222,
-          "ssim": 0.1926
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0223,
+          "pixelMismatchRatio": 0.0476,
+          "ssim": 0.9029
         },
         "productCards": {
-          "meanNormalizedDiff": 0.0438,
-          "pixelMismatchRatio": 0.1745,
-          "ssim": 0.0216
-        },
-        "menuDrawer": {
-          "meanNormalizedDiff": 0.1273,
-          "pixelMismatchRatio": 0.4782,
-          "ssim": 0.3314
-        },
-        "footer": {
-          "meanNormalizedDiff": 0.1602,
-          "pixelMismatchRatio": 0.3916,
-          "ssim": 0.0257
+          "screenshotBox": {
+            "x": 30,
+            "y": 308,
+            "width": 1580,
+            "height": 480
+          },
+          "meanNormalizedDiff": 0.1373,
+          "pixelMismatchRatio": 0.3428,
+          "ssim": 0.5554
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -479,34 +768,60 @@
         1640,
         2360
       ],
-      "meanNormalizedDiff": 0.1956,
-      "pixelMismatchRatio": 0.3132,
-      "ssim": 0.0853,
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.1614,
+      "pixelMismatchRatio": 0.2574,
+      "ssim": 0.7667,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0242,
-          "pixelMismatchRatio": 0.0507,
-          "ssim": 0.179
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0219,
+          "pixelMismatchRatio": 0.0552,
+          "ssim": 0.844
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0152,
-          "pixelMismatchRatio": 0.0222,
-          "ssim": 0.1924
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0223,
+          "pixelMismatchRatio": 0.0476,
+          "ssim": 0.9029
         },
         "productDetail": {
-          "meanNormalizedDiff": 0.2898,
-          "pixelMismatchRatio": 0.4303,
-          "ssim": 0.086
+          "screenshotBox": {
+            "x": 30,
+            "y": 308,
+            "width": 1580,
+            "height": 762
+          },
+          "meanNormalizedDiff": 0.0595,
+          "pixelMismatchRatio": 0.2541,
+          "ssim": 0.7774
         },
         "footer": {
-          "meanNormalizedDiff": 0.3786,
-          "pixelMismatchRatio": 0.9407,
-          "ssim": -0.1236
+          "screenshotBox": {
+            "x": 0,
+            "y": 1150,
+            "width": 980,
+            "height": 298
+          },
+          "meanNormalizedDiff": 0.7992,
+          "pixelMismatchRatio": 0.9903,
+          "ssim": 0.2072
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -519,34 +834,60 @@
         1640,
         2360
       ],
-      "meanNormalizedDiff": 0.0594,
-      "pixelMismatchRatio": 0.0978,
-      "ssim": 0.7447,
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.0591,
+      "pixelMismatchRatio": 0.096,
+      "ssim": 0.849,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0242,
-          "pixelMismatchRatio": 0.0507,
-          "ssim": 0.179
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0178,
+          "pixelMismatchRatio": 0.0511,
+          "ssim": 0.8751
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0152,
-          "pixelMismatchRatio": 0.0222,
-          "ssim": 0.1924
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0234,
+          "pixelMismatchRatio": 0.054,
+          "ssim": 0.8945
         },
         "shoppingCart": {
-          "meanNormalizedDiff": 0.0548,
-          "pixelMismatchRatio": 0.113,
-          "ssim": 0.0612
+          "screenshotBox": {
+            "x": 0,
+            "y": 228,
+            "width": 1640,
+            "height": 948
+          },
+          "meanNormalizedDiff": 0.0554,
+          "pixelMismatchRatio": 0.1197,
+          "ssim": 0.7913
         },
         "footer": {
-          "meanNormalizedDiff": 0.0005,
-          "pixelMismatchRatio": 0.0012,
-          "ssim": 0.981
+          "screenshotBox": {
+            "x": 0,
+            "y": 2062,
+            "width": 1640,
+            "height": 298
+          },
+          "meanNormalizedDiff": 0.2777,
+          "pixelMismatchRatio": 0.3382,
+          "ssim": 0.6169
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -559,19 +900,27 @@
         1082,
         2402
       ],
-      "meanNormalizedDiff": 0.1611,
-      "pixelMismatchRatio": 0.6206,
-      "ssim": 0.6318,
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.1101,
+      "pixelMismatchRatio": 0.2223,
+      "ssim": 0.8202,
       "components": {
         "loginForm": {
-          "meanNormalizedDiff": 0.0327,
-          "pixelMismatchRatio": 0.7831,
-          "ssim": 0.2986
+          "screenshotBox": {
+            "x": 163,
+            "y": 326,
+            "width": 756,
+            "height": 556
+          },
+          "meanNormalizedDiff": 0.1344,
+          "pixelMismatchRatio": 0.319,
+          "ssim": 0.8272
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -584,34 +933,60 @@
         1082,
         2402
       ],
-      "meanNormalizedDiff": 0.1073,
-      "pixelMismatchRatio": 0.3201,
-      "ssim": 0.1705,
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.1053,
+      "pixelMismatchRatio": 0.317,
+      "ssim": 0.7604,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0383,
-          "pixelMismatchRatio": 0.0505,
-          "ssim": 0.1151
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.0409,
+          "pixelMismatchRatio": 0.0825,
+          "ssim": 0.7888
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0053,
-          "pixelMismatchRatio": 0.0056,
-          "ssim": 0.2016
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.0469,
+          "pixelMismatchRatio": 0.0759,
+          "ssim": 0.8263
         },
         "productCards": {
-          "meanNormalizedDiff": 0.1144,
-          "pixelMismatchRatio": 0.5061,
-          "ssim": 0.0222
+          "screenshotBox": {
+            "x": 39,
+            "y": 415,
+            "width": 1003,
+            "height": 1987
+          },
+          "meanNormalizedDiff": 0.1298,
+          "pixelMismatchRatio": 0.3979,
+          "ssim": 0.7347
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.1045,
-          "pixelMismatchRatio": 0.4029,
-          "ssim": 0.0388
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 2402
+          },
+          "meanNormalizedDiff": 0.1053,
+          "pixelMismatchRatio": 0.317,
+          "ssim": 0.7604
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -624,34 +999,60 @@
         1082,
         2402
       ],
-      "meanNormalizedDiff": 0.0982,
-      "pixelMismatchRatio": 0.2958,
-      "ssim": -0.0311,
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0973,
+      "pixelMismatchRatio": 0.2945,
+      "ssim": 0.7684,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0383,
-          "pixelMismatchRatio": 0.0505,
-          "ssim": 0.1151
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.042,
+          "pixelMismatchRatio": 0.0844,
+          "ssim": 0.7838
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0053,
-          "pixelMismatchRatio": 0.0056,
-          "ssim": 0.2016
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.0469,
+          "pixelMismatchRatio": 0.0759,
+          "ssim": 0.8263
         },
         "productCards": {
-          "meanNormalizedDiff": 0.0857,
-          "pixelMismatchRatio": 0.3883,
-          "ssim": 0.0426
+          "screenshotBox": {
+            "x": 39,
+            "y": 415,
+            "width": 1003,
+            "height": 1987
+          },
+          "meanNormalizedDiff": 0.1192,
+          "pixelMismatchRatio": 0.3683,
+          "ssim": 0.749
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.0685,
-          "pixelMismatchRatio": 0.2966,
-          "ssim": 0.0857
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 2402
+          },
+          "meanNormalizedDiff": 0.0973,
+          "pixelMismatchRatio": 0.2945,
+          "ssim": 0.7684
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -664,34 +1065,49 @@
         1082,
         2402
       ],
-      "meanNormalizedDiff": 0.2405,
-      "pixelMismatchRatio": 0.598,
-      "ssim": 0.0556,
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0501,
+      "pixelMismatchRatio": 0.2129,
+      "ssim": 0.8175,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0383,
-          "pixelMismatchRatio": 0.0505,
-          "ssim": 0.1151
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.0421,
+          "pixelMismatchRatio": 0.0788,
+          "ssim": 0.7687
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0053,
-          "pixelMismatchRatio": 0.0056,
-          "ssim": 0.2016
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.0469,
+          "pixelMismatchRatio": 0.0759,
+          "ssim": 0.8263
         },
         "productDetail": {
-          "meanNormalizedDiff": 0.4141,
-          "pixelMismatchRatio": 0.6803,
-          "ssim": 0.151
-        },
-        "footer": {
-          "meanNormalizedDiff": 0.2666,
-          "pixelMismatchRatio": 0.9053,
-          "ssim": -0.0833
+          "screenshotBox": {
+            "x": 39,
+            "y": 415,
+            "width": 1003,
+            "height": 1987
+          },
+          "meanNormalizedDiff": 0.0572,
+          "pixelMismatchRatio": 0.26,
+          "ssim": 0.8236
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -704,34 +1120,60 @@
         1082,
         2402
       ],
-      "meanNormalizedDiff": 0.0957,
-      "pixelMismatchRatio": 0.1622,
-      "ssim": 0.7051,
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0976,
+      "pixelMismatchRatio": 0.1626,
+      "ssim": 0.7374,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0383,
-          "pixelMismatchRatio": 0.0505,
-          "ssim": 0.1151
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.0346,
+          "pixelMismatchRatio": 0.0775,
+          "ssim": 0.8251
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0053,
-          "pixelMismatchRatio": 0.0056,
-          "ssim": 0.2016
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.052,
+          "pixelMismatchRatio": 0.0914,
+          "ssim": 0.8082
         },
         "shoppingCart": {
-          "meanNormalizedDiff": 0.0534,
-          "pixelMismatchRatio": 0.1157,
-          "ssim": 0.1694
+          "screenshotBox": {
+            "x": 0,
+            "y": 310,
+            "width": 1082,
+            "height": 1530
+          },
+          "meanNormalizedDiff": 0.064,
+          "pixelMismatchRatio": 0.1336,
+          "ssim": 0.7545
         },
         "footer": {
-          "meanNormalizedDiff": 0.0641,
-          "pixelMismatchRatio": 0.1215,
-          "ssim": 0.0966
+          "screenshotBox": {
+            "x": 0,
+            "y": 1958,
+            "width": 1082,
+            "height": 444
+          },
+          "meanNormalizedDiff": 0.2831,
+          "pixelMismatchRatio": 0.3649,
+          "ssim": 0.5731
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -744,19 +1186,27 @@
         1170,
         2532
       ],
-      "meanNormalizedDiff": 0.1627,
-      "pixelMismatchRatio": 0.5758,
-      "ssim": 0.6441,
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.1161,
+      "pixelMismatchRatio": 0.2341,
+      "ssim": 0.8133,
       "components": {
         "loginForm": {
-          "meanNormalizedDiff": 0.0477,
-          "pixelMismatchRatio": 0.9624,
-          "ssim": 0.0889
+          "screenshotBox": {
+            "x": 177,
+            "y": 372,
+            "width": 819,
+            "height": 636
+          },
+          "meanNormalizedDiff": 0.1328,
+          "pixelMismatchRatio": 0.3159,
+          "ssim": 0.8362
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -769,34 +1219,60 @@
         1170,
         2532
       ],
-      "meanNormalizedDiff": 0.1074,
-      "pixelMismatchRatio": 0.322,
-      "ssim": 0.177,
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.1066,
+      "pixelMismatchRatio": 0.3226,
+      "ssim": 0.7783,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0355,
-          "pixelMismatchRatio": 0.0465,
-          "ssim": 0.1526
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0492,
+          "pixelMismatchRatio": 0.0842,
+          "ssim": 0.7951
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0015,
-          "pixelMismatchRatio": 0.0034,
-          "ssim": 0.9526
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0488,
+          "pixelMismatchRatio": 0.0809,
+          "ssim": 0.8368
         },
         "productCards": {
-          "meanNormalizedDiff": 0.1085,
-          "pixelMismatchRatio": 0.459,
-          "ssim": -0.0233
+          "screenshotBox": {
+            "x": 45,
+            "y": 474,
+            "width": 1080,
+            "height": 2058
+          },
+          "meanNormalizedDiff": 0.1321,
+          "pixelMismatchRatio": 0.4101,
+          "ssim": 0.7577
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.0974,
-          "pixelMismatchRatio": 0.3456,
-          "ssim": -0.0081
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 2532
+          },
+          "meanNormalizedDiff": 0.1066,
+          "pixelMismatchRatio": 0.3226,
+          "ssim": 0.7783
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -809,34 +1285,60 @@
         1170,
         2532
       ],
-      "meanNormalizedDiff": 0.0919,
-      "pixelMismatchRatio": 0.2863,
-      "ssim": -0.0124,
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0987,
+      "pixelMismatchRatio": 0.2969,
+      "ssim": 0.7821,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0355,
-          "pixelMismatchRatio": 0.0465,
-          "ssim": 0.1526
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0502,
+          "pixelMismatchRatio": 0.0858,
+          "ssim": 0.79
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0015,
-          "pixelMismatchRatio": 0.0034,
-          "ssim": 0.9526
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0488,
+          "pixelMismatchRatio": 0.0809,
+          "ssim": 0.8368
         },
         "productCards": {
-          "meanNormalizedDiff": 0.0806,
-          "pixelMismatchRatio": 0.3304,
-          "ssim": -0.0306
+          "screenshotBox": {
+            "x": 45,
+            "y": 474,
+            "width": 1080,
+            "height": 2058
+          },
+          "meanNormalizedDiff": 0.1213,
+          "pixelMismatchRatio": 0.3756,
+          "ssim": 0.7647
         },
         "menuDrawer": {
-          "meanNormalizedDiff": 0.0668,
-          "pixelMismatchRatio": 0.2472,
-          "ssim": 0.013
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 2532
+          },
+          "meanNormalizedDiff": 0.0987,
+          "pixelMismatchRatio": 0.2969,
+          "ssim": 0.7821
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -849,34 +1351,49 @@
         1170,
         2532
       ],
-      "meanNormalizedDiff": 0.2616,
-      "pixelMismatchRatio": 0.5504,
-      "ssim": 0.0724,
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0338,
+      "pixelMismatchRatio": 0.0956,
+      "ssim": 0.8252,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0355,
-          "pixelMismatchRatio": 0.0465,
-          "ssim": 0.1526
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0441,
+          "pixelMismatchRatio": 0.0833,
+          "ssim": 0.7773
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0015,
-          "pixelMismatchRatio": 0.0034,
-          "ssim": 0.9526
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0488,
+          "pixelMismatchRatio": 0.0809,
+          "ssim": 0.8368
         },
         "productDetail": {
-          "meanNormalizedDiff": 0.4141,
-          "pixelMismatchRatio": 0.6002,
-          "ssim": 0.1225
-        },
-        "footer": {
-          "meanNormalizedDiff": 0.278,
-          "pixelMismatchRatio": 0.8807,
-          "ssim": 0.1876
+          "screenshotBox": {
+            "x": 45,
+            "y": 474,
+            "width": 1080,
+            "height": 2058
+          },
+          "meanNormalizedDiff": 0.0355,
+          "pixelMismatchRatio": 0.1055,
+          "ssim": 0.8332
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"
@@ -889,34 +1406,60 @@
         1170,
         2532
       ],
-      "meanNormalizedDiff": 0.0785,
-      "pixelMismatchRatio": 0.143,
-      "ssim": 0.7728,
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0806,
+      "pixelMismatchRatio": 0.1444,
+      "ssim": 0.7456,
       "components": {
         "header": {
-          "meanNormalizedDiff": 0.0355,
-          "pixelMismatchRatio": 0.0467,
-          "ssim": 0.1524
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0363,
+          "pixelMismatchRatio": 0.0836,
+          "ssim": 0.8317
         },
         "navigation": {
-          "meanNormalizedDiff": 0.0016,
-          "pixelMismatchRatio": 0.0038,
-          "ssim": 0.9458
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0543,
+          "pixelMismatchRatio": 0.0973,
+          "ssim": 0.8189
         },
         "shoppingCart": {
-          "meanNormalizedDiff": 0.0493,
-          "pixelMismatchRatio": 0.1102,
-          "ssim": 0.165
+          "screenshotBox": {
+            "x": 0,
+            "y": 354,
+            "width": 1170,
+            "height": 1749
+          },
+          "meanNormalizedDiff": 0.0666,
+          "pixelMismatchRatio": 0.1322,
+          "ssim": 0.7599
         },
         "footer": {
-          "meanNormalizedDiff": 0.0643,
-          "pixelMismatchRatio": 0.1264,
-          "ssim": 0.1185
+          "screenshotBox": {
+            "x": 0,
+            "y": 2103,
+            "width": 1170,
+            "height": 429
+          },
+          "meanNormalizedDiff": 0.1742,
+          "pixelMismatchRatio": 0.2441,
+          "ssim": 0.6584
         }
       },
       "thresholds": {
         "maxMeanDiff": 0.05,
-        "minSsim": 0.9
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
       },
       "status": "FAIL",
       "reason": "visual_threshold_exceeded"

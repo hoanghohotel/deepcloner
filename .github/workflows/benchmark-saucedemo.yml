@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   benchmark-functional-visual:
-    name: SauceDemo E2E, i18n & Component Visual Gate
+    name: SauceDemo Simultaneous E2E, i18n & Visual Gate
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -40,7 +40,7 @@ jobs:
         run: |
           npm --prefix examples/01-saucedemo/app run test:syntax
           python scripts/check_i18n.py --dir examples/01-saucedemo/app/src/locales --source-locale en
-      - name: Build pinned upstream reference (saucelabs/sample-app-web@ea55cbf) for simultaneous capture
+      - name: Build pinned upstream reference (saucelabs/sample-app-web@ea55cbf)
         run: |
           git clone --depth 1 https://github.com/saucelabs/sample-app-web.git "$RUNNER_TEMP/saucedemo-ref"
           cd "$RUNNER_TEMP/saucedemo-ref"
@@ -48,15 +48,15 @@ jobs:
           git checkout ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
           npm ci --ignore-scripts
           npm run build
-      - name: Run Playwright E2E (Chromium + WebKit), component diffs & strict gate
+      - name: Run simultaneous dual-server Playwright E2E (Chromium + WebKit) & component diffs
         run: |
           python -m pip install --no-cache-dir Pillow==11.1.0 playwright==1.57.0
           python -m playwright install --with-deps chromium webkit
-          python examples/01-saucedemo/tests/run_benchmark_qa.py
+          python examples/01-saucedemo/tests/run_benchmark_qa.py --ref-dir "$RUNNER_TEMP/saucedemo-ref"
           python - <<'PY'
           import json, sys
-          gate = json.loads(open("examples/01-saucedemo/quality-gate.json", encoding="utf-8").read())
-          print("Benchmark Quality Gate:", json.dumps(gate, indent=2))
+          gate = json.loads(open("examples/01-saucedemo/visual-functional-gate.json", encoding="utf-8").read())
+          print("Visual/Functional Gate:", json.dumps(gate, indent=2))
           if gate.get("overallStatus") != "PASS":
               sys.exit(1)
           PY
@@ -65,15 +65,13 @@ jobs:
         with:
           name: benchmark-saucedemo-evidence
           path: |
-            examples/01-saucedemo/quality-gate.json
+            examples/01-saucedemo/visual-functional-gate.json
             examples/01-saucedemo/COMPONENT_DIFF_REPORT.json
-            examples/01-saucedemo/REPAIR_HISTORY.json
             examples/01-saucedemo/ASSET_MANIFEST.json
             examples/01-saucedemo/EVIDENCE_COMPLETENESS_REPORT.md
-            examples/01-saucedemo/VISUAL_FIDELITY_REPORT.md
+            examples/01-saucedemo/evidence/evidence-completeness.json
             examples/01-saucedemo/evidence/visual-diff-summary.json
-            examples/01-saucedemo/evidence/screenshots/reconstructed/
-            examples/01-saucedemo/evidence/screenshots/diffs/
+            examples/01-saucedemo/evidence/screenshots/live-run/
           if-no-files-found: warn
           retention-days: 14
 
@@ -192,7 +190,7 @@ jobs:
     needs: [benchmark-functional-visual, benchmark-a11y, benchmark-lighthouse]
     runs-on: ubuntu-24.04
     steps:
-      - name: Require all SauceDemo benchmark checks to pass
+      - name: Require all SauceDemo benchmark jobs to pass
         env:
           FUNC: ${{ needs.benchmark-functional-visual.result }}
           A11Y: ${{ needs.benchmark-a11y.result }}

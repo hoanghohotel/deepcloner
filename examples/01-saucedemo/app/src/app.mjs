@@ -171,62 +171,66 @@ function renderLoginPage() {
     : '';
 
   return `
-    <div class="login_page">
-      <header class="login_topbar">
-        <div class="login_topbar_spacer"></div>
-        <h1 class="login_logo">${esc(t('login.title'))}</h1>
-        <div class="login_topbar_locale">${renderLocaleSwitcher()}</div>
+    <div class="login_container">
+      <header class="login_logo">
+        <h1 class="login_logo_text">${esc(t('login.title'))}</h1>
       </header>
       <main id="main-content" class="login_wrapper">
         <div class="login_wrapper-inner">
-          <form id="login-form" class="login-box" novalidate>
-            <div class="form_group">
-              <label class="sr-only" for="user-name">${esc(t('login.usernameLabel'))}</label>
-              <input
-                id="user-name"
-                name="user-name"
-                type="text"
-                class="input_error form_input${errorMessage ? ' error' : ''}"
-                placeholder="${esc(t('login.usernamePlaceholder'))}"
-                data-test="username"
-                autocomplete="username"
-                autocapitalize="none"
-                autocorrect="off"
-              >
+          <div class="form_column">
+            <div class="login-box">
+              <form id="login-form" novalidate>
+                <div class="form_group">
+                  <label class="sr-only" for="user-name">${esc(t('login.usernameLabel'))}</label>
+                  <input
+                    id="user-name"
+                    name="user-name"
+                    type="text"
+                    class="input_error form_input${errorMessage ? ' error' : ''}"
+                    placeholder="${esc(t('login.usernamePlaceholder'))}"
+                    data-test="username"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    autocorrect="off"
+                  >
+                </div>
+                <div class="form_group">
+                  <label class="sr-only" for="password">${esc(t('login.passwordLabel'))}</label>
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="input_error form_input${errorMessage ? ' error' : ''}"
+                    placeholder="${esc(t('login.passwordPlaceholder'))}"
+                    data-test="password"
+                    autocomplete="current-password"
+                  >
+                </div>
+                <div class="error-message-container${errorMessage ? ' error' : ''}"${errorMessage ? ' role="alert" aria-live="polite"' : ''}>
+                  ${errorMessage ? `
+                    <h2 data-test="error">${esc(errorMessage)}</h2>
+                    <button type="button" class="error-button" data-test="error-button" data-action="dismiss-login-error" aria-label="${esc(t('login.dismissError'))}">×</button>
+                  ` : ''}
+                </div>
+                <button type="submit" id="login-button" name="login-button" class="submit-button btn_action" data-test="login-button">
+                  ${esc(t('login.submit'))}
+                </button>
+              </form>
             </div>
-            <div class="form_group">
-              <label class="sr-only" for="password">${esc(t('login.passwordLabel'))}</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                class="input_error form_input${errorMessage ? ' error' : ''}"
-                placeholder="${esc(t('login.passwordPlaceholder'))}"
-                data-test="password"
-                autocomplete="current-password"
-              >
-            </div>
-            ${errorMessage ? `
-              <div class="error-message-container error" role="alert" aria-live="polite">
-                <h2 data-test="error">${esc(errorMessage)}</h2>
-                <button type="button" class="error-button" data-test="error-button" data-action="dismiss-login-error" aria-label="${esc(t('login.dismissError'))}">×</button>
-              </div>
-            ` : ''}
-            <button type="submit" id="login-button" name="login-button" class="submit-button btn_action" data-test="login-button">
-              ${esc(t('login.submit'))}
-            </button>
-          </form>
+          </div>
         </div>
         <section class="login_credentials_wrap" aria-label="${esc(t('login.acceptedUsernames'))}">
-          <div class="login_credentials">
-            <h2>${esc(t('login.acceptedUsernames'))}</h2>
-            <ul class="credentials_list">
-              ${ACCEPTED_USERS.map((u) => `<li><code>${esc(u)}</code></li>`).join('')}
-            </ul>
-          </div>
-          <div class="login_password">
-            <h2>${esc(t('login.passwordHintTitle'))}</h2>
-            <code>secret_sauce</code>
+          <div class="login_credentials_wrap-inner">
+            <div class="login_credentials">
+              <h2>${esc(t('login.acceptedUsernames'))}</h2>
+              <ul class="credentials_list">
+                ${ACCEPTED_USERS.map((u) => `<li>${esc(u)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="login_password">
+              <h2>${esc(t('login.passwordHintTitle'))}</h2>
+              <div>secret_sauce</div>
+            </div>
           </div>
         </section>
       </main>

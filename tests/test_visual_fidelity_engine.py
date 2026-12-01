@@ -1,6 +1,7 @@
 """Negative and positive regression tests for DeepCloner Full Fidelity engines."""
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -71,11 +72,11 @@ class VisualFidelityEngineTests(unittest.TestCase):
         self.assertEqual(res["status"], "FAIL")
         self.assertEqual(res["reason"], "wrong_browser_engine")
 
-    def test_excessive_visual_diff_and_incorrect_layout_fail(self):
+    def test_dpr_scaling_and_excessive_visual_diff_fail(self):
         orig = self.root / "orig.png"
         recon = self.root / "recon.png"
-        Image.new("RGB", (100, 100), (255, 255, 255)).save(orig)
-        Image.new("RGB", (100, 100), (20, 20, 20)).save(recon)
+        Image.new("RGB", (300, 300), (255, 255, 255)).save(orig)
+        Image.new("RGB", (300, 300), (20, 20, 20)).save(recon)
         res = component_visual_diff.compare_screen_pair(
             profile_id="iphone",
             actual_engine="webkit",
@@ -83,25 +84,73 @@ class VisualFidelityEngineTests(unittest.TestCase):
             original_path=orig,
             reconstructed_path=recon,
             diff_path=self.root / "diff.png",
+            dpr=3.0,
             component_boxes={"header": {"x": 0, "y": 0, "width": 100, "height": 20}},
         )
         self.assertEqual(res["status"], "FAIL")
         self.assertEqual(res["reason"], "visual_threshold_exceeded")
-        self.assertIn("header", res["components"])
+        self.assertEqual(res["components"]["header"]["screenshotBox"], {"x": 0, "y": 0, "width": 300, "height": 60})
 
-        gate = component_visual_diff.evaluate_benchmark_gate(
+        vf_gate = component_visual_diff.evaluate_visual_functional_gate(
             required_pairs=[("iphone", "cart"), ("desktop-chromium", "login")],
             screen_results=[res],
             e2e_results={"iphone": "PASS"},
-            a11y_status="PASS",
             i18n_status="PASS",
-            security_status="PASS",
-            completeness_status="PASS",
-            asset_status="PASS",
         )
-        self.assertEqual(gate["overallStatus"], "FAIL")
-        self.assertIn("desktop-chromium:login", gate["missingPairs"])
-        self.assertIn("iphone:cart", gate["failedScreens"])
+        self.assertEqual(vf_gate["overallStatus"], "FAIL")
+        self.assertIn("desktop-chromium:login", vf_gate["missingPairs"])
+        self.assertIn("iphone:cart", vf_gate["failedScreens"])
+
+    def test_final_gate_passes_when_all_genuine_checks_pass_and_fails_on_missing_or_fail(self):
+        vf = self.root / "vf.json"
+        comp = self.root / "comp.json"
+        asset = self.root / "asset.json"
+        axe = self.root / "axe.json"
+        lhci = self.root / "lhci.json"
+        sec = self.root / "sec.json"
+
+        vf.write_text(json.dumps({"overallStatus": "PASS"}), encoding="utf-8")
+        comp.write_text(json.dumps({"status": "PASS"}), encoding="utf-8")
+        asset.write_text(json.dumps({"status": "PASS"}), encoding="utf-8")
+        axe.write_text(json.dumps({"login": 0, "inventory": 0}), encoding="utf-8")
+        lhci.write_text(json.dumps([{"url": "http://127.0.0.1:4176/"}]), encoding="utf-8")
+        sec.write_text(json.dumps({"overallStatus": "PASS"}), encoding="utf-8")
+
+        passed = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf,
+            completeness_path=comp,
+            asset_manifest_path=asset,
+            axe_report_path=axe,
+            lighthouse_manifest_path=lhci,
+            security_gate_path=sec,
+        )
+        self.assertEqual(passed["overallStatus"], "PASS")
+        self.assertEqual(passed["blockingChecks"], [])
+
+        # Missing security file -> BLOCKED
+        blocked = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf,
+            completeness_path=comp,
+            asset_manifest_path=asset,
+            axe_report_path=axe,
+            lighthouse_manifest_path=lhci,
+            security_gate_path=self.root / "missing-sec.json",
+        )
+        self.assertEqual(blocked["overallStatus"], "BLOCKED")
+        self.assertIn("security", blocked["blockingChecks"])
+
+        # Accessibility violation -> FAIL
+        axe.write_text(json.dumps({"login": 1}), encoding="utf-8")
+        failed = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf,
+            completeness_path=comp,
+            asset_manifest_path=asset,
+            axe_report_path=axe,
+            lighthouse_manifest_path=lhci,
+            security_gate_path=sec,
+        )
+        self.assertEqual(failed["overallStatus"], "FAIL")
+        self.assertIn("accessibility", failed["blockingChecks"])
 
     def test_strict_fidelity_rejects_unobserved_locale_switcher(self):
         bad_html = '<header><select id="locale-switcher"></select></header>'

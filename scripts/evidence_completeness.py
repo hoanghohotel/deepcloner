@@ -13,6 +13,7 @@ REQUIRED_RECORD_FIELDS = (
     "theme",
     "interactionState",
     "viewport",
+    "domTree",
     "domHierarchy",
     "computedStyles",
     "stylesheets",
@@ -26,34 +27,69 @@ REQUIRED_RECORD_FIELDS = (
 )
 
 BROWSER_COLLECTOR_JS = r"""() => {
-  const csBody = getComputedStyle(document.body);
-  const header = document.querySelector('header, .primary_header, .header_container');
-  const mainEl = document.querySelector('main, #inventory_container, .login_wrapper');
-  const footer = document.querySelector('footer, .footer');
-
-  const pickStyle = (el) => {
-    if (!el) return null;
+  const MAX_NODES = 350;
+  const pickElStyle = (el) => {
     const cs = getComputedStyle(el);
     const rect = el.getBoundingClientRect();
+    const before = getComputedStyle(el, '::before');
+    const after = getComputedStyle(el, '::after');
     return {
-      tag: el.tagName.toLowerCase(),
-      id: el.id || null,
-      className: typeof el.className === 'string' ? el.className : null,
       box: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) },
       display: cs.display,
+      position: cs.position,
+      zIndex: cs.zIndex,
       flexDirection: cs.flexDirection,
+      justifyContent: cs.justifyContent,
+      alignItems: cs.alignItems,
       gridTemplateColumns: cs.gridTemplateColumns,
+      gap: cs.gap,
+      padding: cs.padding,
+      margin: cs.margin,
+      border: cs.border,
+      borderRadius: cs.borderRadius,
+      boxShadow: cs.boxShadow,
       backgroundColor: cs.backgroundColor,
+      backgroundImage: cs.backgroundImage !== 'none' ? cs.backgroundImage : '',
       color: cs.color,
       fontFamily: cs.fontFamily,
       fontSize: cs.fontSize,
       fontWeight: cs.fontWeight,
       lineHeight: cs.lineHeight,
-      border: cs.border,
-      boxShadow: cs.boxShadow,
-      backgroundImage: cs.backgroundImage
+      letterSpacing: cs.letterSpacing,
+      pseudoBefore: before && before.content !== 'none' ? before.content : '',
+      pseudoAfter: after && after.content !== 'none' ? after.content : ''
     };
   };
+
+  const domTree = [];
+  const idMap = new WeakMap();
+  let nextId = 1;
+  const walk = (el, parentId) => {
+    if (!el || domTree.length >= MAX_NODES) return;
+    if (el.nodeType !== 1) return;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'script' || tag === 'style' || tag === 'noscript') return;
+    const nodeId = `n${nextId++}`;
+    idMap.set(el, nodeId);
+    domTree.push({
+      nodeId,
+      parentId,
+      tag,
+      id: el.id || '',
+      classes: typeof el.className === 'string' ? el.className.split(/\s+/).filter(Boolean).slice(0, 8) : [],
+      dataTest: el.getAttribute('data-test') || '',
+      style: pickElStyle(el)
+    });
+    for (const child of Array.from(el.children)) {
+      if (domTree.length >= MAX_NODES) break;
+      walk(child, nodeId);
+    }
+  };
+  walk(document.body, null);
+
+  const header = document.querySelector('header, .primary_header, .header_container');
+  const mainEl = document.querySelector('main, #inventory_container, .login_wrapper');
+  const footer = document.querySelector('footer, .footer');
 
   const cssVariables = {};
   const rootStyle = getComputedStyle(document.documentElement);
@@ -99,7 +135,7 @@ BROWSER_COLLECTOR_JS = r"""() => {
     width: s.getAttribute('width') || '',
     height: s.getAttribute('height') || '',
     viewBox: s.getAttribute('viewBox') || '',
-    className: s.getAttribute('class') || ''
+    className: typeof s.className === 'string' ? s.className : (s.getAttribute('class') || '')
   }));
 
   const componentSelectors = {
@@ -126,23 +162,24 @@ BROWSER_COLLECTOR_JS = r"""() => {
 
   const domHierarchy = {
     totalElements: document.querySelectorAll('*').length,
+    capturedNodes: domTree.length,
     title: document.title,
     lang: document.documentElement.getAttribute('lang') || '',
     dir: document.documentElement.getAttribute('dir') || 'ltr',
     headings: Array.from(document.querySelectorAll('h1,h2,h3,.title')).map((h) => h.textContent.trim()).filter(Boolean),
-    buttons: Array.from(document.querySelectorAll('button, input[type="submit"]')).map((b) => (b.textContent || b.value || '').trim()).filter(Boolean),
-    links: Array.from(document.querySelectorAll('a')).map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href') || '' }))
+    buttons: Array.from(document.querySelectorAll('button, input[type="submit"]')).map((b) => (b.textContent || b.value || '').trim()).filter(Boolean)
   };
 
   return {
-    url: location.href,
+    url: location.pathname || '/',
     route: location.pathname || '/',
+    domTree,
     domHierarchy,
     computedStyles: {
-      body: pickStyle(document.body),
-      header: pickStyle(header),
-      main: pickStyle(mainEl),
-      footer: pickStyle(footer)
+      body: pickElStyle(document.body),
+      header: header ? pickElStyle(header) : null,
+      main: mainEl ? pickElStyle(mainEl) : null,
+      footer: footer ? pickElStyle(footer) : null
     },
     stylesheets,
     mediaQueries: Array.from(new Set(mediaQueries)),
@@ -163,11 +200,18 @@ BROWSER_COLLECTOR_JS = r"""() => {
 
 
 def validate_record_completeness(record: dict[str, Any]) -> list[str]:
-    """Return missing or empty required evidence fields for a single state record."""
+    """Validate evidence coverage and correctness for a single state record."""
     missing: list[str] = []
     for field in REQUIRED_RECORD_FIELDS:
         if field not in record or record[field] is None:
             missing.append(field)
+    if isinstance(record.get("domTree"), list):
+        if len(record["domTree"]) == 0:
+            missing.append("domTree.nonEmpty")
+        else:
+            sample = record["domTree"][0]
+            if not sample.get("nodeId") or not isinstance(sample.get("style"), dict):
+                missing.append("domTree.nodeStyle")
     if isinstance(record.get("domHierarchy"), dict):
         if int(record["domHierarchy"].get("totalElements", 0)) <= 0:
             missing.append("domHierarchy.totalElements")
@@ -212,7 +256,6 @@ def evaluate_completeness(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def write_completeness_report(report: dict[str, Any], md_path: Path, json_path: Path | None = None) -> None:
-    """Write machine-readable completeness JSON and markdown report."""
     if json_path is not None:
         json_path.parent.mkdir(parents=True, exist_ok=True)
         json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
@@ -234,6 +277,6 @@ def write_completeness_report(report: dict[str, Any], md_path: Path, json_path: 
                 f"missing {', '.join(item['missingFields'])}"
             )
     else:
-        lines.append("All captured records satisfy required DOM, CSS, font, bounding-box, image, and runtime metadata checks.")
+        lines.append("All captured records satisfy required DOM tree, computed CSS, font, bounding-box, image, and runtime metadata checks.")
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
