@@ -14,8 +14,8 @@ import sys
 import tempfile
 import uuid
 
-VERSION = '1.5.2'
-SKILL_VERSION = '1.5.1'
+VERSION = '1.5.3'
+SKILL_VERSION = '1.5.3'
 MARKER = '.deepcloner-install.json'
 # Shared paths intentionally duplicate for codex and amp: plan deduplicates targets.
 TARGETS = {
@@ -88,7 +88,7 @@ def payload(source: Path, to: Path) -> None:
 def check_sources(source: Path) -> None:
     if not (source / 'SKILL.md').is_file():
         raise RuntimeError(f'Missing SKILL.md in source {source}')
-    if 'name: deepcloner' not in (source / 'SKILL.md').read_text(encoding='utf-8')[:500]:
+    if 'name: deepcloner' not in (source / 'SKILL.md').read_text(encoding='utf-8')[:500].splitlines():
         raise RuntimeError('Unexpected SKILL.md manifest; refusing to install')
 
 
@@ -123,8 +123,10 @@ def safe_dest(dest: Path) -> None:
         raise RuntimeError(f'Refusing symlink target: {dest}')
     if dest.exists() and not dest.is_dir():
         raise RuntimeError(f'Refusing non-directory: {dest}')
-    if dest.exists() and not ((dest / 'SKILL.md').is_file()):
-        raise RuntimeError(f'Refusing unknown directory without SKILL.md: {dest}')
+    if dest.exists():
+        skill = dest / 'SKILL.md'
+        if skill.is_symlink() or not skill.is_file() or 'name: deepcloner' not in skill.read_text(encoding='utf-8')[:500].splitlines():
+            raise RuntimeError(f'Refusing directory without a DeepCloner SKILL.md: {dest}')
     # Parent directory must not be an attacker-controlled symlink.
     for parent in dest.parents:
         if parent.is_symlink():
@@ -159,9 +161,6 @@ def install_plan(plan, source: Path, force: bool, dry_run: bool):
                 dest.rename(backup)
             swaps.append((dest, backup))
             stage.rename(dest)
-        for _, backup in swaps:
-            if backup is not None:
-                shutil.rmtree(backup)
     except Exception:
         for dest, backup in reversed(swaps):
             if dest.is_dir():
@@ -169,10 +168,16 @@ def install_plan(plan, source: Path, force: bool, dry_run: bool):
             if backup and backup.exists():
                 backup.rename(dest)
         raise
+    else:
+        # Retain prior versions on disk. Never roll back committed installs
+        # because deleting a backup failed. Users can remove backups manually.
+        for _, backup in swaps:
+            if backup is not None:
+                print(f'BACKUP retained: {backup}')
     finally:
         for stage in stages:
             if stage.exists():
-                shutil.rmtree(stage)
+                shutil.rmtree(stage, ignore_errors=True)
 
 
 def doctor(plan) -> int:

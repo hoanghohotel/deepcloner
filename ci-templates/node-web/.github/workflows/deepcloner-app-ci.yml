@@ -10,11 +10,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   code-and-contract:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -28,15 +28,15 @@ jobs:
       - name: Dependency security gate
         run: npm audit --audit-level=high
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         profile: [desktop-chromium, desktop-firefox, desktop-webkit, android, iphone, ipad]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -45,7 +45,7 @@ jobs:
       - run: npx --no-install playwright install --with-deps
       - name: Test actual application (no skipped-test placeholder)
         run: npm run test:e2e -- --project=${{ matrix.profile }} --fail-on-flaky-tests
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
           name: e2e-${{ matrix.profile }}
@@ -57,7 +57,7 @@ jobs:
   quality-gate:
     if: ${{ always() }}
     needs: [code-and-contract, e2e]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Fail for failure, cancellation or skipped required jobs
         env:

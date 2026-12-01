@@ -5,21 +5,22 @@ from pathlib import Path
 
 def validate(b,o):
     errors=[]
-    if b.get('metadata',{}).get('schema')!='deepcloner-blueprint/v1':errors.append('bad blueprint schema')
+    if not isinstance(b,dict) or not isinstance(b.get('metadata'),dict) or b['metadata'].get('schema')!='deepcloner-blueprint/v1':return ['bad blueprint schema']
     if not isinstance(o,dict):return ['output must be JSON object']
-    if not isinstance(o.get('taskId'),str) or not o['taskId']:errors.append('missing taskId')
+    if not isinstance(o.get('taskId'),str) or o['taskId'] not in ('inventory','workflows','domain','architecture'):errors.append('unknown taskId')
     if o.get('status')!='DRAFT':errors.append('AI output must remain DRAFT pending human approval')
-    ids={s['evidenceId'] for s in b.get('states',[]) if isinstance(s,dict) and isinstance(s.get('evidenceId'),str)}
+    if not isinstance(b.get('states'),list):return ['blueprint states must be array']
+    ids={s['evidenceId'] for s in b['states'] if isinstance(s,dict) and isinstance(s.get('evidenceId'),str)}
     findings=o.get('findings')
     if not isinstance(findings,list):errors.append('findings must be array');findings=[]
     allowed={'OBSERVED','INFERRED','PROPOSED','UNKNOWN'}
     for i,f in enumerate(findings):
         if not isinstance(f,dict):errors.append(f'finding[{i}] not an object');continue
         if not isinstance(f.get('title'),str):errors.append(f'finding[{i}] has no title')
-        if f.get('classification') not in allowed:errors.append(f'finding[{i}] bad classification')
+        if not isinstance(f.get('classification'),str) or f['classification'] not in allowed:errors.append(f'finding[{i}] bad classification')
         evid=f.get('evidenceIds',[])
         if not isinstance(evid,list):errors.append(f'finding[{i}] evidenceIds must be array');continue
-        if any(x not in ids for x in evid):errors.append(f'finding[{i}] cites unknown evidence')
+        if any(not isinstance(x,str) or x not in ids for x in evid):errors.append(f'finding[{i}] cites unknown evidence')
         if f.get('classification')=='OBSERVED' and not evid:errors.append(f'finding[{i}] OBSERVED requires evidence')
     for k in ('questions','proposals'):
         if not isinstance(o.get(k),list) or not all(isinstance(x,str) for x in o.get(k,[]) if isinstance(o.get(k),list)):errors.append(f'{k} must be string array')

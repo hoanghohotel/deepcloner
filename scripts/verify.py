@@ -1,46 +1,148 @@
 #!/usr/bin/env python3
-"""Fail-closed evidence manifest gate. Not a replacement for visual review."""
-import argparse,json,sys
+"""Validate run evidence, not the truth of manually supplied test/review claims."""
+import argparse
+import json
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
-p=argparse.ArgumentParser();p.add_argument('--run-dir',required=True);p.add_argument('--mode',choices=['foundation','selective','full','extend'])
-a=p.parse_args(); root=Path(a.run_dir).resolve();errors=[]
-try:m=json.loads((root/'manifest.json').read_text(encoding='utf8'))
-except Exception as e:print(f'FAIL: cannot read manifest: {e}');sys.exit(2)
-mode=a.mode or m.get('mode')
-if mode!=m.get('mode'):errors.append('mode mismatch')
-if m.get('schemaVersion')!=1:errors.append('unsupported manifest schema')
-url=urlsplit(m.get('url',''))
-if url.scheme not in ('http','https') or not url.hostname:errors.append('invalid URL')
-statuses={'PARTIAL','BLOCKED','VISUAL_MISMATCH','NOT_STARTED','VERIFIED'}
-paths=set();verified=0; archetypes=set()
-def evidence(value):
-    if not isinstance(value,str) or not value:return False
-    x=(root/value).resolve()
-    return x.is_relative_to(root) and x.is_file() and x.stat().st_size>0
-for i,r in enumerate(m.get('routes',[])):
-    route=r.get('path','')
-    if not isinstance(route,str) or not route.startswith('/'):errors.append(f'route[{i}]: invalid path')
-    if route in paths:errors.append(f'route[{i}]: duplicate path')
-    paths.add(route)
-    if r.get('status') not in statuses:errors.append(f'{route}: invalid status')
-    if r.get('status')=='VERIFIED':
-        verified+=1
-        if r.get('archetype'):archetypes.add(r['archetype'])
-        for field in ['referenceScreenshot','localScreenshot','diffScreenshot']:
-            if not evidence(r.get(field)):errors.append(f'{route}: missing {field}')
-        for field in ['interactionTest','responsiveTest','visualReview']:
-            if r.get(field)!='PASS':errors.append(f'{route}: {field} not PASS')
-if not evidence(m.get('report')):errors.append('missing run report')
-if mode=='foundation' and not archetypes:errors.append('foundation requires verified archetype')
-if mode=='selective':
-    for selected in m.get('scope',{}).get('selectedRoutes',[]):
-        if not any(r.get('path')==selected and r.get('status')=='VERIFIED' for r in m.get('routes',[])):
-            errors.append(f'selected route not verified: {selected}')
-if mode=='full':
-    if not m.get('scope',{}).get('discoveryComplete'):errors.append('discovery not complete')
-    if not m.get('routes'):errors.append('no routes observed')
-    if any(r.get('status')!='VERIFIED' for r in m.get('routes',[])):errors.append('in-scope routes not all verified')
-if mode=='extend' and not m.get('scope',{}).get('extensionTestsPassed'):errors.append('extension tests not passed')
-print(json.dumps({'status':'FAIL' if errors else 'PASS','mode':mode,'verifiedRoutes':verified,'errors':errors},indent=2))
-sys.exit(1 if errors else 0)
+from PIL import Image, ImageChops
+
+MODES = {'foundation', 'selective', 'full', 'extend'}
+STATUSES = {'PARTIAL', 'BLOCKED', 'VISUAL_MISMATCH', 'NOT_STARTED', 'VERIFIED'}
+MAX_PIXELS = 40_000_000
+MAX_BYTES = 50 * 1024 * 1024
+
+
+def verify(root, manifest, requested_mode=None):
+    errors = []
+    if not isinstance(manifest, dict):
+        return ['manifest must be an object'], None, 0
+    mode = manifest.get('mode')
+    if not isinstance(mode, str) or mode not in MODES:
+        errors.append('invalid mode')
+    if requested_mode is not None and requested_mode != mode:
+        errors.append('mode mismatch')
+    if type(manifest.get('schemaVersion')) is not int or manifest['schemaVersion'] != 1:
+        errors.append('unsupported manifest schema')
+    try:
+        url = urlsplit(manifest.get('url', ''))
+        if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password:
+            raise ValueError('invalid URL')
+    except (ValueError, TypeError, AttributeError):
+        errors.append('invalid URL')
+    scope = manifest.get('scope')
+    if not isinstance(scope, dict):
+        errors.append('scope must be an object')
+        scope = {}
+    routes = manifest.get('routes')
+    if not isinstance(routes, list):
+        errors.append('routes must be an array')
+        routes = []
+    paths = set()
+    verified = set()
+    archetypes = set()
+
+    def evidence(value):
+        if not isinstance(value, str) or not value or Path(value).is_absolute():
+            return None
+        try:
+            x = (root / value).resolve()
+            if x.is_relative_to(root) and x.is_file() and 0 < x.stat().st_size <= MAX_BYTES:
+                return x
+        except (OSError, ValueError, RuntimeError):
+            pass
+        return None
+
+    def png(path):
+        with Image.open(path) as img:
+            if img.format != 'PNG' or img.width * img.height > MAX_PIXELS:
+                raise ValueError('expected bounded PNG screenshot')
+            img.verify()
+        with Image.open(path) as img:
+            return img.convert('RGB')
+
+    for i, route in enumerate(routes):
+        if not isinstance(route, dict):
+            errors.append(f'route[{i}]: not an object')
+            continue
+        path = route.get('path')
+        if not isinstance(path, str) or not path.startswith('/') or path.startswith('//'):
+            errors.append(f'route[{i}]: invalid path')
+            continue
+        if path in paths:
+            errors.append(f'{path}: duplicate path')
+        paths.add(path)
+        status = route.get('status')
+        if not isinstance(status, str) or status not in STATUSES:
+            errors.append(f'{path}: invalid status')
+        if status != 'VERIFIED':
+            continue
+        start = len(errors)
+        files = []
+        for field in ('referenceScreenshot', 'localScreenshot', 'diffScreenshot'):
+            f = evidence(route.get(field))
+            if f is None:
+                errors.append(f'{path}: missing or unsafe {field}')
+            else:
+                files.append(f)
+        if len(files) == 3:
+            if len(set(files)) != 3:
+                errors.append(f'{path}: screenshots must use distinct files')
+            else:
+                try:
+                    ref, local, diff = map(png, files)
+                    if ref.size != local.size or diff.size != ref.size:
+                        errors.append(f'{path}: screenshot size mismatch')
+                    elif ImageChops.difference(ImageChops.difference(ref, local), diff).getbbox() is not None:
+                        errors.append(f'{path}: diff does not match reference/local pixels')
+                except (OSError, ValueError, Image.DecompressionBombError, SyntaxError) as exc:
+                    errors.append(f'{path}: invalid screenshot: {exc}')
+        for field in ('interactionTest', 'responsiveTest', 'visualReview'):
+            if route.get(field) != 'PASS':
+                errors.append(f'{path}: {field} not PASS')
+        if len(errors) == start:
+            verified.add(path)
+            archetype = route.get('archetype')
+            if isinstance(archetype, str) and archetype.strip():
+                archetypes.add(archetype)
+    if not evidence(manifest.get('report')):
+        errors.append('missing or unsafe run report')
+    if mode == 'foundation' and not archetypes:
+        errors.append('foundation requires verified archetype')
+    if mode == 'selective':
+        selected = scope.get('selectedRoutes')
+        if not isinstance(selected, list) or not selected:
+            errors.append('selective requires nonempty selectedRoutes')
+        else:
+            for item in selected:
+                if not isinstance(item, str) or item not in verified:
+                    errors.append(f'selected route not verified: {item!r}')
+    if mode == 'full':
+        if scope.get('discoveryComplete') is not True:
+            errors.append('discovery not complete')
+        if not routes or len(verified) != len(routes):
+            errors.append('in-scope routes not all verified')
+    if mode == 'extend' and scope.get('extensionTestsPassed') is not True:
+        errors.append('extension tests not passed')
+    return errors, mode, len(verified)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--run-dir', required=True)
+    p.add_argument('--mode', choices=sorted(MODES))
+    a = p.parse_args()
+    root = Path(a.run_dir).resolve()
+    try:
+        m = json.loads((root / 'manifest.json').read_text(encoding='utf8'))
+        errors, mode, count = verify(root, m, a.mode)
+    except (OSError, ValueError, TypeError, RecursionError) as exc:
+        errors, mode, count = [f'cannot validate manifest: {exc}'], a.mode, 0
+    print(json.dumps({'status': 'FAIL' if errors else 'PASS', 'mode': mode,
+                      'verifiedRoutes': count, 'errors': errors,
+                      'limitation': 'Evidence consistency only; not proof of functional correctness or fidelity.'}, indent=2))
+    return 1 if errors else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

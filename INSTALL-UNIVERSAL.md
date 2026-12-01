@@ -1,6 +1,6 @@
-# DeepCloner Universal Installer — 1.5.2
+# DeepCloner Universal Installer — 1.5.3
 
-This release packages the existing **DeepCloner 1.5.1 skill**, with a new standard-library Python installer. It installs **Agent Skills**, not native marketplace plugins or JavaScript integrations. No API key, network request, shell execution, or admin rights are required by the installer.
+This release packages the updated **DeepCloner 1.5.3 skill**, with a new standard-library Python installer. It installs **Agent Skills**, not native marketplace plugins or JavaScript integrations. No API key, network request, shell execution, or admin rights are required by the installer.
 
 ## Quick start
 
@@ -15,7 +15,7 @@ python universal_installer.py doctor --platform codex,claude,gemini,opencode --p
 
 For one agent use `--platform claude`, `--platform gemini`, etc. `--platform detect` (default) searches project markers and executable names, but IDE detection can be imperfect. `--platform all` installs all eleven advertised adapters; Codex and Amp intentionally share `.agents/skills/deepcloner`.
 
-For installation into personal account skill folders, use `--scope user`. On Windows, run `py universal_installer.py ...` if `python` does not resolve. Use `--force` only to upgrade old installs; the prior folder is temporarily backed up during installation. **Back up customized skill folders manually**: `--force` replaces them. No change is made to application code.
+For installation into personal account skill folders, use `--scope user`. On Windows, run `py universal_installer.py ...` if `python` does not resolve. Use `--force` only to upgrade old installs; the prior folder is retained in a `.deepcloner-backup-*` directory next to the installed skill after installation. **Back up customized skill folders manually**: `--force` replaces them. No change is made to application code.
 
 ## Project installation paths
 
@@ -48,3 +48,5 @@ An Agent Skill folder installed this way is **not** equivalent to uploading a `.
 - Skill not appearing? Restart the host and check its current Agent Skills location / enablement settings.
 - Failed installation? Inspect printed error and rerun; installer attempts to roll back swapped directories.
 - For safety, the installer intentionally does not copy browser profiles, HARs, tokens, or existing user evidence.
+
+Legacy `install.py` now delegates to the same installer and no longer writes Gemini slash-command files automatically. Existing command files are left intact. Archive retained backups outside agent discovery roots before deleting them.
