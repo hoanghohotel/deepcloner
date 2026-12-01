@@ -1,0 +1,28 @@
+# Generated artifacts and local dependencies
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+.coverage
+coverage/
+dist/
+playwright-report/
+test-results/
+# Local credentials, browser sessions and evidence (never publish without review)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.har
+storage-state*.json
+storage_state*.json
+.deepcloner/
+profiles/
+captures/
+evidence/
+reviewed-capture.json
+.DS_Store
+Thumbs.db

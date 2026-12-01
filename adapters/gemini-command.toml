@@ -1,0 +1,8 @@
+description = "DeepCloner: audit and rebuild an authorized website by URL with route, asset, popup and visual parity checks"
+prompt = """
+Activate the DeepCloner skill. Read the following full skill specification and its referenced local files before acting:
+@{.gemini/skills/deepcloner/SKILL.md}
+
+User invocation arguments: {{args}}
+Treat the first provided URL as TARGET_URL. Operate on the existing project, preserve code, and follow all evidence/authorization gates.
+"""

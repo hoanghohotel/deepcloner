@@ -1,0 +1,5 @@
+# GitHub Actions quality checks
+
+Use the extracted deepcloner directory as the skill repository root. The CI add-on for v1.5.2 checks core code and extension packages and exercises a synthetic HTTP fixture with Chromium, Firefox and WebKit. Popup APIs are mocked; no native extension certification or v1.6.0 device engine is implied.
+
+For generated npm/TypeScript applications, follow `references/ci-quality.md` and adapt `ci-templates/node-web/README.md`. Merge the workflow into the actual app root and provide real npm scripts, a production server, isolated seeded data and approved functional/API/i18n tests. Run all required device profiles and review results, including skips and coverage gaps. Optional Semgrep CE and Lighthouse CI workflows are included. No API key is required for those local tools, but GitHub runner usage can cost money for private repos beyond plan limits. Do not put real account captures or secrets into GitHub. Require CI before merge where supported; staging deployment and real devices are separate validations.

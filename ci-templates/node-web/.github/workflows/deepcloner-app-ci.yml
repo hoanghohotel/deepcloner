@@ -1,0 +1,66 @@
+name: DeepCloner App Quality
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  code-and-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run test:integration
+      - run: npm run test:i18n
+      - run: npm run build
+      - name: Dependency security gate
+        run: npm audit --audit-level=high
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop-chromium, desktop-firefox, desktop-webkit, android, iphone, ipad]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps
+      - name: Test actual application (no skipped-test placeholder)
+        run: npm run test:e2e -- --project=${{ matrix.profile }} --fail-on-flaky-tests
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-${{ matrix.profile }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+  quality-gate:
+    if: ${{ always() }}
+    needs: [code-and-contract, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail for failure, cancellation or skipped required jobs
+        env:
+          CODE: ${{ needs.code-and-contract.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: test "$CODE" = success && test "$E2E" = success

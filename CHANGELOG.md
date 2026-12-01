@@ -1,0 +1,91 @@
+## CI add-on for v1.5.2 (separate package, not v1.6.0)
+
+- Added GitHub Actions for core tests, extension packaging, and actual browser fixture tests; extension API in popup test is mocked.
+- Added fail-closed npm application CI template with six device profiles and example E2E/accessibility checks.
+- Included CI templates in Universal Installer payload. No new adaptive-device capture engine, native extension E2E, or production deployment guarantee.
+
+# DeepCloner — Changelog / Lịch sử phiên bản / 更新日志
+
+This changelog describes **what was actually packaged in the versioned artifacts**, and separately identifies limitations and planned features. Dates refer to the artifact series prepared on **2026-11-24**, not to a public Chrome Web Store release. Original older code remains in its own versioned archive.
+
+## [1.5.1] — 2026-11-25 — I18n-first multilingual scaffolding
+
+### Added / Bổ sung / 新增
+- Mandatory internationalization contract for all generated web/mobile UI; no hardcoded user-facing language strings.
+- Browser Companion records observed `html[lang]`, document direction and `hreflang` declarations (no extra host permissions).
+- Blueprint records locale evidence per state and observed locale inventory; default locale remains owner-approved rather than guessed.
+- Offline `scripts/i18n_catalog.py` extracts reviewed, bounded UI strings into separate locale catalogs with explicit pending translations. Supports BCP 47-like locale tags and target locale selection.
+- `scripts/check_i18n.py` fails on missing/untranslated keys; new i18n tests.
+- Web AI prompt templates now require localization-ready outputs; three language guides and references updated.
+
+### Limits / Giới hạn / 限制
+- Does NOT automatically translate, infer complete locale coverage, modify existing apps to wire up i18n frameworks or guarantee every user-visible string was captured.
+- Missing translations block release checks; manual semantic key alignment is needed across different localized routes.
+- Language metadata might not reflect actual rendered language; audit source and obtain user approval.
+
+## [1.5.0] — 2026-11-24 — Evidence → Blueprint + Free Web AI Bridge
+
+### Added / Bổ sung / 新增
+- `scripts/blueprint.py`: deterministic, offline extraction from user-reviewed extension capture JSON into `blueprint.json`, route/state inventory, conservative feature candidates, source evidence IDs, uncertainty questions and editable Mermaid route graph. No backend guessing or API access.
+- `scripts/web_ai_bridge.py`: generates four manual prompt/task packages (inventory, workflows, domain model, architecture) for ChatGPT/Claude/Gemini **web**, requiring no API key, no login automation and no remote upload.
+- `scripts/validate_ai_output.py`: rejects malformed analysis, invented OBSERVED evidence IDs and non-DRAFT output; it does not semantically verify the AI's claims.
+- New tests for evidence traceability, privacy-oriented omission, output validation and CLI integration.
+- Three-language quickstart documentation updated; `references/blueprints.md` describes the review/approval boundary.
+- `CHANGELOG.md` tracks v1.0.0 through v1.5.0.
+
+### Changed / Thay đổi / 更改
+- `SKILL.md`, README and docs now include Evidence-to-Blueprint and Web AI Bridge handoff guidance.
+- Installer copies `CHANGELOG.md` into installed skill directory.
+
+### Known limitations / Giới hạn / 已知限制
+- v1.5.0 **does not autonomously understand full business processes, infer a real backend schema, build an API, implement mobile apps or deploy to GitHub/PaaS**.
+- The generated route graph represents **observed snapshots**, not proven navigation transitions. Candidate features are not verified behavior.
+- Automated diagram-design rendering is **not integrated**; Mermaid `.mmd` is generated, and diagram-design can be used separately for polished diagrams.
+- Web AI assistance requires the user to manually upload a reviewed file, paste a prompt, download the response and validate/import it. Free provider limits vary.
+- v1.4.0 browser extension is included unchanged at the code level; end-to-end browser/store testing is still pending.
+- Sensitive data may remain in raw evidence, route paths or manually approved labels; review locally before sharing.
+
+## [1.4.0] — 2026-11-24 — Universal Browser Companion
+- Packaged Chrome, Brave, Edge and unsigned Firefox WebExtension builds from a common source.
+- Manual user-triggered capture of DOM geometry, computed styles, fonts, media metadata, route/state snapshots; optional visible text and screenshot.
+- Local evidence bundle export with review confirmation; bounded local storage; offline importer accepts bundle metadata.
+- Python and packaging smoke tests. **No automated full-site crawler or browser-level certification**.
+
+## [1.3.0] — 2026-11-24 — Assisted inspection and access strategies
+- Added access assessment, manual browser companion and offline JSON/HAR metadata import.
+- Added fallback guidance for blocked automation and security restrictions.
+- Expanded user guides to Vietnamese, English and Simplified Chinese.
+- Does **not** bypass WAF, CAPTCHA, robots policies or restricted endpoints.
+
+## [1.2.0] — 2026-11-24 — Scope modes and interactive login
+- Added Foundation, Selective, Full Fidelity and Extend workflow guidance and scope budgets.
+- Added manual interactive browser login/session helper and fail-closed evidence verifier prototype.
+- Evidence verifier checks manifest and file/status conditions; **not visual correctness itself**.
+
+## [1.1.0] — 2026-11-24 — Portable evidence-first skill
+- Project installer and adapters for Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot and Grok Build.
+- Playwright one-page capture helper and Pillow pixel-difference helper, plus workflow and quality-gate guidance.
+- Not a fully automated multi-page reconstruction or production-quality verifier.
+
+## [1.0.0] — 2026-11-24 — Initial concept/package
+- Initial DeepCloner skill specification for evidence-first website reconstruction; historical archive retained.
+- Detailed executable functionality is not independently certified for this early release.
+
+## Planned; NOT released / Kế hoạch; chưa phát hành / 计划中；尚未发布
+- Visual QA semantic verification, automatic route/popup discovery, advanced Blueprint reasoning, real domain modeling approval UI, OpenAPI/database generation, agent orchestration, mobile build, GitHub delivery and deployment adapters.
+
+## [1.5.2] — 2026-11-30 — Universal Installer (packaging/tooling release)
+
+### Added / Bổ sung / 新增
+- `universal_installer.py`: stdlib-only installer with project/user scope; explicit selection or conservative detection for Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot, Grok, OpenCode, Cline, Windsurf, Amp and Qoder.
+- Commands: `detect`, `install`, `doctor`, `--dry-run`, `--force`; validates paths before modifications, stages copied files, temporarily backs up old installed skill directories and attempts rollback on failures.
+- `tests/test_universal_installer.py` and guides in Vietnamese, English and Simplified Chinese.
+- Clear distinction between **Agent Skills** and native marketplace plugins; no claim of automatic plugin registration or verified in-app discovery.
+
+### Unchanged / Không đổi / 不变
+- **Core DeepCloner skill remains v1.5.1**, including multilingual/i18n, Blueprint, Web AI Bridge and browser companion. This release primarily improves packaging and installation.
+
+### Known limitations / Giới hạn / 已知限制
+- Agent detection is heuristic; IDEs may require manual selection. `doctor` verifies file presence but cannot confirm the agent loaded it.
+- Marketplace plugin upload still requires platform-specific archive/manifest; this installer does not register native plugins.
+- Paths are based on documented common skill directories; vendor-specific versions can differ, especially Grok.
