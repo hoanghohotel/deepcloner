@@ -1,0 +1,42 @@
+rules:
+  - id: deepcloner-python-no-shell-true
+    patterns:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: "Avoid subprocess(..., shell=True) to prevent command injection."
+    languages: [python]
+    severity: ERROR
+
+  - id: deepcloner-python-no-eval-exec
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    message: "Avoid dynamic eval()/exec() in DeepCloner Python modules."
+    languages: [python]
+    severity: ERROR
+    paths:
+      include:
+        - scripts/
+        - universal_installer.py
+        - install.py
+
+  - id: deepcloner-js-no-eval
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+    message: "Avoid eval() and new Function() in extension or capture scripts."
+    languages: [javascript]
+    severity: ERROR
+    paths:
+      include:
+        - extension/
+        - scripts/
+
+  - id: deepcloner-js-no-innerhtml-assignment
+    pattern: $EL.innerHTML = $VAL
+    message: "Avoid direct innerHTML assignment; use textContent or DOM construction."
+    languages: [javascript]
+    severity: WARNING
+    paths:
+      include:
+        - extension/
+        - scripts/

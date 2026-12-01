@@ -1,0 +1,18 @@
+title = "DeepCloner Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist synthetic test fixtures and documented test-only public keys"
+paths = [
+  '''^tests/fixtures/''',
+  '''^ci/native_extension_smoke\.py$''',
+  '''^tests/test_.*\.py$''',
+]
+regexes = [
+  '''fixture-secret''',
+  '''PRIVATE_FIXTURE_VALUE''',
+  '''SYNTHETIC_TEST_TOKEN''',
+  '''test-only-dummy-key''',
+]
