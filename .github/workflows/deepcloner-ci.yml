@@ -76,7 +76,7 @@ jobs:
           python-version: '3.12'
       - name: Run axe-core & Lighthouse CI on local fixtures (no SaaS credentials)
         run: |
-          npm install -g @axe-core/cli @lhci/cli@0.14.x
+          npm install --no-save axe-core @lhci/cli@0.14.x
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
           CHROME_PATH="$(python - <<'PY'
@@ -90,14 +90,39 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           sleep 2
-          axe http://127.0.0.1:4173/index.html --chromedriver-path "$CHROME_PATH" --exit || npx --yes @axe-core/cli http://127.0.0.1:4173/index.html --exit
-          lhci collect --url=http://127.0.0.1:4173/index.html --numberOfRuns=1 --settings.chromeFlags="--no-sandbox --headless"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+          reports = {}
+          violations_total = 0
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              for path in ("index.html", "vi.html", "rtl.html"):
+                  page.goto(f"http://127.0.0.1:4173/{path}", wait_until="networkidle")
+                  page.add_script_tag(content=axe_js)
+                  res = page.evaluate("async () => await axe.run()")
+                  v = res.get("violations", [])
+                  reports[path] = {"violations": len(v), "details": v}
+                  violations_total += len(v)
+              browser.close()
+          Path("axe-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          print(f"axe-core fixture violations: {violations_total}")
+          if violations_total > 0:
+              raise SystemExit(1)
+          PY
+          lhci collect --url=http://127.0.0.1:4173/index.html --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
           lhci assert --assertions.categories:accessibility='["error",{"minScore":0.85}]' --assertions.categories:best-practices='["warn",{"minScore":0.85}]'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
-          name: fixture-lighthouse-reports
-          path: .lighthouseci/
+          name: fixture-a11y-lighthouse-reports
+          path: |
+            axe-report.json
+            .lighthouseci/
           if-no-files-found: warn
           retention-days: 7
   installer-platforms:
