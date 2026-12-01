@@ -24,7 +24,9 @@ class StabilityTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
+        # Canonicalize the trusted temp root, just as the installer CLI does.
+        # macOS can expose temporary directories via /var -> /private/var.
+        self.root = Path(self.tmp.name).resolve()
         for name, color in [('ref.png','white'),('local.png','white'),('diff.png','black')]:
             Image.new('RGB',(8,8),color).save(self.root/name)
         (self.root/'report.md').write_text('fixture', encoding='utf-8')
