@@ -119,7 +119,7 @@ function renderHeader(secondaryHtml = '') {
       id="sidebar-menu"
       class="bm-menu-wrap${state.menuOpen ? ' is-open' : ''}"
       aria-label="${esc(t('nav.sidebarLabel'))}"
-      aria-hidden="${state.menuOpen ? 'false' : 'true'}"
+      aria-hidden="${state.menuOpen ? 'false' : 'true'}"${state.menuOpen ? '' : ' inert'}
     >
       <div class="bm-menu-header">
         <button
@@ -203,7 +203,7 @@ function renderLoginPage() {
             </div>
             ${errorMessage ? `
               <div class="error-message-container error" role="alert" aria-live="polite">
-                <h3 data-test="error">${esc(errorMessage)}</h3>
+                <h2 data-test="error">${esc(errorMessage)}</h2>
                 <button type="button" class="error-button" data-test="error-button" data-action="dismiss-login-error" aria-label="${esc(t('login.dismissError'))}">×</button>
               </div>
             ` : ''}
@@ -214,13 +214,13 @@ function renderLoginPage() {
         </div>
         <section class="login_credentials_wrap" aria-label="${esc(t('login.acceptedUsernames'))}">
           <div class="login_credentials">
-            <h4>${esc(t('login.acceptedUsernames'))}</h4>
+            <h2>${esc(t('login.acceptedUsernames'))}</h2>
             <ul class="credentials_list">
               ${ACCEPTED_USERS.map((u) => `<li><code>${esc(u)}</code></li>`).join('')}
             </ul>
           </div>
           <div class="login_password">
-            <h4>${esc(t('login.passwordHintTitle'))}</h4>
+            <h2>${esc(t('login.passwordHintTitle'))}</h2>
             <code>secret_sauce</code>
           </div>
         </section>
@@ -483,7 +483,7 @@ function renderCheckoutStepOnePage() {
             </div>
             ${errorMessage ? `
               <div class="error-message-container error" role="alert" aria-live="polite">
-                <h3 data-test="error">${esc(errorMessage)}</h3>
+                <h2 data-test="error">${esc(errorMessage)}</h2>
                 <button type="button" class="error-button" data-test="error-button" data-action="dismiss-checkout-error" aria-label="${esc(t('login.dismissError'))}">×</button>
               </div>
             ` : ''}

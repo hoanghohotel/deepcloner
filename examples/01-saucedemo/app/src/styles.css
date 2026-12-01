@@ -293,7 +293,7 @@ body {
   margin-bottom: 18px;
 }
 
-.error-message-container h3 {
+.error-message-container h2 {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 500;
@@ -345,8 +345,8 @@ body {
   gap: 24px;
 }
 
-.login_credentials h4,
-.login_password h4 {
+.login_credentials h2,
+.login_password h2 {
   margin: 0 0 10px;
   font-size: 0.9rem;
   font-weight: 700;
