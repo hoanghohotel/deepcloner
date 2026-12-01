@@ -331,19 +331,23 @@ class ScriptsExpandedTests(unittest.TestCase):
 
     def test_workflows_hardened_and_negative_gates(self):
         import re
-        wf_dir = ROOT / '.github/workflows'
-        for wf in wf_dir.glob('*.yml'):
+        dep_yml = (ROOT / '.github/dependabot.yml').read_text(encoding='utf-8')
+        self.assertIn('default-days: 7', dep_yml)
+        wf_files = list((ROOT / '.github/workflows').rglob('*.yml')) + list((ROOT / 'ci-templates').rglob('*.yml'))
+        self.assertGreaterEqual(len(wf_files), 12)
+        for wf in wf_files:
             text = wf.read_text(encoding='utf-8')
-            self.assertNotIn('trivy-action@0.30.0', text, f'Vulnerable Trivy ref in {wf.name}')
-            self.assertNotRegex(text, r'lhci assert[^\n]*\|\|\s*true', f'Suppressed failure in {wf.name}')
+            self.assertNotIn('trivy-action@0.30.0', text, f'Vulnerable Trivy ref in {wf}')
+            self.assertNotRegex(text, r'lhci assert[^\n]*\|\|\s*true', f'Suppressed failure in {wf}')
+            self.assertNotRegex(text, r'(?m)^\s*run:[^\n]*\$\{\{\s*matrix\.', f'Inline matrix expression in run: in {wf}')
             # Ensure no job-level secrets.* condition (only step-level allowed)
-            self.assertNotRegex(text, r'(?m)^  [a-zA-Z0-9_-]+:\n(?:    [^\n]+\n)*?    if:\s*\$\{\{\s*secrets\.', f'Job-level secret condition in {wf.name}')
+            self.assertNotRegex(text, r'(?m)^  [a-zA-Z0-9_-]+:\n(?:    [^\n]+\n)*?    if:\s*\$\{\{\s*secrets\.', f'Job-level secret condition in {wf}')
             # Ensure every uses: action is pinned to a 40-char SHA
             for m in re.finditer(r'uses:\s*([^\s#]+)', text):
                 ref = m.group(1)
                 if '@' in ref:
                     _, rev = ref.rsplit('@', 1)
-                    self.assertRegex(rev, r'^[0-9a-f]{40}$', f'Unpinned action {ref} in {wf.name}')
+                    self.assertRegex(rev, r'^[0-9a-f]{40}$', f'Unpinned action {ref} in {wf}')
 
         # Negative gate: missing translation must fail check_i18n
         loc_dir = self.root / 'neg_locales'

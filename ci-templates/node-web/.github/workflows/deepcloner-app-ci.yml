@@ -6,15 +6,17 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: app-quality-${{ github.workflow }}-${{ github.ref }}
+  group: app-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   code-and-contract:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
           cache: npm
@@ -35,8 +37,10 @@ jobs:
       matrix:
         profile: [desktop-chromium, desktop-firefox, desktop-webkit, android, iphone, ipad]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
           cache: npm
@@ -44,8 +48,10 @@ jobs:
       - run: npm run build
       - run: npx --no-install playwright install --with-deps
       - name: Test actual application (no skipped-test placeholder)
-        run: npm run test:e2e -- --project=${{ matrix.profile }} --fail-on-flaky-tests
-      - uses: actions/upload-artifact@v6
+        env:
+          PW_PROFILE: ${{ matrix.profile }}
+        run: npm run test:e2e -- --project="$PW_PROFILE" --fail-on-flaky-tests
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
           name: e2e-${{ matrix.profile }}

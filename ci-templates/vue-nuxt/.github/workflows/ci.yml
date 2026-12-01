@@ -71,9 +71,13 @@ jobs:
       - name: Build application
         run: npm run build
       - name: Install Playwright browsers
-        run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: npx --no-install playwright install --with-deps "$PW_BROWSER"
       - name: Run Playwright E2E suite
-        run: npm run test:e2e -- --project=${{ matrix.browser }}
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: npm run test:e2e -- --project="$PW_BROWSER"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
