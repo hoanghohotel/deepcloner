@@ -143,3 +143,19 @@ python scripts/check_i18n.py --dir my-i18n/locales --source-locale vi
 ```
 
 Chỉ thêm `--reviewed-text` sau khi đã rà soát quyền sử dụng và dữ liệu nhạy cảm. Bản dịch thiếu được lưu `null` và sẽ khiến kiểm tra FAIL; cần dịch/xác nhận trước khi phát hành. Tài liệu đầy đủ: `references/i18n.md`.
+
+## v1.6.0 — Đa thiết bị thông minh & i18n cấu hình tự do
+
+DeepCloner v1.6.0 đánh giá độc lập từng hồ sơ trình duyệt/thiết bị thay vì giả định thu nhỏ cửa sổ desktop là giống mobile:
+
+- **Quản lý hồ sơ thiết bị (`scripts/device_profiles.py`)**: hỗ trợ `desktop-chromium`, `desktop-firefox`, `desktop-webkit`, `iphone`, `android-phone`, `ipad-portrait`, `ipad-landscape`, `android-tablet`, và gộp bằng chứng thiết bị vật lý đã duyệt với `captureSource` (`emulated` so với `physical`) tách biệt rõ ràng.
+- **Nhận diện UI thích ứng (`scripts/adaptive_ui.py`)**: phân loại `RESPONSIVE_WEB_DESIGN`, `ADAPTIVE_DESIGN`, `DYNAMIC_SERVING`, `MOBILE_URLS`, `DEVICE_SPECIFIC_SPA`, `HYBRID`, hoặc `UNKNOWN`, và xuất đủ 7 tệp JSON (`device-profiles.json`, `device-feature-matrix.json`, `route-variants.json`, `layout-strategy.json`, `responsive-breakpoints.json`, `interaction-states.json`, `cross-device-quality.json`).
+- **Kiểm thử hình ảnh đa thiết bị (`scripts/cross_device_visual_qa.py`)**: chỉ so sánh ảnh khi khớp `browserProfile`, `viewport`, `locale`, `theme` và `interactionState`; hỗ trợ `ignoreRegions`, ngưỡng `maxDiffRatio` / `maxMeanDiff`, và luôn gắn `functionalE2ERequired: true` + `visualPassIsNotFunctionalPass: true`.
+- **Khung i18n cấu hình tự do (`scripts/i18n_scaffold.py`) & Ranh giới phiên bản Free-first (`scripts/edition_boundaries.py`)**: sinh `src/i18n/` và `src/locales/<locale>.json` cho mọi ngôn ngữ cấu hình (ví dụ `fr`, `ja`, `ar`), hỗ trợ RTL, `Intl`, `hreflang`, thông báo xác thực và kiểm tra độ giãn dài bản dịch.
+
+```bash
+python scripts/device_profiles.py --locale fr --theme dark --out out/device-profiles.json
+python scripts/adaptive_ui.py snapshots.json --out out/multi-device
+python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale fr --target-locales ja,ar
+```
+

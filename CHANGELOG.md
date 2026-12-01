@@ -1,3 +1,17 @@
+## [1.6.0] — Multi-Device Intelligence — 2026-12-01
+
+### Added
+- `scripts/device_profiles.py`: independent browser/device profile manager supporting `desktop-chromium`, `desktop-firefox`, `desktop-webkit`, `iphone`, `android-phone`, `ipad-portrait`, `ipad-landscape`, and `android-tablet`, recording viewport, screen dimensions, browser engine, user agent, DPR, touch capability, orientation, locale, theme, and `captureSource` (`emulated` vs `physical`), plus merging manually reviewed physical-device evidence.
+- `scripts/adaptive_ui.py`: evaluates independent per-device snapshots (never assuming desktop resizing reproduces mobile), detects `RESPONSIVE_WEB_DESIGN`, `ADAPTIVE_DESIGN`, `DYNAMIC_SERVING`, `MOBILE_URLS`, `DEVICE_SPECIFIC_SPA`, `HYBRID`, or `UNKNOWN`, and emits all 7 JSON artifacts (`device-profiles.json`, `device-feature-matrix.json`, `route-variants.json`, `layout-strategy.json`, `responsive-breakpoints.json`, `interaction-states.json`, `cross-device-quality.json`) with full device/browser/locale/theme/route/interactionState linkage.
+- `scripts/cross_device_visual_qa.py`: cross-device visual comparison gated on exact matching of `browserProfile`, `viewport`, `locale`, `theme`, and `interactionState`, supporting `maxDiffRatio`, `maxMeanDiff`, `ignoreRegions` (normalized or pixel boxes), `diff.png` output, and explicit `functionalE2ERequired: true` + `visualPassIsNotFunctionalPass: true` policy fields.
+- `scripts/i18n_scaffold.py`: configurable `src/i18n/` + `src/locales/<locale>.json` scaffolder for any configured `sourceLocale`, `defaultLocale`, and `targetLocales` (without hardcoding EN/VI/ZH), including runtime locale switching, persistence, `Intl.PluralRules`, interpolation, `Intl` date/number/currency formatting, RTL `dir` detection, `hreflang` SEO links, locale-aware validation messages, and long-translation expansion checks.
+- `scripts/edition_boundaries.py`: clean Free-first capability boundaries across `free`, `pro`, and `team` metadata with no payment systems, subscriptions, cloud storage, or license restrictions.
+- `tests/test_multi_device_v160.py`: unit and CLI integration tests for all v1.6.0 modules.
+
+### Known limitations
+- Emulated browser profiles do not replace real physical hardware testing; physical-device captures remain manual and are tracked separately via `captureSource: "physical"`.
+- Visual QA checks pixel similarity only and explicitly requires separate functional E2E verification (`visualPassIsNotFunctionalPass: true`).
+
 ## [1.5.5] — Universal Distribution — 2026-12-01
 
 ### Added

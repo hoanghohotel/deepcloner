@@ -143,3 +143,19 @@ python scripts/check_i18n.py --dir my-i18n/locales --source-locale vi
 ```
 
 Only use `--reviewed-text` after inspecting evidence for privacy and reuse rights. Missing translations remain `null` and the quality check fails until completed. See `references/i18n.md` for ICU, fallback, RTL, SEO, APIs, and mobile.
+
+## v1.6.0 — Multi-Device Intelligence & Configurable i18n
+
+DeepCloner v1.6.0 evaluates independent per-device browser profiles rather than assuming resizing a desktop window reproduces mobile or tablet UIs:
+
+- **Device Profile Manager (`scripts/device_profiles.py`)**: supports `desktop-chromium`, `desktop-firefox`, `desktop-webkit`, `iphone`, `android-phone`, `ipad-portrait`, `ipad-landscape`, and `android-tablet`, and merges manually reviewed physical-device evidence while keeping `emulated` vs `physical` (`captureSource`) distinct.
+- **Adaptive UI Detection (`scripts/adaptive_ui.py`)**: classifies `RESPONSIVE_WEB_DESIGN`, `ADAPTIVE_DESIGN`, `DYNAMIC_SERVING`, `MOBILE_URLS`, `DEVICE_SPECIFIC_SPA`, `HYBRID`, or `UNKNOWN`, and emits `device-profiles.json`, `device-feature-matrix.json`, `route-variants.json`, `layout-strategy.json`, `responsive-breakpoints.json`, `interaction-states.json`, and `cross-device-quality.json`.
+- **Cross-Device Visual QA (`scripts/cross_device_visual_qa.py`)**: compares screenshots only when `browserProfile`, `viewport`, `locale`, `theme`, and `interactionState` match; supports `ignoreRegions` masking, `maxDiffRatio` / `maxMeanDiff`, and sets `functionalE2ERequired: true` and `visualPassIsNotFunctionalPass: true`.
+- **Configurable i18n Scaffold (`scripts/i18n_scaffold.py`) & Free-First Boundaries (`scripts/edition_boundaries.py`)**: generates `src/i18n/` runtime + `src/locales/<locale>.json` for any configured locales (e.g., `fr`, `ja`, `ar`), with RTL detection, `Intl` pluralization/formatting, `hreflang` links, validation messages, and long-translation expansion checks.
+
+```bash
+python scripts/device_profiles.py --locale fr --theme dark --out out/device-profiles.json
+python scripts/adaptive_ui.py snapshots.json --out out/multi-device
+python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale fr --target-locales ja,ar
+```
+
