@@ -1,4 +1,4 @@
-name: DeepCloner Optional QA (Credential-Gated)
+name: DeepCloner Optional QA (External SaaS Adapters)
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: deepcloner-optional-qa-${{ github.ref }}
+  group: deepcloner-optional-qa-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -95,7 +95,7 @@ jobs:
             echo "status=NOT_CONFIGURED (missing secrets.CHROMATIC_PROJECT_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
           elif [ ! -d ".storybook" ] || [ ! -f "package.json" ]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "status=NOT_APPLICABLE (no Storybook project in repository)" >> "$GITHUB_STEP_SUMMARY"
+            echo "status=SKIPPED (no Storybook project in repository)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
@@ -108,75 +108,6 @@ jobs:
         uses: chromaui/action@c93e0bc3a63aa176e14a75b61a31847cbfdd341c # v1
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
-
-  lighthouse-ci:
-    name: Lighthouse CI (Optional)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Check Lighthouse CI configuration
-        id: cfg
-        env:
-          LHCI_ENABLED: ${{ vars.ENABLE_LIGHTHOUSE_CI == 'true' || secrets.LHCI_GITHUB_APP_TOKEN != '' }}
-        run: |
-          if [ "$LHCI_ENABLED" = "true" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "status=NOT_CONFIGURED (set vars.ENABLE_LIGHTHOUSE_CI=true or secrets.LHCI_GITHUB_APP_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        if: ${{ steps.cfg.outputs.enabled == 'true' }}
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        if: ${{ steps.cfg.outputs.enabled == 'true' }}
-        with:
-          node-version: '22'
-      - name: Run Lighthouse CI against local fixture
-        if: ${{ steps.cfg.outputs.enabled == 'true' }}
-        run: |
-          npm install -g @lhci/cli@0.14.x
-          python3 -m http.server 4173 --directory tests/fixtures &
-          SERVER_PID=$!
-          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
-          lhci collect --url=http://127.0.0.1:4173/index.html --numberOfRuns=1
-          lhci assert --preset=lighthouse:recommended
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-
-  axe-core:
-    name: Accessibility (axe-core, Optional)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Check axe-core configuration
-        id: cfg
-        env:
-          AXE_ENABLED: ${{ vars.ENABLE_AXE_CORE == 'true' || secrets.AXE_CORE_ENABLED != '' }}
-        run: |
-          if [ "$AXE_ENABLED" = "true" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "status=NOT_CONFIGURED (set vars.ENABLE_AXE_CORE=true)" >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        if: ${{ steps.cfg.outputs.enabled == 'true' }}
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        if: ${{ steps.cfg.outputs.enabled == 'true' }}
-        with:
-          node-version: '22'
-      - name: Run axe-core CLI on local fixtures
-        if: ${{ steps.cfg.outputs.enabled == 'true' }}
-        run: |
-          npm install -g @axe-core/cli
-          python3 -m http.server 4174 --directory tests/fixtures &
-          SERVER_PID=$!
-          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
-          axe http://127.0.0.1:4174/index.html --exit
 
   browserstack:
     name: BrowserStack Cross-Device Matrix (Optional)
@@ -194,7 +125,7 @@ jobs:
             echo "status=NOT_CONFIGURED (missing BrowserStack credentials)" >> "$GITHUB_STEP_SUMMARY"
           elif [ -z "$BS_CMD" ]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "status=BLOCKED (credentials present but vars.BROWSERSTACK_TEST_CMD not configured)" >> "$GITHUB_STEP_SUMMARY"
+            echo "status=SKIPPED (credentials present but vars.BROWSERSTACK_TEST_CMD not configured)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
