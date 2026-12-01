@@ -10,6 +10,7 @@ coverage/
 dist/
 playwright-report/
 test-results/
+quality-gate-report.json
 # Local credentials, browser sessions and evidence (never publish without review)
 .env
 .env.*

@@ -13,6 +13,15 @@
 - Live agent discovery in external IDE/CLI runtimes is `NOT_TESTED` by offline packaging/validation scripts.
 - Browser extension store submissions and real `activeTab` capture on third-party sites remain outside automated offline CI.
 
+## [1.5.4] — Independent Quality Assurance — 2026-12-01
+
+- Added `.github/workflows/security-qa.yml` integrating Gitleaks, Semgrep CE, Trivy, GitHub CodeQL (Python/JS), `pip-audit`, conditional `npm audit`, and PR dependency review with SARIF/JSON reports (no paid API keys required).
+- Added `.gitleaks.toml`, `.semgrep.yml`, and secret-gated `.github/workflows/optional-qa.yml` (SonarQube Cloud, Codecov, Chromatic, Lighthouse CI, `axe-core`, BrowserStack).
+- Added controlled local HTML/CSS/JS fixtures in `tests/fixtures/` served via Python `http.server` in `tests/test_fixture_server.py` (responsive, adaptive UA, mobile/tablet nav, modal dialogs, synthetic auth form, dynamic content, lazy loading, multilingual `en`/`vi`/`ar`, RTL, light/dark themes).
+- Expanded regression tests in `tests/test_qa_regressions.py` covering `universal_installer.py` (CLI, rollback, retained backups, error paths), `scripts/plan.py`, `scripts/visual_diff.py`, `scripts/web_ai_bridge.py`, `scripts/validate_ai_output.py`, `scripts/i18n_catalog.py`, `scripts/check_i18n.py`, `scripts/import_evidence.py`, `scripts/blueprint.py`, `scripts/verify.py`, and `scripts/quality_gate.py`.
+- Added `pyproject.toml` coverage configuration (`>=80%` threshold) and `scripts/quality_gate.py` emitting `quality-gate-report.json` with explicit statuses (`PASS`, `FAIL`, `BLOCKED`, `NOT_TESTED`, `NOT_APPLICABLE`).
+- Updated `SECURITY.md`, added `docs/quality-assurance.md`, and documented observed local QA status in `docs/reviews/v1.5.4-independent-review.md`.
+
 ## [1.5.3] — Stability & Security audit candidate — 2026-12-01
 
 - Hardened evidence verification: reject invalid mode, malformed route records, empty selective scope, non-boolean completion flags, non-PNG evidence and incorrect pixel diffs.
