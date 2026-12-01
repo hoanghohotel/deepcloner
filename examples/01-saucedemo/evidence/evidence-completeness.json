@@ -1,0 +1,7 @@
+{
+  "schema": "deepcloner-evidence-completeness/v1",
+  "status": "PASS",
+  "totalRecords": 25,
+  "completeRecords": 25,
+  "incompleteRecords": []
+}

@@ -51,7 +51,12 @@ function navigate(path) {
   window.scrollTo(0, 0);
 }
 
+function isExtendedMode() {
+  return new URLSearchParams(window.location.search).get('mode') === 'extended';
+}
+
 function renderLocaleSwitcher() {
+  if (!isExtendedMode()) return '';
   const current = getLocale();
   const options = getSupportedLocales()
     .map((loc) => `<option value="${esc(loc)}"${loc === current ? ' selected' : ''}>${esc(t(`locale.${loc}`))}</option>`)
@@ -260,7 +265,7 @@ function renderInventoryPage() {
       <article class="inventory_item" data-test="inventory-item">
         <div class="inventory_item_img">
           <a href="/inventory-item.html?id=${product.id}" data-nav="/inventory-item.html?id=${product.id}" aria-label="${esc(name)}">
-            ${product.svg}
+            <img class="inventory_item_img_el" src="${esc(product.image)}" alt="${esc(name)}">
           </a>
         </div>
         <div class="inventory_item_description">
@@ -337,7 +342,7 @@ function renderProductDetailPage(search) {
       <main id="main-content" class="inventory_details_container">
         <div class="inventory_details_card">
           <div class="inventory_details_img_container">
-            ${product.svg}
+            <img class="inventory_details_img" src="${esc(product.image)}" alt="${esc(name)}">
           </div>
           <div class="inventory_details_desc_container">
             <h1 class="inventory_details_name" data-test="inventory-item-name">${esc(name)}</h1>

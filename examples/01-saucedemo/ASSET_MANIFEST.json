@@ -1,0 +1,122 @@
+{
+  "schema": "deepcloner-asset-manifest/v1",
+  "strictFidelity": true,
+  "status": "PASS",
+  "totalAssets": 7,
+  "authorizedCount": 7,
+  "blockedCount": 0,
+  "assets": [
+    {
+      "evidenceId": "ev-0001",
+      "sourceUrl": "https://www.saucedemo.com/assets/bike-light-1200x1500-DxcZRFOA.jpg",
+      "assetType": "image",
+      "contentHash": "3501fbf253392f66ffafb41c2cc10186a5c4ff844eb4f3ac7873f4ee3ea4fba7",
+      "dimensions": [
+        320,
+        480
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Bike Light",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/bike-light-1200x1500-DxcZRFOA.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0002",
+      "sourceUrl": "https://www.saucedemo.com/assets/bolt-shirt-1200x1500-mR0ldpVS.jpg",
+      "assetType": "image",
+      "contentHash": "fc4ddd06519afdb286e1642ba071da3495841c75908e78230084d442df8adbeb",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Bolt T-Shirt",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/bolt-shirt-1200x1500-mR0ldpVS.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0003",
+      "sourceUrl": "https://www.saucedemo.com/assets/checkmark-VLWQafip.png",
+      "assetType": "image",
+      "contentHash": "214dc3a688360e3d98aad52e86db5447d9284f46712531fa580af5e18676be0c",
+      "dimensions": [
+        144,
+        144
+      ],
+      "mimeType": "image/png",
+      "usageLocation": "Pony Express",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/checkmark-VLWQafip.png",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0004",
+      "sourceUrl": "https://www.saucedemo.com/assets/red-onesie-1200x1500-BrSuq0ic.jpg",
+      "assetType": "image",
+      "contentHash": "1ce6da9368f6fb809a3e1488df6a6e3c290a3e8710ec6e0dc651bbe4de9279ba",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Onesie",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/red-onesie-1200x1500-BrSuq0ic.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0005",
+      "sourceUrl": "https://www.saucedemo.com/assets/red-tatt-1200x1500-E-qp6aYf.jpg",
+      "assetType": "image",
+      "contentHash": "c59c0e29b97b39ab838d4857ce8c25207d84fcd16fb537b9290e6bc699cae42a",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Test.allTheThings() T-Shirt (Red)",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/red-tatt-1200x1500-E-qp6aYf.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0006",
+      "sourceUrl": "https://www.saucedemo.com/assets/sauce-backpack-1200x1500-CjRW-Djj.jpg",
+      "assetType": "image",
+      "contentHash": "c69aa2c855808de7f7bed5932a703cd0a437b5665e351876e1bde05ffe6c67ab",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Backpack",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/sauce-backpack-1200x1500-CjRW-Djj.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0007",
+      "sourceUrl": "https://www.saucedemo.com/assets/sauce-pullover-1200x1500-BfbI-PSd.jpg",
+      "assetType": "image",
+      "contentHash": "dd8951ec56bdb79d850941466bbf3d5804ba38426934592dfd4c77052ef1216d",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Fleece Jacket",
+      "licenseStatus": "AUTHORIZED_MIT",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "app/assets/sauce-pullover-1200x1500-BfbI-PSd.jpg",
+      "status": "AUTHORIZED_REUSED"
+    }
+  ]
+}

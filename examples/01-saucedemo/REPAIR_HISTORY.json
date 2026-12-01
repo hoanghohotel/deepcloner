@@ -1,0 +1,293 @@
+{
+  "schema": "deepcloner-repair-history/v1",
+  "iterations": [
+    {
+      "iteration": 1,
+      "repairsApplied": [
+        "Replaced invented SVGs with MIT-authorized product images (ASSET_MANIFEST.json)",
+        "Removed unobserved locale-switcher control in Strict Fidelity Mode",
+        "Switched iphone and ipad-portrait profiles from Chromium to WebKit",
+        "Aligned menu drawer overlay/width and product card dimensions with strict-evidence.json"
+      ],
+      "beforeAvgMeanDiff": 0.1748,
+      "afterAvgMeanDiff": 0.1309,
+      "beforePassed": 0,
+      "afterPassed": 0,
+      "totalScreens": 25,
+      "diagnostics": {
+        "desktop-chromium:login": [
+          {
+            "component": "loginForm",
+            "meanNormalizedDiff": 0.266,
+            "ssim": 0.1136,
+            "recommendedAction": "Align loginForm computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:inventory": [
+          {
+            "component": "productCards",
+            "meanNormalizedDiff": 0.1083,
+            "ssim": -0.0288,
+            "recommendedAction": "Align productCards computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.0739,
+            "ssim": 0.0301,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:inventory-sorted-lohi": [
+          {
+            "component": "productCards",
+            "meanNormalizedDiff": 0.092,
+            "ssim": 0.0336,
+            "recommendedAction": "Align productCards computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.0723,
+            "ssim": 0.4584,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:product-detail": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.7974,
+            "ssim": -0.005,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "productDetail",
+            "meanNormalizedDiff": 0.2233,
+            "ssim": -0.0811,
+            "recommendedAction": "Align productDetail computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:cart": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.1651,
+            "ssim": 0.58,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:menu-open": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.1827,
+            "ssim": 0.5102,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:checkout-step-one": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.2109,
+            "ssim": -0.0179,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:checkout-step-two": [
+          {
+            "component": "checkoutForms",
+            "meanNormalizedDiff": 0.0539,
+            "ssim": 0.5566,
+            "recommendedAction": "Align checkoutForms computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:checkout-complete": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.1786,
+            "ssim": 0.5525,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "desktop-chromium:logged-out": [
+          {
+            "component": "loginForm",
+            "meanNormalizedDiff": 0.2483,
+            "ssim": 0.0299,
+            "recommendedAction": "Align loginForm computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "ipad-portrait:login": [
+          {
+            "component": "viewport",
+            "meanNormalizedDiff": 0.1174,
+            "ssim": 0.6586,
+            "recommendedAction": "Inspect full-page layout spacing, typography, and background colors."
+          }
+        ],
+        "ipad-portrait:inventory": [
+          {
+            "component": "viewport",
+            "meanNormalizedDiff": 0.2472,
+            "ssim": 0.0227,
+            "recommendedAction": "Inspect full-page layout spacing, typography, and background colors."
+          }
+        ],
+        "ipad-portrait:inventory-sorted-lohi": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.1602,
+            "ssim": 0.0257,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.1273,
+            "ssim": 0.3314,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "ipad-portrait:product-detail": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.3786,
+            "ssim": -0.1236,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "productDetail",
+            "meanNormalizedDiff": 0.2898,
+            "ssim": 0.086,
+            "recommendedAction": "Align productDetail computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "ipad-portrait:cart": [
+          {
+            "component": "shoppingCart",
+            "meanNormalizedDiff": 0.0548,
+            "ssim": 0.0612,
+            "recommendedAction": "Align shoppingCart computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "android-phone:login": [
+          {
+            "component": "viewport",
+            "meanNormalizedDiff": 0.1611,
+            "ssim": 0.6318,
+            "recommendedAction": "Inspect full-page layout spacing, typography, and background colors."
+          }
+        ],
+        "android-phone:inventory": [
+          {
+            "component": "productCards",
+            "meanNormalizedDiff": 0.1144,
+            "ssim": 0.0222,
+            "recommendedAction": "Align productCards computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.1045,
+            "ssim": 0.0388,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "android-phone:inventory-sorted-lohi": [
+          {
+            "component": "productCards",
+            "meanNormalizedDiff": 0.0857,
+            "ssim": 0.0426,
+            "recommendedAction": "Align productCards computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.0685,
+            "ssim": 0.0857,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "android-phone:product-detail": [
+          {
+            "component": "productDetail",
+            "meanNormalizedDiff": 0.4141,
+            "ssim": 0.151,
+            "recommendedAction": "Align productDetail computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.2666,
+            "ssim": -0.0833,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "android-phone:cart": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.0641,
+            "ssim": 0.0966,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "shoppingCart",
+            "meanNormalizedDiff": 0.0534,
+            "ssim": 0.1694,
+            "recommendedAction": "Align shoppingCart computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "iphone:login": [
+          {
+            "component": "viewport",
+            "meanNormalizedDiff": 0.1627,
+            "ssim": 0.6441,
+            "recommendedAction": "Inspect full-page layout spacing, typography, and background colors."
+          }
+        ],
+        "iphone:inventory": [
+          {
+            "component": "productCards",
+            "meanNormalizedDiff": 0.1085,
+            "ssim": -0.0233,
+            "recommendedAction": "Align productCards computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.0974,
+            "ssim": -0.0081,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "iphone:inventory-sorted-lohi": [
+          {
+            "component": "productCards",
+            "meanNormalizedDiff": 0.0806,
+            "ssim": -0.0306,
+            "recommendedAction": "Align productCards computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "menuDrawer",
+            "meanNormalizedDiff": 0.0668,
+            "ssim": 0.013,
+            "recommendedAction": "Align menuDrawer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "iphone:product-detail": [
+          {
+            "component": "productDetail",
+            "meanNormalizedDiff": 0.4141,
+            "ssim": 0.1225,
+            "recommendedAction": "Align productDetail computed styles, bounding box, and authorized assets with captured evidence."
+          },
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.278,
+            "ssim": 0.1876,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ],
+        "iphone:cart": [
+          {
+            "component": "footer",
+            "meanNormalizedDiff": 0.0643,
+            "ssim": 0.1185,
+            "recommendedAction": "Align footer computed styles, bounding box, and authorized assets with captured evidence."
+          }
+        ]
+      }
+    }
+  ]
+}

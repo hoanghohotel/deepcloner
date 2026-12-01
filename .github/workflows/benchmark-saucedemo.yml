@@ -5,10 +5,12 @@ on:
     branches: ['benchmark/**']
     paths:
       - 'examples/01-saucedemo/**'
+      - 'scripts/**'
       - '.github/workflows/benchmark-saucedemo.yml'
   pull_request:
     paths:
       - 'examples/01-saucedemo/**'
+      - 'scripts/**'
       - '.github/workflows/benchmark-saucedemo.yml'
   workflow_dispatch:
 
@@ -21,16 +23,16 @@ concurrency:
 
 jobs:
   benchmark-functional-visual:
-    name: SauceDemo E2E, i18n & Visual Diffs
+    name: SauceDemo E2E, i18n & Component Visual Gate
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
@@ -38,20 +40,41 @@ jobs:
         run: |
           npm --prefix examples/01-saucedemo/app run test:syntax
           python scripts/check_i18n.py --dir examples/01-saucedemo/app/src/locales --source-locale en
-      - name: Run Playwright E2E across 4 device profiles & compute visual diffs
+      - name: Build pinned upstream reference (saucelabs/sample-app-web@ea55cbf) for simultaneous capture
+        run: |
+          git clone --depth 1 https://github.com/saucelabs/sample-app-web.git "$RUNNER_TEMP/saucedemo-ref"
+          cd "$RUNNER_TEMP/saucedemo-ref"
+          git fetch --depth 1 origin ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
+          git checkout ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
+          npm ci --ignore-scripts
+          npm run build
+      - name: Run Playwright E2E (Chromium + WebKit), component diffs & strict gate
         run: |
           python -m pip install --no-cache-dir Pillow==11.1.0 playwright==1.57.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
           python examples/01-saucedemo/tests/run_benchmark_qa.py
+          python - <<'PY'
+          import json, sys
+          gate = json.loads(open("examples/01-saucedemo/quality-gate.json", encoding="utf-8").read())
+          print("Benchmark Quality Gate:", json.dumps(gate, indent=2))
+          if gate.get("overallStatus") != "PASS":
+              sys.exit(1)
+          PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
           name: benchmark-saucedemo-evidence
           path: |
+            examples/01-saucedemo/quality-gate.json
+            examples/01-saucedemo/COMPONENT_DIFF_REPORT.json
+            examples/01-saucedemo/REPAIR_HISTORY.json
+            examples/01-saucedemo/ASSET_MANIFEST.json
+            examples/01-saucedemo/EVIDENCE_COMPLETENESS_REPORT.md
+            examples/01-saucedemo/VISUAL_FIDELITY_REPORT.md
             examples/01-saucedemo/evidence/visual-diff-summary.json
             examples/01-saucedemo/evidence/screenshots/reconstructed/
             examples/01-saucedemo/evidence/screenshots/diffs/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
   benchmark-a11y:

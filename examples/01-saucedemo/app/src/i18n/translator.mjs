@@ -28,10 +28,13 @@ export async function loadLocale(locale) {
 }
 
 export async function initI18n() {
+  const queryLang = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('lang')
+    : null;
   const saved = typeof localStorage !== 'undefined'
     ? localStorage.getItem(LOCALE_STORAGE_KEY)
     : null;
-  const initial = normalizeLocale(saved || (typeof navigator !== 'undefined' ? navigator.language : DEFAULT_LOCALE));
+  const initial = normalizeLocale(queryLang || saved || (typeof navigator !== 'undefined' ? navigator.language : DEFAULT_LOCALE));
   await loadLocale(DEFAULT_LOCALE);
   currentLocale = await loadLocale(initial);
   applyDocumentLocale();
