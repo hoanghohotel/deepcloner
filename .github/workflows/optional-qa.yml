@@ -1,105 +1,176 @@
-name: DeepCloner Optional QA (Secret-Gated)
+name: DeepCloner Optional QA (Credential-Gated)
 
 on:
+  workflow_dispatch:
+  pull_request:
   push:
     branches: [master, main]
-  pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: deepcloner-optional-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   sonarqube-cloud:
-    name: SonarQube Cloud
-    if: ${{ secrets.SONAR_TOKEN != '' }}
+    name: SonarQube Cloud (Optional)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - name: Check SonarQube configuration
+        id: cfg
+        env:
+          SONAR_TOKEN_SET: ${{ secrets.SONAR_TOKEN != '' }}
+        run: |
+          if [ "$SONAR_TOKEN_SET" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_CONFIGURED (missing secrets.SONAR_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: SonarSource/sonarqube-scan-action@v5
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   codecov:
-    name: Codecov Coverage Upload
-    if: ${{ secrets.CODECOV_TOKEN != '' }}
+    name: Codecov Coverage Upload (Optional)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - name: Check Codecov configuration
+        id: cfg
+        env:
+          CODECOV_TOKEN_SET: ${{ secrets.CODECOV_TOKEN != '' }}
+        run: |
+          if [ "$CODECOV_TOKEN_SET" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_CONFIGURED (missing secrets.CODECOV_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           python-version: '3.12'
-      - run: python -m pip install --no-cache-dir Pillow pytest pytest-cov
-      - run: python -m pytest --cov=scripts --cov=universal_installer --cov-report=xml:coverage.xml
-      - uses: codecov/codecov-action@v5
+      - if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        run: python -m pip install --no-cache-dir Pillow pytest pytest-cov
+      - if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        run: python -m pytest --cov=scripts --cov=universal_installer --cov-report=xml:coverage.xml
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.xml
           fail_ci_if_error: true
 
   chromatic:
-    name: Chromatic Visual Regression
-    if: ${{ secrets.CHROMATIC_PROJECT_TOKEN != '' }}
+    name: Chromatic Visual Regression (Optional)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - name: Check Chromatic & Storybook prerequisites
+        id: cfg
+        env:
+          CHROMATIC_TOKEN_SET: ${{ secrets.CHROMATIC_PROJECT_TOKEN != '' }}
+        run: |
+          if [ "$CHROMATIC_TOKEN_SET" != "true" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_CONFIGURED (missing secrets.CHROMATIC_PROJECT_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ ! -d ".storybook" ] || [ ! -f "package.json" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_APPLICABLE (no Storybook project in repository)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           node-version: '22'
-      - name: Run Chromatic if Storybook is configured
-        if: ${{ hashFiles('package.json') != '' }}
-        uses: chromaui/action@latest
+      - name: Run Chromatic
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
+        uses: chromaui/action@c93e0bc3a63aa176e14a75b61a31847cbfdd341c # v1
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 
   lighthouse-ci:
-    name: Lighthouse CI
-    if: ${{ secrets.LHCI_GITHUB_APP_TOKEN != '' }}
+    name: Lighthouse CI (Optional)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - name: Check Lighthouse CI configuration
+        id: cfg
+        env:
+          LHCI_ENABLED: ${{ vars.ENABLE_LIGHTHOUSE_CI == 'true' || secrets.LHCI_GITHUB_APP_TOKEN != '' }}
+        run: |
+          if [ "$LHCI_ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_CONFIGURED (set vars.ENABLE_LIGHTHOUSE_CI=true or secrets.LHCI_GITHUB_APP_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           node-version: '22'
       - name: Run Lighthouse CI against local fixture
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         run: |
           npm install -g @lhci/cli@0.14.x
           python3 -m http.server 4173 --directory tests/fixtures &
           SERVER_PID=$!
           trap "kill $SERVER_PID 2>/dev/null || true" EXIT
           lhci collect --url=http://127.0.0.1:4173/index.html --numberOfRuns=1
-          lhci assert --preset=lighthouse:recommended || true
+          lhci assert --preset=lighthouse:recommended
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
 
   axe-core:
-    name: Accessibility (axe-core)
-    if: ${{ secrets.AXE_CORE_ENABLED != '' }}
+    name: Accessibility (axe-core, Optional)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - name: Check axe-core configuration
+        id: cfg
+        env:
+          AXE_ENABLED: ${{ vars.ENABLE_AXE_CORE == 'true' || secrets.AXE_CORE_ENABLED != '' }}
+        run: |
+          if [ "$AXE_ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_CONFIGURED (set vars.ENABLE_AXE_CORE=true)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           node-version: '22'
       - name: Run axe-core CLI on local fixtures
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         run: |
           npm install -g @axe-core/cli
           python3 -m http.server 4174 --directory tests/fixtures &
@@ -108,17 +179,33 @@ jobs:
           axe http://127.0.0.1:4174/index.html --exit
 
   browserstack:
-    name: BrowserStack Cross-Device Matrix
-    if: ${{ secrets.BROWSERSTACK_USERNAME != '' && secrets.BROWSERSTACK_ACCESS_KEY != '' }}
+    name: BrowserStack Cross-Device Matrix (Optional)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - name: Check BrowserStack configuration & test runner
+        id: cfg
+        env:
+          BS_CREDS_SET: ${{ secrets.BROWSERSTACK_USERNAME != '' && secrets.BROWSERSTACK_ACCESS_KEY != '' }}
+          BS_CMD: ${{ vars.BROWSERSTACK_TEST_CMD }}
+        run: |
+          if [ "$BS_CREDS_SET" != "true" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=NOT_CONFIGURED (missing BrowserStack credentials)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -z "$BS_CMD" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "status=BLOCKED (credentials present but vars.BROWSERSTACK_TEST_CMD not configured)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         with:
           persist-credentials: false
-      - name: Verify BrowserStack credentials configured
+      - name: Run configured BrowserStack test suite
+        if: ${{ steps.cfg.outputs.enabled == 'true' }}
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-        run: |
-          echo "BrowserStack matrix configured for user length: ${#BROWSERSTACK_USERNAME}"
+          BS_CMD: ${{ vars.BROWSERSTACK_TEST_CMD }}
+        run: bash -c "$BS_CMD"

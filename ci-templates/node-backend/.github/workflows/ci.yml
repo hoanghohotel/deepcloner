@@ -1,0 +1,75 @@
+name: Node.js Backend CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: node-backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Required repository configuration (adapt to your generated app):
+# - package.json scripts: lint, typecheck, test (Vitest), build
+# - Application reads DATABASE_URL for PostgreSQL connection during integration tests
+# - Optional secrets:
+#   - None required for default local PostgreSQL service container; add JWT/API test secrets via env if needed.
+
+jobs:
+  test-and-audit:
+    name: Lint, Typecheck, Vitest & Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app_test
+          POSTGRES_PASSWORD: app_test_password
+          POSTGRES_DB: app_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U app_test -d app_test_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://app_test:app_test_password@127.0.0.1:5432/app_test_db
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run database migrations (Prisma/Drizzle/Knex if configured)
+        run: |
+          if [ -f prisma/schema.prisma ]; then
+            npx prisma migrate deploy
+          fi
+      - name: Run Vitest suite
+        run: npx vitest run --coverage
+      - name: Build backend
+        run: npm run build
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: vitest-coverage
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 7

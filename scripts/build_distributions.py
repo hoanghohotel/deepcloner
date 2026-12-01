@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
+import hashlib
 import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import shutil
 import sys
+import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,8 +158,125 @@ def _load_browser_builder(root: Path = ROOT):
     return mod.build
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda: f.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _build_cyclonedx_sbom(
+    registry: dict,
+    artifacts: list[dict],
+    out_dir: Path,
+    timestamp: str,
+) -> dict:
+    """Build a CycloneDX 1.5 JSON SBOM covering core components, extensions, and archives."""
+    version = registry['version']
+    package_name = registry['package_name']
+    serial_uuid = uuid.uuid5(
+        uuid.NAMESPACE_URL,
+        f'https://github.com/invisioncode/deepcloner/releases/tag/v{version}',
+    )
+
+    components = [
+        {
+            'type': 'application',
+            'bom-ref': f'{package_name}-core@{version}',
+            'name': f'{package_name}-core',
+            'version': version,
+            'description': 'DeepCloner Python/Node core scripts, references, and universal installer.',
+        },
+    ]
+
+    for item in artifacts:
+        archive_path = out_dir / item['archive']
+        digest = _sha256_file(archive_path)
+        comp_type = 'file' if item['classification'] in ('source', 'installer') else 'application'
+        props = [
+            {'name': 'deepcloner:classification', 'value': item['classification']},
+            {'name': 'deepcloner:archive', 'value': item['archive']},
+            {'name': 'deepcloner:live_discovery', 'value': item.get('live_discovery', 'NOT_TESTED')},
+        ]
+        if item.get('manifest_path'):
+            props.append({'name': 'deepcloner:manifest_path', 'value': item['manifest_path']})
+        components.append({
+            'type': comp_type,
+            'bom-ref': item['archive'],
+            'name': item['name'],
+            'version': version,
+            'hashes': [{'alg': 'SHA-256', 'content': digest}],
+            'properties': props,
+        })
+
+    return {
+        'bomFormat': 'CycloneDX',
+        'specVersion': '1.5',
+        'serialNumber': f'urn:uuid:{serial_uuid}',
+        'version': 1,
+        'metadata': {
+            'timestamp': timestamp,
+            'tools': [
+                {
+                    'vendor': 'DeepCloner',
+                    'name': 'build_distributions.py',
+                    'version': version,
+                }
+            ],
+            'component': {
+                'type': 'application',
+                'bom-ref': f'{package_name}@{version}',
+                'name': package_name,
+                'version': version,
+                'description': 'Evidence-first authorized website reconstruction, Blueprint extraction, and i18n scaffolding.',
+            },
+        },
+        'components': components,
+    }
+
+
+def _build_release_manifest(
+    registry: dict,
+    artifacts: list[dict],
+    out_dir: Path,
+    timestamp: str,
+) -> dict:
+    """Build RELEASE_MANIFEST.json summarizing version, archives, classifications, SBOM, and checksums."""
+    classification_counts: dict[str, int] = {}
+    archive_entries = []
+    for item in artifacts:
+        cls = item['classification']
+        classification_counts[cls] = classification_counts.get(cls, 0) + 1
+        archive_path = out_dir / item['archive']
+        entry = {
+            'name': item['name'],
+            'archive': item['archive'],
+            'classification': cls,
+            'sha256': _sha256_file(archive_path),
+            'size_bytes': archive_path.stat().st_size,
+            'live_discovery': item.get('live_discovery', 'NOT_TESTED'),
+        }
+        if item.get('display_name'):
+            entry['display_name'] = item['display_name']
+        if item.get('manifest_path'):
+            entry['manifest_path'] = item['manifest_path']
+        archive_entries.append(entry)
+
+    return {
+        'schema_version': 1,
+        'package': registry['package_name'],
+        'version': registry['version'],
+        'generated_at': timestamp,
+        'sbom_path': 'sbom.cdx.json',
+        'checksums_path': 'SHA256SUMS.txt',
+        'classifications': classification_counts,
+        'archives': archive_entries,
+    }
+
+
 def build_all(out_dir: Path, root: Path = ROOT) -> dict:
-    """Build source, universal installer, 11 agent archives, and 4 browser extension archives."""
+    """Build source, universal installer, 12 agent archives, and 4 browser extension archives."""
     out_dir = Path(out_dir).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     registry = load_registry(root / 'adapters' / 'registry.json')
@@ -204,6 +324,7 @@ def build_all(out_dir: Path, root: Path = ROOT) -> dict:
             'live_discovery': 'NOT_TESTED',
         })
 
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     manifest = {
         'package': registry['package_name'],
         'version': version,
@@ -213,6 +334,19 @@ def build_all(out_dir: Path, root: Path = ROOT) -> dict:
         json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8',
     )
+
+    sbom = _build_cyclonedx_sbom(registry, artifacts, out_dir, timestamp)
+    (out_dir / 'sbom.cdx.json').write_text(
+        json.dumps(sbom, ensure_ascii=False, indent=2) + '\n',
+        encoding='utf-8',
+    )
+
+    release_manifest = _build_release_manifest(registry, artifacts, out_dir, timestamp)
+    (out_dir / 'RELEASE_MANIFEST.json').write_text(
+        json.dumps(release_manifest, ensure_ascii=False, indent=2) + '\n',
+        encoding='utf-8',
+    )
+
     return manifest
 
 

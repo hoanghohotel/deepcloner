@@ -1,0 +1,97 @@
+name: Vue / Nuxt CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vue-nuxt-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Required repository configuration (adapt to your generated app):
+# - package.json scripts: lint, typecheck (e.g. vue-tsc --noEmit / nuxt typecheck), test, build, test:e2e
+# - Optional secrets/vars:
+#   - NUXT_PUBLIC_API_BASE (vars or env)
+
+jobs:
+  lint-typecheck-test-build:
+    name: Lint, Typecheck, Vitest & Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare Nuxt types (if applicable)
+        run: |
+          if grep -q '"nuxt"' package.json; then
+            npx nuxi prepare
+          fi
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run unit tests (Vitest)
+        run: npm test -- --run
+      - name: Build Vue / Nuxt application
+        run: npm run build
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+
+  e2e-playwright:
+    name: E2E Tests (${{ matrix.browser }})
+    needs: [lint-typecheck-test-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build application
+        run: npm run build
+      - name: Install Playwright browsers
+        run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
+      - name: Run Playwright E2E suite
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  quality-gate:
+    name: Quality Gate
+    if: ${{ always() }}
+    needs: [lint-typecheck-test-build, e2e-playwright]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all jobs to pass
+        env:
+          BUILD: ${{ needs.lint-typecheck-test-build.result }}
+          E2E: ${{ needs.e2e-playwright.result }}
+        run: test "$BUILD" = success && test "$E2E" = success

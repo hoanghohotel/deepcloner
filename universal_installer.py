@@ -30,6 +30,7 @@ TARGETS = {
     'windsurf': '.windsurf/skills/deepcloner',
     'amp': '.agents/skills/deepcloner',
     'qoder': '.qoder/skills/deepcloner',
+    'antigravity': '.agent/skills/deepcloner',
 }
 # Optional extras: require no app-specific plugin marketplace flow.
 COMMANDS = {'gemini': ('.gemini/commands/deepcloner.toml', 'adapters/gemini-command.toml')}
@@ -55,6 +56,8 @@ def home_for(name: str) -> Path:
     # supported agents. Some tools may use different custom/global directories.
     if name == 'copilot':
         return Path('~').expanduser() / '.copilot/skills/deepcloner'
+    if name == 'antigravity':
+        return Path('~').expanduser() / '.gemini/antigravity/skills/deepcloner'
     return Path('~').expanduser() / TARGETS[name]
 
 
@@ -71,6 +74,7 @@ def detect_agents(project: Path, scope: str = 'project') -> list[str]:
         'opencode': ('.opencode', 'opencode.json'), 'cline': ('.cline', '.clinerules'),
         'windsurf': ('.windsurf', '.windsurfrules'), 'amp': ('.amp',),
         'qoder': ('.qoder',),
+        'antigravity': ('.agent', '.gemini/antigravity'),
     }
     found = []
     for name, probes in markers.items():
@@ -396,7 +400,7 @@ def main(argv=None):
         choices=['install', 'doctor', 'detect', 'uninstall', 'rollback', 'version', 'export'],
         default='install',
     )
-    parser.add_argument('--platform', default='detect', help='detect | all | codex,claude,gemini,cursor,copilot,grok,opencode,cline,windsurf,amp,qoder')
+    parser.add_argument('--platform', default='detect', help='detect | all | codex,claude,gemini,cursor,copilot,grok,opencode,cline,windsurf,amp,qoder,antigravity')
     parser.add_argument('--scope', choices=['project', 'user'], default='project')
     parser.add_argument('--project', default='.', help='Project root (default current directory)')
     parser.add_argument('--out', default='dist', help='Output directory for export action')

@@ -1,0 +1,78 @@
+name: Laravel / PHP CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laravel-php-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Required repository configuration (adapt to your generated app):
+# - composer.json with Laravel & PHPUnit dependencies
+# - .env.testing or phpunit.xml configured to use PostgreSQL environment variables below
+# - Optional secrets:
+#   - APP_KEY (if not generated per CI run via `php artisan key:generate`)
+
+jobs:
+  phpunit:
+    name: PHPUnit & Composer Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: laravel_test
+          POSTGRES_PASSWORD: laravel_test_password
+          POSTGRES_DB: laravel_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U laravel_test -d laravel_test_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: laravel_test_db
+      DB_USERNAME: laravel_test
+      DB_PASSWORD: laravel_test_password
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install PHP 8.3 & Composer (Ubuntu 24.04 packages)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            php8.3-cli php8.3-pgsql php8.3-xml php8.3-mbstring \
+            php8.3-curl php8.3-zip php8.3-bcmath composer unzip
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare Laravel environment & migrations
+        run: |
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+          if [ -f artisan ]; then
+            php artisan key:generate --force
+            php artisan migrate --force
+          fi
+      - name: Run PHPUnit test suite
+        run: |
+          if [ -f artisan ]; then
+            php artisan test --stop-on-failure
+          else
+            ./vendor/bin/phpunit
+          fi
+      - name: Composer dependency security audit
+        run: composer audit --locked
