@@ -329,3 +329,26 @@ class ScriptsExpandedTests(unittest.TestCase):
             rc_fail = quality_gate.main(['--out', str(out_json), '--skip-coverage'])
         self.assertEqual(rc_fail, 1)
 
+    def test_workflows_hardened_and_negative_gates(self):
+        import re
+        wf_dir = ROOT / '.github/workflows'
+        for wf in wf_dir.glob('*.yml'):
+            text = wf.read_text(encoding='utf-8')
+            self.assertNotIn('trivy-action@0.30.0', text, f'Vulnerable Trivy ref in {wf.name}')
+            self.assertNotRegex(text, r'lhci assert[^\n]*\|\|\s*true', f'Suppressed failure in {wf.name}')
+            # Ensure no job-level secrets.* condition (only step-level allowed)
+            self.assertNotRegex(text, r'(?m)^  [a-zA-Z0-9_-]+:\n(?:    [^\n]+\n)*?    if:\s*\$\{\{\s*secrets\.', f'Job-level secret condition in {wf.name}')
+            # Ensure every uses: action is pinned to a 40-char SHA
+            for m in re.finditer(r'uses:\s*([^\s#]+)', text):
+                ref = m.group(1)
+                if '@' in ref:
+                    _, rev = ref.rsplit('@', 1)
+                    self.assertRegex(rev, r'^[0-9a-f]{40}$', f'Unpinned action {ref} in {wf.name}')
+
+        # Negative gate: missing translation must fail check_i18n
+        loc_dir = self.root / 'neg_locales'
+        loc_dir.mkdir()
+        (loc_dir / 'en.json').write_text(json.dumps({'a': 'Hello', 'b': 'World'}), encoding='utf-8')
+        (loc_dir / 'vi.json').write_text(json.dumps({'a': 'Xin chào'}), encoding='utf-8')
+        self.assertTrue(any('missing' in e.lower() for e in check_i18n.check(loc_dir, 'en')))
+
