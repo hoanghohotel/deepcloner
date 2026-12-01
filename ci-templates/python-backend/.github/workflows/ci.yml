@@ -1,0 +1,85 @@
+name: Python Backend CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Required repository configuration (adapt to your generated app):
+# - requirements.txt or pyproject.toml with runtime + test dependencies (pytest, pytest-cov, ruff/flake8, pip-audit)
+# - Application reads DATABASE_URL for PostgreSQL connection during integration tests
+# - Optional secrets:
+#   - None required for default local PostgreSQL service container; add API keys only for external integrations.
+
+jobs:
+  test-and-audit:
+    name: Lint, Pytest & Dependency Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app_test
+          POSTGRES_PASSWORD: app_test_password
+          POSTGRES_DB: app_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U app_test -d app_test_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://app_test:app_test_password@127.0.0.1:5432/app_test_db
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          elif [ -f pyproject.toml ]; then
+            python -m pip install -e ".[dev]" || python -m pip install -e .
+          fi
+          python -m pip install pytest pytest-cov pip-audit ruff
+      - name: Lint with Ruff
+        run: ruff check .
+      - name: Run database migrations (Alembic/Django if present)
+        run: |
+          if [ -f alembic.ini ]; then
+            alembic upgrade head
+          elif [ -f manage.py ]; then
+            python manage.py migrate --noinput
+          fi
+      - name: Run pytest suite with coverage
+        run: python -m pytest -v --cov=. --cov-report=xml:coverage.xml
+      - name: Audit Python dependencies (pip-audit)
+        run: |
+          if [ -f requirements.txt ]; then
+            pip-audit -r requirements.txt
+          else
+            pip-audit
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: python-coverage-report
+          path: coverage.xml
+          if-no-files-found: warn
+          retention-days: 7
