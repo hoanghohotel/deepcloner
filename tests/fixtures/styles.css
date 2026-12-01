@@ -2,14 +2,14 @@
   --bg: #ffffff;
   --fg: #111827;
   --surface: #f3f4f6;
-  --accent: #2563eb;
+  --accent: #1d4ed8;
 }
 
 html[data-theme="dark"] {
   --bg: #0f172a;
   --fg: #f8fafc;
   --surface: #1e293b;
-  --accent: #60a5fa;
+  --accent: #93c5fd;
 }
 
 body {
@@ -17,6 +17,35 @@ body {
   font-family: system-ui, sans-serif;
   background: var(--bg);
   color: var(--fg);
+}
+
+main {
+  padding: 1rem;
+}
+
+a,
+a:visited {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+button,
+input {
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--fg);
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.25rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+dialog {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--fg);
 }
 
 .site-header {
