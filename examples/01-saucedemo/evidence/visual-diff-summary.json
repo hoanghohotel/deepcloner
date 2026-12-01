@@ -1,0 +1,263 @@
+{
+  "schema": "deepcloner-benchmark-qa/v1",
+  "status": "PASS",
+  "e2eResults": {
+    "desktop-chromium": "PASS",
+    "ipad-portrait": "PASS",
+    "android-phone": "PASS",
+    "iphone": "PASS"
+  },
+  "visualDiffsCount": 25,
+  "visualDiffs": [
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/login.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/login.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/login.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.1093
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/inventory.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/inventory.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/inventory.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.0831
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/inventory-sorted-lohi.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/inventory-sorted-lohi.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/inventory-sorted-lohi.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.0822
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/product-detail.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/product-detail.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/product-detail.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.1837
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/cart.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/cart.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/cart.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.1712
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/checkout-step-one.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/checkout-step-one.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/checkout-step-one.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.055
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/checkout-step-two.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/checkout-step-two.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/checkout-step-two.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.0464
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/checkout-complete.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/checkout-complete.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/checkout-complete.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.0426
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/menu-open.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/menu-open.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/menu-open.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.2326
+    },
+    {
+      "original": "evidence/screenshots/original/desktop-chromium/logged-out.png",
+      "reconstructed": "evidence/screenshots/reconstructed/desktop-chromium/logged-out.png",
+      "diff": "evidence/screenshots/diffs/desktop-chromium/logged-out.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "meanNormalizedDiff": 0.1093
+    },
+    {
+      "original": "evidence/screenshots/original/ipad-portrait/login.png",
+      "reconstructed": "evidence/screenshots/reconstructed/ipad-portrait/login.png",
+      "diff": "evidence/screenshots/diffs/ipad-portrait/login.png",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "meanNormalizedDiff": 0.1036
+    },
+    {
+      "original": "evidence/screenshots/original/ipad-portrait/inventory.png",
+      "reconstructed": "evidence/screenshots/reconstructed/ipad-portrait/inventory.png",
+      "diff": "evidence/screenshots/diffs/ipad-portrait/inventory.png",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "meanNormalizedDiff": 0.1227
+    },
+    {
+      "original": "evidence/screenshots/original/ipad-portrait/inventory-sorted-lohi.png",
+      "reconstructed": "evidence/screenshots/reconstructed/ipad-portrait/inventory-sorted-lohi.png",
+      "diff": "evidence/screenshots/diffs/ipad-portrait/inventory-sorted-lohi.png",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "meanNormalizedDiff": 0.1542
+    },
+    {
+      "original": "evidence/screenshots/original/ipad-portrait/product-detail.png",
+      "reconstructed": "evidence/screenshots/reconstructed/ipad-portrait/product-detail.png",
+      "diff": "evidence/screenshots/diffs/ipad-portrait/product-detail.png",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "meanNormalizedDiff": 0.183
+    },
+    {
+      "original": "evidence/screenshots/original/ipad-portrait/cart.png",
+      "reconstructed": "evidence/screenshots/reconstructed/ipad-portrait/cart.png",
+      "diff": "evidence/screenshots/diffs/ipad-portrait/cart.png",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "meanNormalizedDiff": 0.0599
+    },
+    {
+      "original": "evidence/screenshots/original/android-phone/login.png",
+      "reconstructed": "evidence/screenshots/reconstructed/android-phone/login.png",
+      "diff": "evidence/screenshots/diffs/android-phone/login.png",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "meanNormalizedDiff": 0.1504
+    },
+    {
+      "original": "evidence/screenshots/original/android-phone/inventory.png",
+      "reconstructed": "evidence/screenshots/reconstructed/android-phone/inventory.png",
+      "diff": "evidence/screenshots/diffs/android-phone/inventory.png",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "meanNormalizedDiff": 0.0829
+    },
+    {
+      "original": "evidence/screenshots/original/android-phone/inventory-sorted-lohi.png",
+      "reconstructed": "evidence/screenshots/reconstructed/android-phone/inventory-sorted-lohi.png",
+      "diff": "evidence/screenshots/diffs/android-phone/inventory-sorted-lohi.png",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "meanNormalizedDiff": 0.0725
+    },
+    {
+      "original": "evidence/screenshots/original/android-phone/product-detail.png",
+      "reconstructed": "evidence/screenshots/reconstructed/android-phone/product-detail.png",
+      "diff": "evidence/screenshots/diffs/android-phone/product-detail.png",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "meanNormalizedDiff": 0.1922
+    },
+    {
+      "original": "evidence/screenshots/original/android-phone/cart.png",
+      "reconstructed": "evidence/screenshots/reconstructed/android-phone/cart.png",
+      "diff": "evidence/screenshots/diffs/android-phone/cart.png",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "meanNormalizedDiff": 0.0968
+    },
+    {
+      "original": "evidence/screenshots/original/iphone/login.png",
+      "reconstructed": "evidence/screenshots/reconstructed/iphone/login.png",
+      "diff": "evidence/screenshots/diffs/iphone/login.png",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "meanNormalizedDiff": 0.1598
+    },
+    {
+      "original": "evidence/screenshots/original/iphone/inventory.png",
+      "reconstructed": "evidence/screenshots/reconstructed/iphone/inventory.png",
+      "diff": "evidence/screenshots/diffs/iphone/inventory.png",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "meanNormalizedDiff": 0.0803
+    },
+    {
+      "original": "evidence/screenshots/original/iphone/inventory-sorted-lohi.png",
+      "reconstructed": "evidence/screenshots/reconstructed/iphone/inventory-sorted-lohi.png",
+      "diff": "evidence/screenshots/diffs/iphone/inventory-sorted-lohi.png",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "meanNormalizedDiff": 0.0736
+    },
+    {
+      "original": "evidence/screenshots/original/iphone/product-detail.png",
+      "reconstructed": "evidence/screenshots/reconstructed/iphone/product-detail.png",
+      "diff": "evidence/screenshots/diffs/iphone/product-detail.png",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "meanNormalizedDiff": 0.1528
+    },
+    {
+      "original": "evidence/screenshots/original/iphone/cart.png",
+      "reconstructed": "evidence/screenshots/reconstructed/iphone/cart.png",
+      "diff": "evidence/screenshots/diffs/iphone/cart.png",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "meanNormalizedDiff": 0.0804
+    }
+  ]
+}

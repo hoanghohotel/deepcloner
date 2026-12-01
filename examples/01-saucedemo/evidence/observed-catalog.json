@@ -1,0 +1,741 @@
+{
+  "upstreamCommit": "ea55cbfd6abdc59380ef66a751de11d3e37a2ad2",
+  "upstreamLicense": "MIT (Copyright (c) 2019 Sauce Labs)",
+  "flowsVerified": {
+    "desktop-chromium": "PASS",
+    "ipad-portrait": "PASS",
+    "android-phone": "PASS",
+    "iphone": "PASS"
+  },
+  "catalog": {
+    "items": [
+      {
+        "name": "Sauce Labs Backpack",
+        "desc": "carry.allTheThings() with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection.",
+        "price": "$29.99",
+        "imgSrc": "/assets/sauce-backpack-1200x1500-CjRW-Djj.jpg",
+        "imgAlt": "Sauce Labs Backpack"
+      },
+      {
+        "name": "Sauce Labs Bike Light",
+        "desc": "A red light isn't the desired state in testing but it sure helps when riding your bike at night. Water-resistant with 3 lighting modes, 1 AAA battery included.",
+        "price": "$9.99",
+        "imgSrc": "/assets/bike-light-1200x1500-DxcZRFOA.jpg",
+        "imgAlt": "Sauce Labs Bike Light"
+      },
+      {
+        "name": "Sauce Labs Bolt T-Shirt",
+        "desc": "Get your testing superhero on with the Sauce Labs bolt T-shirt. From American Apparel, 100% ringspun combed cotton, heather gray with red bolt.",
+        "price": "$15.99",
+        "imgSrc": "/assets/bolt-shirt-1200x1500-mR0ldpVS.jpg",
+        "imgAlt": "Sauce Labs Bolt T-Shirt"
+      },
+      {
+        "name": "Sauce Labs Fleece Jacket",
+        "desc": "It's not every day that you come across a midweight quarter-zip fleece jacket capable of handling everything from a relaxing day outdoors to a busy day at the office.",
+        "price": "$49.99",
+        "imgSrc": "/assets/sauce-pullover-1200x1500-BfbI-PSd.jpg",
+        "imgAlt": "Sauce Labs Fleece Jacket"
+      },
+      {
+        "name": "Sauce Labs Onesie",
+        "desc": "Rib snap infant onesie for the junior automation engineer in development. Reinforced 3-snap bottom closure, two-needle hemmed sleeved and bottom won't unravel.",
+        "price": "$7.99",
+        "imgSrc": "/assets/red-onesie-1200x1500-BrSuq0ic.jpg",
+        "imgAlt": "Sauce Labs Onesie"
+      },
+      {
+        "name": "Test.allTheThings() T-Shirt (Red)",
+        "desc": "This classic Sauce Labs t-shirt is perfect to wear when cozying up to your keyboard to automate a few tests. Super-soft and comfy ringspun combed cotton.",
+        "price": "$15.99",
+        "imgSrc": "/assets/red-tatt-1200x1500-E-qp6aYf.jpg",
+        "imgAlt": "Test.allTheThings() T-Shirt (Red)"
+      }
+    ],
+    "styles": {
+      "bodyBg": "rgb(255, 255, 255)",
+      "bodyColor": "rgb(19, 35, 34)",
+      "bodyFont": "\"DM Sans\", Arial, Helvetica, sans-serif",
+      "headerBg": "rgba(0, 0, 0, 0)"
+    }
+  },
+  "snapshots": [
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 43,
+      "navigationItems": [],
+      "availableFeatures": [
+        "Login"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/login.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/inventory.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/inventory-sorted-lohi.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 68,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Back to products",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/product-detail.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 75,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Checkout",
+        "Close Menu",
+        "Continue Shopping",
+        "Open Menu",
+        "Remove"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/cart.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "menu-open",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 75,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Checkout",
+        "Close Menu",
+        "Continue Shopping",
+        "Open Menu",
+        "Remove"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/menu-open.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-step-one.html",
+      "interactionState": "checkout-step-one",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 72,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Cancel",
+        "Close Menu",
+        "Continue",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/checkout-step-one.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-step-two.html",
+      "interactionState": "checkout-step-two",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 83,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Cancel",
+        "Close Menu",
+        "Finish",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/checkout-step-two.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-complete.html",
+      "interactionState": "checkout-complete",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 63,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Back Home",
+        "Close Menu",
+        "Generate PDF order",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/checkout-complete.png"
+    },
+    {
+      "deviceProfile": "desktop-chromium",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "logged-out",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domElementCount": 43,
+      "navigationItems": [],
+      "availableFeatures": [
+        "Login"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/desktop-chromium/logged-out.png"
+    },
+    {
+      "deviceProfile": "ipad-portrait",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domElementCount": 43,
+      "navigationItems": [],
+      "availableFeatures": [
+        "Login"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/ipad-portrait/login.png"
+    },
+    {
+      "deviceProfile": "ipad-portrait",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/ipad-portrait/inventory.png"
+    },
+    {
+      "deviceProfile": "ipad-portrait",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/ipad-portrait/inventory-sorted-lohi.png"
+    },
+    {
+      "deviceProfile": "ipad-portrait",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domElementCount": 68,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Back to products",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/ipad-portrait/product-detail.png"
+    },
+    {
+      "deviceProfile": "ipad-portrait",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domElementCount": 75,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Checkout",
+        "Close Menu",
+        "Continue Shopping",
+        "Open Menu",
+        "Remove"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/ipad-portrait/cart.png"
+    },
+    {
+      "deviceProfile": "android-phone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domElementCount": 43,
+      "navigationItems": [],
+      "availableFeatures": [
+        "Login"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/android-phone/login.png"
+    },
+    {
+      "deviceProfile": "android-phone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/android-phone/inventory.png"
+    },
+    {
+      "deviceProfile": "android-phone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/android-phone/inventory-sorted-lohi.png"
+    },
+    {
+      "deviceProfile": "android-phone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domElementCount": 68,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Back to products",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/android-phone/product-detail.png"
+    },
+    {
+      "deviceProfile": "android-phone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domElementCount": 75,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Checkout",
+        "Close Menu",
+        "Continue Shopping",
+        "Open Menu",
+        "Remove"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/android-phone/cart.png"
+    },
+    {
+      "deviceProfile": "iphone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domElementCount": 43,
+      "navigationItems": [],
+      "availableFeatures": [
+        "Login"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/iphone/login.png"
+    },
+    {
+      "deviceProfile": "iphone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/iphone/inventory.png"
+    },
+    {
+      "deviceProfile": "iphone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domElementCount": 140,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/iphone/inventory-sorted-lohi.png"
+    },
+    {
+      "deviceProfile": "iphone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domElementCount": 68,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Add to cart",
+        "Back to products",
+        "Close Menu",
+        "Open Menu"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/iphone/product-detail.png"
+    },
+    {
+      "deviceProfile": "iphone",
+      "captureSource": "emulated",
+      "browserEngine": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domElementCount": 75,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "availableFeatures": [
+        "Checkout",
+        "Close Menu",
+        "Continue Shopping",
+        "Open Menu",
+        "Remove"
+      ],
+      "hasHorizontalOverflow": false,
+      "screenshot": "examples/01-saucedemo/evidence/screenshots/original/iphone/cart.png"
+    }
+  ]
+}
