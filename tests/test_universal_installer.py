@@ -98,4 +98,44 @@ class UniversalInstallerTests(unittest.TestCase):
         class A:platform='nonsense';scope='project'
         with self.assertRaises(ValueError):m.resolve_selection(A(),self.root)
 
+    def test_uninstall_safe_and_dry_run(self):
+        plan = m.build_plan(['claude'], self.root, 'project')
+        m.install_plan(plan, ROOT, False, False)
+        dest = next(iter(plan))
+        self.assertEqual(m.uninstall_plan(plan, dry_run=True), 0)
+        self.assertTrue(dest.exists())
+        self.assertEqual(m.uninstall_plan(plan, dry_run=False), 1)
+        self.assertFalse(dest.exists())
+
+    def test_rollback_restores_backup(self):
+        plan = m.build_plan(['codex'], self.root, 'project')
+        m.install_plan(plan, ROOT, False, False)
+        dest = next(iter(plan))
+        (dest / 'v1-marker.txt').write_text('from-v1', encoding='utf-8')
+        m.install_plan(plan, ROOT, True, False)
+        self.assertFalse((dest / 'v1-marker.txt').exists())
+        self.assertEqual(m.rollback_plan(plan, dry_run=False), 1)
+        self.assertEqual((dest / 'v1-marker.txt').read_text(encoding='utf-8'), 'from-v1')
+
+    def test_integrity_check_detects_corrupt_install(self):
+        import shutil
+        plan = m.build_plan(['gemini'], self.root, 'project')
+        m.install_plan(plan, ROOT, False, False)
+        dest = next(iter(plan))
+        shutil.rmtree(dest / 'references')
+        self.assertEqual(m.doctor(plan), 1)
+
+    def test_version_and_export_cli(self):
+        out_dir = self.root / 'exported'
+        self.assertEqual(m.main(['version', '--project', str(self.root)]), 0)
+        self.assertEqual(m.main(['export', '--platform', 'codex,claude', '--out', str(out_dir)]), 0)
+        self.assertTrue((out_dir / 'deepcloner-codex-plugin.zip').is_file())
+        self.assertTrue((out_dir / 'deepcloner-claude-plugin.zip').is_file())
+
+    def test_interactive_selection(self):
+        from unittest import mock
+        with mock.patch('builtins.input', return_value='1,claude'):
+            picked = m.prompt_interactive_selection(self.root, 'project')
+        self.assertEqual(picked, ['codex', 'claude'])
+
 if __name__=='__main__':unittest.main()

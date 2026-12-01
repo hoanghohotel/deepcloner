@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a reproducible bug in DeepCloner scripts, installer, or browser companion.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly. Do not paste secrets, cookies, or private site data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DeepCloner Version
+      placeholder: "e.g. 1.5.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Universal Installer
+        - Browser Companion Extension
+        - Capture / Blueprint / i18n Scripts
+        - Distribution / Packaging
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run command ...
+        2. Observe ...
+    validations:
+      required: true
