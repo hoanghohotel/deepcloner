@@ -53,8 +53,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px;
-  border-bottom: 1px solid var(--border-subtle);
+  height: 57px;
+  padding: 10px 24px;
+  border-bottom: 1px solid #ededed;
   gap: 12px;
 }
 
@@ -139,26 +140,30 @@ body {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  height: 57px;
   gap: 12px;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 24px;
+  border-bottom: 1px solid #ededed;
 }
 
 .title {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .product_sort_container {
-  padding: 8px 12px;
-  border: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  min-width: 220px;
+  height: 34px;
+  border: 1px solid #ededed;
   border-radius: 4px;
   background-color: #ffffff;
   color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -407,32 +412,33 @@ body {
   width: 100%;
   max-width: 1060px;
   margin: 40px auto;
-  padding: 0 16px;
+  padding: 0;
 }
 
 .inventory_list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 50px;
+  gap: 30px 50px;
 }
 
 .inventory_item {
   display: flex;
-  min-height: 240px;
-  border: 1px solid var(--border-subtle);
+  height: 240px;
+  border: 1px solid #ededed;
   border-radius: 8px;
   overflow: hidden;
   background: #ffffff;
 }
 
 .inventory_item_img {
-  width: 42%;
-  min-width: 130px;
+  width: 210px;
+  flex-shrink: 0;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
+  border-right: 1px solid #ededed;
 }
 
 .inventory_item_img img,
@@ -465,9 +471,11 @@ body {
 }
 
 .inventory_item_name {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--link-green);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+  color: #18583a;
   margin-bottom: 8px;
 }
 
@@ -476,8 +484,9 @@ body {
 }
 
 .inventory_item_desc {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  color: #132322;
 }
 
 .pricebar {
@@ -485,13 +494,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
 }
 
 .inventory_item_price {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 

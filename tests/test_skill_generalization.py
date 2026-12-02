@@ -1,0 +1,172 @@
+"""Website-independent regression & generalization tests for DeepCloner Skill."""
+from __future__ import annotations
+
+import functools
+import http.server
+import socketserver
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import component_visual_diff  # noqa: E402
+import evidence_completeness  # noqa: E402
+import visual_repair_loop  # noqa: E402
+
+FORBIDDEN_SAUCEDEMO_SELECTORS = (
+    ".inventory_item",
+    ".login-box",
+    ".cart_contents_container",
+    ".bm-menu-wrap",
+    ".checkout_info_container",
+    ".primary_header",
+)
+
+
+class SkillGeneralizationTests(unittest.TestCase):
+    def test_core_scripts_contain_no_saucedemo_selectors(self):
+        for py_file in (ROOT / "scripts").glob("*.py"):
+            content = py_file.read_text(encoding="utf-8")
+            for sel in FORBIDDEN_SAUCEDEMO_SELECTORS:
+                self.assertNotIn(sel, content, f"Website-specific selector {sel} found in {py_file.name}")
+
+    def test_skill_contract_has_17_stages_and_reference(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        for stage_num in range(1, 18):
+            self.assertIn(f"**{stage_num}.", skill, f"Missing Stage {stage_num} in SKILL.md")
+        self.assertTrue((ROOT / "references" / "full-fidelity-workflow.md").is_file())
+
+    def test_evidence_completeness_validates_all_nodes_and_parent_links(self):
+        base_node = {
+            "nodeId": "n1",
+            "parentId": None,
+            "tag": "body",
+            "style": {"box": {"x": 0, "y": 0, "width": 100, "height": 100}, "fontFamily": "sans-serif"},
+        }
+        bad_child = {
+            "nodeId": "n2",
+            "parentId": "missing-parent",
+            "tag": "div",
+            "style": {"box": {"x": 0, "y": 0, "width": 50, "height": 50}, "fontFamily": "sans-serif"},
+        }
+        rec = {
+            "route": "/",
+            "device": "desktop-chromium",
+            "browserEngine": "chromium",
+            "locale": "en-US",
+            "theme": "light",
+            "interactionState": "default",
+            "viewport": {"width": 1280, "height": 800},
+            "domTree": [base_node, bad_child],
+            "domHierarchy": {"totalElements": 2, "capturedNodes": 2},
+            "computedStyles": {"body": base_node["style"]},
+            "stylesheets": [],
+            "cssVariables": {},
+            "boundingBoxes": {},
+            "loadedFonts": [],
+            "images": [],
+            "svgs": [],
+            "scrollPosition": {"x": 0, "y": 0},
+            "runtimeMetadata": {"innerWidth": 1280},
+        }
+        missing = evidence_completeness.validate_record_completeness(rec)
+        self.assertTrue(any("validParentId" in m for m in missing))
+
+    def test_generic_repair_task_generation_on_unrelated_dom(self):
+        orig_rec = {
+            "computedStyles": {
+                "header": {"backgroundColor": "rgb(10, 20, 30)", "fontFamily": "Inter", "fontSize": "16px", "box": {"x": 0, "y": 0, "width": 1280, "height": 64}},
+            }
+        }
+        recon_rec = {
+            "computedStyles": {
+                "header": {"backgroundColor": "rgb(255, 255, 255)", "fontFamily": "Arial", "fontSize": "16px", "box": {"x": 0, "y": 0, "width": 1280, "height": 80}},
+            }
+        }
+        screen_res = {
+            "profile": "desktop-chromium",
+            "state": "home",
+            "status": "FAIL",
+            "meanNormalizedDiff": 0.12,
+            "pixelMismatchRatio": 0.25,
+            "ssim": 0.80,
+            "components": {
+                "header": {"meanNormalizedDiff": 0.20, "pixelMismatchRatio": 0.40, "ssim": 0.70},
+            },
+        }
+        tasks = visual_repair_loop.generate_repair_tasks(
+            screen_result=screen_res,
+            orig_record=orig_rec,
+            recon_record=recon_rec,
+        )
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks[0]["component"], "header")
+        props = {d["property"] for d in tasks[0]["styleDeltas"]}
+        self.assertIn("backgroundColor", props)
+        self.assertIn("fontFamily", props)
+        self.assertIn("box", props)
+
+    def test_independent_controlled_site_capture_and_visual_diff(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except Exception:
+            self.skipTest("playwright not installed in current Python environment")
+
+        fixtures_dir = ROOT / "tests" / "fixtures"
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(fixtures_dir))
+        with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
+            port = httpd.server_address[1]
+            t = threading.Thread(target=httpd.serve_forever, daemon=True)
+            t.start()
+            try:
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    tmp = Path(tmpdir)
+                    p1 = tmp / "orig.png"
+                    p2 = tmp / "clone.png"
+                    with sync_playwright() as p:
+                        browser = p.chromium.launch(headless=True)
+                        page = browser.new_page(viewport={"width": 1280, "height": 800})
+                        page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle")
+                        page.screenshot(path=str(p1))
+                        ev = page.evaluate(evidence_completeness.BROWSER_COLLECTOR_JS)
+                        page.screenshot(path=str(p2))
+                        browser.close()
+
+                    rec = {
+                        "route": ev["route"],
+                        "device": "desktop-chromium",
+                        "browserEngine": "chromium",
+                        "locale": "en-US",
+                        "theme": "light",
+                        "interactionState": "default",
+                        "viewport": {"width": 1280, "height": 800},
+                        **ev,
+                    }
+                    comp = evidence_completeness.evaluate_completeness([rec])
+                    self.assertEqual(comp["status"], "PASS")
+                    self.assertIn("header", ev["boundingBoxes"])
+                    self.assertIn("navigation", ev["boundingBoxes"])
+                    self.assertIn("main", ev["boundingBoxes"])
+
+                    diff_res = component_visual_diff.compare_screen_pair(
+                        profile_id="desktop-chromium",
+                        actual_engine="chromium",
+                        state="default",
+                        original_path=p1,
+                        reconstructed_path=p2,
+                        diff_path=tmp / "diff.png",
+                        component_boxes=ev["boundingBoxes"],
+                    )
+                    self.assertEqual(diff_res["status"], "PASS")
+                    self.assertEqual(diff_res["meanNormalizedDiff"], 0.0)
+                    self.assertEqual(diff_res["ssim"], 1.0)
+            finally:
+                httpd.shutdown()
+
+
+if __name__ == "__main__":
+    unittest.main()

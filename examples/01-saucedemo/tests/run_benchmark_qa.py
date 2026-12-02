@@ -156,9 +156,10 @@ def capture_app_flow(
 
         # 7. Logout
         page.click("#react-burger-menu-btn")
-        page.wait_for_timeout(200)
+        page.wait_for_selector("#logout_sidebar_link", state="visible")
         page.click("#logout_sidebar_link")
         page.wait_for_url(f"{base_url}/")
+        page.wait_for_selector('[data-test="login-button"]', state="visible")
         snap("logged-out")
 
         if is_reconstructed:
@@ -173,13 +174,20 @@ def capture_app_flow(
     return boxes_by_state, records, "PASS"
 
 
-def run_all(ref_dir: Path | None = None) -> dict:
+def run_all(ref_dir: Path | None = None, only: str | None = None) -> dict:
     ORIG_DIR.mkdir(parents=True, exist_ok=True)
     RECON_DIR.mkdir(parents=True, exist_ok=True)
     DIFF_DIR.mkdir(parents=True, exist_ok=True)
 
     mandatory_cfg = json.loads((BENCH_DIR / "mandatory-screens.json").read_text(encoding="utf-8"))
     required_pairs = [tuple(pair) for pair in mandatory_cfg["pairs"]]
+    if only:
+        if ":" not in only:
+            raise ValueError("--only must be in <profile>:<state> format")
+        only_prof, only_state = only.split(":", 1)
+        required_pairs = [(p, s) for p, s in required_pairs if p == only_prof and s == only_state]
+        if not required_pairs:
+            raise ValueError(f"Unknown mandatory pair: {only}")
 
     if ref_dir is None:
         candidate = Path(r"C:\Users\Administrator\Downloads\saucedemo-upstream-ref")
@@ -207,7 +215,7 @@ def run_all(ref_dir: Path | None = None) -> dict:
         wait_server(ref_url)
         wait_server(rec_url)
 
-        profiles = ["desktop-chromium", "ipad-portrait", "android-phone", "iphone"]
+        profiles = [p for p in ("desktop-chromium", "ipad-portrait", "android-phone", "iphone") if any(rp == p for rp, _ in required_pairs)]
         e2e_results: dict[str, str] = {}
         screen_results: list[dict] = []
         all_orig_records: list[dict] = []
@@ -216,7 +224,7 @@ def run_all(ref_dir: Path | None = None) -> dict:
             for prof_id in profiles:
                 prof = device_profiles.get_profile(prof_id)
                 orig_boxes, orig_recs, _ = capture_app_flow(p, ref_url, prof_id, ORIG_DIR, is_reconstructed=False)
-                _, _, e2e_status = capture_app_flow(p, rec_url, prof_id, RECON_DIR, is_reconstructed=True)
+                _, recon_recs, e2e_status = capture_app_flow(p, rec_url, prof_id, RECON_DIR, is_reconstructed=True)
                 e2e_results[prof_id] = e2e_status
                 all_orig_records.extend(orig_recs)
 
@@ -234,6 +242,15 @@ def run_all(ref_dir: Path | None = None) -> dict:
                         dpr=prof["devicePixelRatio"],
                     )
                     screen_results.append(res)
+                    if only:
+                        orig_rec = next((r for r in orig_recs if r["interactionState"] == state), {})
+                        recon_rec = next((r for r in recon_recs if r["interactionState"] == state), {})
+                        print("SINGLE_SCREEN_RESULT:", json.dumps(res, indent=2))
+                        print("ORIG_BODY_HEADER_MAIN_FOOTER:", json.dumps(orig_rec.get("computedStyles"), indent=2))
+                        print("RECON_BODY_HEADER_MAIN_FOOTER:", json.dumps(recon_rec.get("computedStyles"), indent=2))
+
+        if only:
+            return {"overallStatus": screen_results[0]["status"], "passedScreens": 1 if screen_results[0]["status"] == "PASS" else 0, "totalScreens": 1, "failedScreens": [] if screen_results[0]["status"] == "PASS" else [only], "checks": {"visualFidelity": screen_results[0]["status"]}}
 
         comp = evidence_completeness.evaluate_completeness(all_orig_records)
         evidence_completeness.write_completeness_report(
@@ -274,8 +291,9 @@ def run_all(ref_dir: Path | None = None) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref-dir", type=Path, default=None)
+    ap.add_argument("--only", type=str, default=None, help="Single screen diagnostic: <profile>:<state>")
     args = ap.parse_args()
-    gate = run_all(args.ref_dir)
+    gate = run_all(args.ref_dir, only=args.only)
     print(json.dumps({
         "overallStatus": gate["overallStatus"],
         "passedScreens": gate["passedScreens"],

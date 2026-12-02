@@ -87,9 +87,9 @@ BROWSER_COLLECTOR_JS = r"""() => {
   };
   walk(document.body, null);
 
-  const header = document.querySelector('header, .primary_header, .header_container');
-  const mainEl = document.querySelector('main, #inventory_container, .login_wrapper');
-  const footer = document.querySelector('footer, .footer');
+  const header = document.querySelector('header, [role="banner"]');
+  const mainEl = document.querySelector('main, [role="main"]');
+  const footer = document.querySelector('footer, [role="contentinfo"]');
 
   const cssVariables = {};
   const rootStyle = getComputedStyle(document.documentElement);
@@ -139,15 +139,12 @@ BROWSER_COLLECTOR_JS = r"""() => {
   }));
 
   const componentSelectors = {
-    header: 'header, .primary_header, .header_container',
-    navigation: 'nav, .bm-menu-wrap, .primary_header',
-    loginForm: '.login-box, form',
-    productCards: '.inventory_item',
-    productDetail: '.inventory_details_container',
-    shoppingCart: '.cart_contents_container',
-    menuDrawer: '.bm-menu-wrap',
-    checkoutForms: '.checkout_info_container, .checkout_summary_container',
-    footer: 'footer, .footer'
+    header: 'header, [role="banner"]',
+    navigation: 'nav, [role="navigation"]',
+    main: 'main, [role="main"]',
+    form: 'form',
+    drawerOrDialog: 'dialog[open], [role="dialog"], [role="menu"], aside',
+    footer: 'footer, [role="contentinfo"]'
   };
   const boundingBoxes = {};
   for (const [k, sel] of Object.entries(componentSelectors)) {
@@ -159,10 +156,19 @@ BROWSER_COLLECTOR_JS = r"""() => {
       }
     }
   }
+  // Generic repeated-card / list-item discovery via semantic article or repeated sibling containers
+  const firstArticle = document.querySelector('main article, [role="main"] article, main li');
+  if (firstArticle) {
+    const r = firstArticle.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      boundingBoxes.repeatedItem = { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
+    }
+  }
 
   const domHierarchy = {
     totalElements: document.querySelectorAll('*').length,
     capturedNodes: domTree.length,
+    domTruncated: document.querySelectorAll('*').length > domTree.length,
     title: document.title,
     lang: document.documentElement.getAttribute('lang') || '',
     dir: document.documentElement.getAttribute('dir') || 'ltr',
@@ -200,24 +206,45 @@ BROWSER_COLLECTOR_JS = r"""() => {
 
 
 def validate_record_completeness(record: dict[str, Any]) -> list[str]:
-    """Validate evidence coverage and correctness for a single state record."""
+    """Validate evidence coverage and correctness across all DOM nodes, parent-child links, styles, and resources."""
     missing: list[str] = []
     for field in REQUIRED_RECORD_FIELDS:
         if field not in record or record[field] is None:
             missing.append(field)
-    if isinstance(record.get("domTree"), list):
-        if len(record["domTree"]) == 0:
+    dom_tree = record.get("domTree")
+    if isinstance(dom_tree, list):
+        if len(dom_tree) == 0:
             missing.append("domTree.nonEmpty")
         else:
-            sample = record["domTree"][0]
-            if not sample.get("nodeId") or not isinstance(sample.get("style"), dict):
-                missing.append("domTree.nodeStyle")
+            seen_ids: set[str] = set()
+            for idx, node in enumerate(dom_tree):
+                if not isinstance(node, dict):
+                    missing.append(f"domTree[{idx}].dict")
+                    break
+                nid = node.get("nodeId")
+                pid = node.get("parentId")
+                if not nid or nid in seen_ids:
+                    missing.append(f"domTree[{idx}].uniqueNodeId")
+                    break
+                seen_ids.add(nid)
+                if pid is not None and pid not in seen_ids:
+                    missing.append(f"domTree[{idx}].validParentId")
+                    break
+                style = node.get("style")
+                if not isinstance(style, dict) or not isinstance(style.get("box"), dict) or not style.get("fontFamily"):
+                    missing.append(f"domTree[{idx}].styleCoverage")
+                    break
     if isinstance(record.get("domHierarchy"), dict):
         if int(record["domHierarchy"].get("totalElements", 0)) <= 0:
             missing.append("domHierarchy.totalElements")
     if isinstance(record.get("computedStyles"), dict):
         if not record["computedStyles"].get("body"):
             missing.append("computedStyles.body")
+    if isinstance(record.get("images"), list):
+        for idx, img in enumerate(record["images"]):
+            if not isinstance(img, dict) or "src" not in img:
+                missing.append(f"images[{idx}].src")
+                break
     return missing
 
 

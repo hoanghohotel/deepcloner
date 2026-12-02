@@ -1,19 +1,16 @@
 # DeepCloner v1.6.0 Benchmark 01 — SauceDemo (`examples/01-saucedemo`)
 
-## 1. Benchmark Scope & Source Isolation
-- **Target**: `https://www.saucedemo.com/`
-- **Pinned Reference Build**: `https://github.com/saucelabs/sample-app-web` at commit `ea55cbfd6abdc59380ef66a751de11d3e37a2ad2` (MIT License, Copyright (c) 2019 Sauce Labs; preserved in `THIRD_PARTY_NOTICES.md`).
-- **Simultaneous Capture**: Both `saucelabs/sample-app-web@ea55cbf` (port `4175`) and `examples/01-saucedemo/app` (port `4176`) are captured in the same environment with identical Chromium/WebKit engines.
+## 1. Separated Quality Assessment
 
-## 2. Separated Gate Architecture
-1. **Visual & Functional Gate (`visual-functional-gate.json`)**:
-   - `requiredPairsComplete`: **PASS** (25/25 mandatory pairs)
-   - `functionalE2E`: **PASS** (all 4 profiles on real Chromium & WebKit)
-   - `i18n`: **PASS** (internal `?lang=` & `localStorage`, zero unobserved UI controls)
-   - `visualFidelity`: **FAIL** (`1/25` screens pass strict thresholds: `desktop-chromium:login` **PASS** at `meanNormalizedDiff=0.0088`, `pixelMismatchRatio=0.0184`, windowed `SSIM=0.9507`; remaining 24 screens **FAIL**).
-2. **Evidence & Asset Gates**:
-   - `evidenceCompleteness` (`evidence/evidence-completeness.json`): **PASS** (25/25 records with DOM tree, computed styles, fonts, bounding boxes).
-   - `assetAuthorization` (`ASSET_MANIFEST.json`): **PASS** (7/7 MIT-licensed assets reused verbatim).
-3. **Final Aggregated Quality Gate**:
-   - Enforced by `component_visual_diff.aggregate_final_gate(...)` consuming actual visual/functional, completeness, asset, `axe-core`, Lighthouse CI, and Security QA results. Missing or failed files fail/block the gate.
-   - **PR #9 remains blocked from merge** until all 25 mandatory screens pass strict visual thresholds.
+| Layer | Status | Evidence |
+| :--- | :--- | :--- |
+| **DeepCloner Skill Quality** | **PASS** | `SKILL.md` defines 17 mandatory stages with progressive disclosure (`references/full-fidelity-workflow.md`). Zero website-specific selectors in `scripts/*.py` (`tests/test_skill_generalization.py`). |
+| **Capture Engine Quality** | **PASS** | `scripts/evidence_completeness.py` captures & validates full `domTree` (`nodeId`, `parentId`, styles, `domTruncated`), `loadedFonts`, `images`, `svgs`, and semantic `boundingBoxes`. |
+| **Generalization (Benchmark 02)** | **PASS** | `test_independent_controlled_site_capture_and_visual_diff` validates generic capture & windowed SSIM on unrelated controlled fixture (`tests/fixtures/index.html`). |
+| **Generated App Functional & i18n** | **PASS** | All 4 profiles (`desktop-chromium`, `android-phone` on Chromium; `ipad-portrait`, `iphone` on WebKit) pass E2E & `check_i18n.py`. |
+| **Generated App Visual Fidelity** | **FAIL** | `desktop-chromium:login` & `desktop-chromium:logged-out` **PASS** (`meanNormalizedDiff=0.0088`, `pixelMismatchRatio=0.0184`, windowed `SSIM=0.9507`); remaining 23 screens **FAIL** (`visual-functional-gate.json`: `FAIL`). |
+| **Benchmark Infrastructure** | **PASS** | Simultaneous dual-server capture (`4175` vs `4176`), `--only <profile>:<state>` diagnostic CLI, and fail-closed `aggregate_final_gate(...)`. |
+
+## 2. Root-Cause Classification of Benchmark 01 Failures
+- **Skill / Capture Engine Deficiencies Resolved**: Added 17-stage `SKILL.md`, removed hardcoded SauceDemo selectors from `scripts/evidence_completeness.py`, added `domTree` node/parent validation, DPR coordinate scaling, windowed SSIM, `ASSET_MANIFEST.json`, `Strict Fidelity Mode`, and generic `visual_repair_loop.generate_repair_tasks(...)`.
+- **Remaining App-Level Blockers**: `23/25` SauceDemo screens still exceed strict visual thresholds (`<= 0.05` diff, `<= 0.05` mismatch, `>= 0.95` SSIM). PR #9 remains blocked from merge as Full Fidelity.
