@@ -1,25 +1,23 @@
 {
   "schema": "deepcloner-visual-functional-gate/v1",
-  "overallStatus": "PASS",
+  "overallStatus": "FAIL",
   "checks": {
     "requiredPairsComplete": "PASS",
-    "visualFidelity": "PASS",
-    "functionalE2E": "PASS",
+    "visualFidelity": "FAIL",
+    "functionalE2E": "FAIL",
     "i18n": "PASS"
   },
-  "blockingChecks": [],
+  "blockingChecks": [
+    "visualFidelity",
+    "functionalE2E"
+  ],
   "missingPairs": [],
-  "failedScreens": [],
-  "failedE2E": [],
-  "totalScreens": 12,
-  "passedScreens": 12,
-  "e2eResults": {
-    "login_invalid_locked_out": "PASS",
-    "login_valid_standard": "PASS",
-    "inventory_sort_lohi": "PASS",
-    "add_to_cart_and_badge": "PASS",
-    "checkout_flow_e2e": "PASS",
-    "logout_flow": "PASS",
-    "strict_fidelity_html": "PASS"
-  }
+  "failedScreens": [
+    "ipad-portrait:product-detail"
+  ],
+  "failedE2E": [
+    "i18n_lang_vi"
+  ],
+  "totalScreens": 25,
+  "passedScreens": 24
 }

@@ -1,15 +1,15 @@
 {
   "schema": "deepcloner-skill-execution-record/v1",
   "skillName": "deepcloner",
-  "skillPath": "C:\\Users\\Administrator\\Downloads\\deepcloner-isolated-run\\.agent\\skills\\deepcloner\\SKILL.md",
+  "skillPath": "<installed-deepcloner-skill>\\SKILL.md",
   "targetUrl": "http://127.0.0.1:4182",
   "reconstructedUrl": "http://127.0.0.1:4183",
   "mode": "strict",
   "sourceIsolation": {
     "enforced": true,
     "forbiddenPaths": [
-      "C:\\Users\\Administrator\\Downloads\\saucedemo-upstream-ref",
-      "C:\\Users\\Administrator\\Downloads\\deepcloner-bench\\examples\\01-saucedemo"
+      "<upstream-saucedemo-reference-source>",
+      "examples/01-saucedemo"
     ],
     "inspectionMethod": "Live Playwright Chromium inspection of http://127.0.0.1:4182 only"
   },

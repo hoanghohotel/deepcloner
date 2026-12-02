@@ -217,15 +217,16 @@ jobs:
       - run: python ci/native_extension_smoke.py
   quality-gate:
     if: ${{ always() }}
-    needs: [core, browser-fixture, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension]
+    needs: [core, browser-fixture, skill-generalization, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed
         env:
           CORE: ${{ needs.core.result }}
           BROWSER: ${{ needs.browser-fixture.result }}
+          SKILL_GEN: ${{ needs.skill-generalization.result }}
           A11Y: ${{ needs.fixture-accessibility.result }}
           LHCI: ${{ needs.fixture-lighthouse.result }}
           INSTALLER: ${{ needs.installer-platforms.result }}
           NATIVE: ${{ needs.native-extension.result }}
-        run: test "$CORE" = success && test "$BROWSER" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success
+        run: test "$CORE" = success && test "$BROWSER" = success && test "$SKILL_GEN" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success

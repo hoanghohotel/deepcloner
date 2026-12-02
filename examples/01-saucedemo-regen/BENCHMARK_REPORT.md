@@ -8,20 +8,20 @@
 - **Thresholds**: `meanNormalizedDiff <= 0.05`, `pixelMismatchRatio <= 0.05`, `windowed SSIM >= 0.95`
 
 ## 2. Evidence & Asset Gates
-- **Evidence Completeness**: `PASS` (`12 / 12` records complete across `desktop-chromium` and `mobile-chromium` for all 6 states) — [EVIDENCE_COMPLETENESS_REPORT.md](file:///C:/Users/Administrator/Downloads/deepcloner-bench/examples/01-saucedemo-regen/evidence/EVIDENCE_COMPLETENESS_REPORT.md)
-- **Asset Authorization**: `PASS` (`8 / 8` authorized assets reused verbatim; `0` blocked) — [ASSET_MANIFEST.json](file:///C:/Users/Administrator/Downloads/deepcloner-bench/examples/01-saucedemo-regen/ASSET_MANIFEST.json)
+- **Evidence Completeness**: `PASS` (`12 / 12` records complete across `desktop-chromium` and `mobile-chromium` for all 6 states) — [EVIDENCE_COMPLETENESS_REPORT.md](./evidence/EVIDENCE_COMPLETENESS_REPORT.md)
+- **Asset Authorization**: `PASS` (`8 / 8` authorized assets reused verbatim; `0` blocked) — [ASSET_MANIFEST.json](./ASSET_MANIFEST.json)
 - **i18n Catalog Check**: `PASS` (`src/locales/en.json` validated via `check_i18n.py`)
 - **Strict Fidelity HTML Check**: `PASS` (`validate_strict_fidelity_html` reported 0 violations)
 
 ## 3. Visual Repair Loop Summary
 - **Iteration 0 (Initial Pass)**: `9 / 12` screens passed; `3` failed (`desktop-chromium:inventory`, `desktop-chromium:menu-open`, `mobile-chromium:inventory`), `beforeAvgMeanDiff = 0.0322`.
-  - `visual_repair_loop.py` generated `276` repair tasks across the 3 failing screens in [REPAIR_TASKS.json](file:///C:/Users/Administrator/Downloads/deepcloner-bench/examples/01-saucedemo-regen/REPAIR_TASKS.json).
+  - `visual_repair_loop.py` generated `276` repair tasks across the 3 failing screens in [REPAIR_TASKS.json](./REPAIR_TASKS.json).
 - **Iteration 1 Repairs Applied**:
   1. Removed duplicate `inventory_container` class from outer `[data-test='inventory-container']` wrapper (eliminated 40px vertical shift on desktop and mobile inventory).
   2. Removed unobserved `.bm-overlay` element from `renderHeader()` (eliminated grey overlay in `desktop-chromium:menu-open`).
   3. Added `width: 100%; height: 100%;` to `img.bm-icon` to match the `20x20` container box.
   4. Fixed literal currency symbol in `src/locales/en.json` for `checkout2.itemTotal`, `checkout2.tax`, and `checkout2.total` (`$${amount}`).
-- **Iteration 1 (Post-Repair)**: `12 / 12` screens passed; `afterAvgMeanDiff = 0.0004` — [REPAIR_HISTORY.json](file:///C:/Users/Administrator/Downloads/deepcloner-bench/examples/01-saucedemo-regen/REPAIR_HISTORY.json).
+- **Iteration 1 (Post-Repair)**: `12 / 12` screens passed; `afterAvgMeanDiff = 0.0004` — [REPAIR_HISTORY.json](./REPAIR_HISTORY.json).
 
 ## 4. Per-Screen Visual Metrics (Post-Repair)
 

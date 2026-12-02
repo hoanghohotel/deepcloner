@@ -1,11 +1,12 @@
 import json
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, r"C:\Users\Administrator\Downloads\deepcloner-isolated-run\.agent\skills\deepcloner\scripts")
+sys.path.insert(0, str(Path(os.environ.get("DEEPCLONER_SKILL_DIR", str(Path(__file__).resolve().parents[3]))) / "scripts"))
 import visual_repair_loop as vrl
 
-base = Path(r"C:\Users\Administrator\Downloads\deepcloner-bench\examples\01-saucedemo-regen")
+base = Path(__file__).resolve().parent.parent
 before = json.loads((base / "COMPONENT_DIFF_REPORT_ITER0.json").read_text("utf-8"))["screens"]
 after = json.loads((base / "COMPONENT_DIFF_REPORT.json").read_text("utf-8"))["screens"]
 

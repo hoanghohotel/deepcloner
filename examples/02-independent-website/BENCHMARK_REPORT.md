@@ -1,7 +1,7 @@
 # DeepCloner Benchmark 02 — Independent Generalization Audit
 
 - **Target URL:** `http://127.0.0.1:4180` (`NordicOps Telemetry Portal`)
-- **Reconstructed URL:** `http://127.0.0.1:4181` ([reconstructed-app/index.html](file:///C:/Users/Administrator/Downloads/deepcloner-bench/examples/02-independent-website/reconstructed-app/index.html))
+- **Reconstructed URL:** `http://127.0.0.1:4181` ([reconstructed-app/index.html](./reconstructed-app/index.html))
 - **Fidelity Mode:** `strict`
 - **Source Isolation:** Strictly preserved; only the live HTTP target at `http://127.0.0.1:4180` was inspected via Python Playwright.
 
@@ -45,4 +45,4 @@ Thresholds: `meanNormalizedDiff <= 0.05`, `pixelMismatchRatio <= 0.05`, `windowe
   - `accessibility`: `BLOCKED` (external `axe` report not generated in this local audit)
   - `performance`: `BLOCKED` (external `lhci` manifest not generated in this local audit)
   - `security`: `BLOCKED` (external `security` gate report not generated in this local audit)
-- **Stage 1 Tooling Note:** `node scripts/access_assess.mjs` failed because Node-side `playwright` package is not installed in the skill directory; live reachability and scope assessment were performed via Python Playwright (`C:\Users\Administrator\Downloads\deepcloner-repo\.venv\Scripts\python.exe`).
+- **Stage 1 Tooling Note:** `node scripts/access_assess.mjs` initially failed when Node-side `playwright` was absent; `scripts/access_assess.mjs` now falls back automatically to Python Playwright when Node `playwright` is unavailable.

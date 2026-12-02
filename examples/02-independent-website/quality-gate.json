@@ -13,33 +13,5 @@
     "accessibility",
     "performance",
     "security"
-  ],
-  "visualFunctionalGate": {
-    "schema": "deepcloner-visual-functional-gate/v1",
-    "overallStatus": "PASS",
-    "checks": {
-      "requiredPairsComplete": "PASS",
-      "visualFidelity": "PASS",
-      "functionalE2E": "PASS",
-      "i18n": "PASS"
-    },
-    "blockingChecks": [],
-    "missingPairs": [],
-    "failedScreens": [],
-    "failedE2E": [],
-    "totalScreens": 5,
-    "passedScreens": 5,
-    "strictFidelity": {
-      "mode": "strict",
-      "status": "PASS",
-      "violations": []
-    },
-    "i18nErrors": [],
-    "e2eResults": {
-      "filter_tabs": "PASS",
-      "search_filter": "PASS",
-      "modal_open_close": "PASS",
-      "mobile_drawer_toggle": "PASS"
-    }
-  }
+  ]
 }

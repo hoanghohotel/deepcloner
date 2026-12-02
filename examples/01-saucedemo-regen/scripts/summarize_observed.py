@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-base = Path(r"C:\Users\Administrator\Downloads\deepcloner-bench\examples\01-saucedemo-regen")
+base = Path(__file__).resolve().parent.parent
 d = json.loads((base / "evidence" / "observed-details.json").read_text("utf-8"))
 out = base / "evidence" / "observed-summary.txt"
 

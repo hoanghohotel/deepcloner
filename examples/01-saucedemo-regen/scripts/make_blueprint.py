@@ -3,7 +3,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-out_dir = Path(r"C:\Users\Administrator\Downloads\deepcloner-bench\examples\01-saucedemo-regen")
+out_dir = Path(__file__).resolve().parent.parent
 ev = json.loads((out_dir / "evidence" / "original-evidence.json").read_text("utf-8"))
 bundle_records = []
 for r in ev["records"]:
@@ -27,8 +27,8 @@ if bp_dir.exists():
     shutil.rmtree(bp_dir)
 subprocess.run(
     [
-        r"C:\Users\Administrator\Downloads\deepcloner-repo\.venv\Scripts\python.exe",
-        r"C:\Users\Administrator\Downloads\deepcloner-isolated-run\.agent\skills\deepcloner\scripts\blueprint.py",
+        sys.executable,
+        str(Path(os.environ.get("DEEPCLONER_SKILL_DIR", str(Path(__file__).resolve().parents[3]))) / "scripts" / "blueprint.py"),
         str(bundle_path),
         "--out",
         str(bp_dir),

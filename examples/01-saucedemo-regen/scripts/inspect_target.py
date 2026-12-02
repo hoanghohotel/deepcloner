@@ -1,13 +1,14 @@
 import json
+import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-sys.path.insert(0, r"C:\Users\Administrator\Downloads\deepcloner-isolated-run\.agent\skills\deepcloner\scripts")
+sys.path.insert(0, str(Path(os.environ.get("DEEPCLONER_SKILL_DIR", str(Path(__file__).resolve().parents[3]))) / "scripts"))
 import evidence_completeness as ec
 import asset_pipeline as ap
 
-OUT_DIR = Path(r"C:\Users\Administrator\Downloads\deepcloner-bench\examples\01-saucedemo-regen")
+OUT_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = OUT_DIR / "reconstructed-app" / "public" / "assets"
 ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 

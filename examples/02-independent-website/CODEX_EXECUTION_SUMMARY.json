@@ -1,0 +1,563 @@
+{
+  "model": "GPT-6 (Codex; exact model snapshot unavailable)",
+  "host": "OpenAI Codex, Windows, PowerShell",
+  "runtime": {
+    "os": "Windows",
+    "python": "3.15.2",
+    "pythonExecutable": "<venv-python>",
+    "packageArchive": "deepcloner-codex-plugin.zip",
+    "packageSha256": "724E47E32828CB8BD860BD07D82968F549BBA65815B9BB68BD83AA1466FE6BFC",
+    "unavailableHosts": {
+      "claude": "NOT_TESTED",
+      "gemini": "NOT_TESTED",
+      "cursor": "NOT_TESTED"
+    },
+    "node": "v26.13.1",
+    "chromium": "159.0.8154.6"
+  },
+  "sourceOrigin": "http://127.0.0.1:4190",
+  "comparisonOrigin": "http://127.0.0.1:63656",
+  "requestedStagesStatus": "PASS",
+  "stagesExecuted": [
+    {
+      "stage": 1,
+      "name": "Access assessment",
+      "method": "Node access_assess.mjs",
+      "outputs": [
+        "access-report.json",
+        "plan.json"
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "Device and interaction evidence",
+      "method": "Playwright, BROWSER_COLLECTOR_JS, evaluate_completeness",
+      "outputs": [
+        "evidence/survey.json",
+        "evidence-completeness.json",
+        "interaction-states.json",
+        "multi-device/device-profiles.json"
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "Asset and blueprint generation",
+      "method": "asset_pipeline.build_asset_manifest and blueprint.generate",
+      "outputs": [
+        "ASSET_MANIFEST.json",
+        "blueprint.json"
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "Strict reconstruction",
+      "method": "Standalone HTML, ES modules, localized text and authorized assets",
+      "outputs": [
+        "reconstructed-app/index.html",
+        "reconstructed-app/src/locales/en.json"
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "Simultaneous dual-server verification and repair diagnosis",
+      "method": "Playwright, compare_screen_pair, visual_repair_loop.py CLI",
+      "outputs": [
+        "evidence/original.json",
+        "evidence/reconstructed.json",
+        "COMPONENT_DIFF_REPORT.json",
+        "REPAIR_TASKS.json"
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "Execution report",
+      "method": "Aggregate observed artifacts and verify manifest",
+      "outputs": [
+        "CODEX_EXECUTION_SUMMARY.json",
+        "manifest-verification.json",
+        "quality-gate.json"
+      ]
+    }
+  ],
+  "access": {
+    "schemaVersion": 1,
+    "targetOrigin": "http://127.0.0.1:4190",
+    "status": "ACCESSIBLE_PUBLICLY",
+    "reason": "Initial HTML loaded; deeper access not verified",
+    "httpStatus": 200,
+    "finalUrl": "http://127.0.0.1:4190/",
+    "title": "NordicOps Telemetry Portal",
+    "limitations": [
+      "Heuristic access assessment; not permission determination",
+      "No CAPTCHA/WAF bypass attempted",
+      "No further crawling or credential capture"
+    ]
+  },
+  "profiles": {
+    "desktop-chromium": {
+      "profileId": "desktop-chromium",
+      "deviceClass": "desktop",
+      "browserEngine": "chromium",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "screen": {
+        "width": 1280,
+        "height": 800
+      },
+      "devicePixelRatio": 1,
+      "hasTouch": false,
+      "maxTouchPoints": 0,
+      "orientation": "landscape",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    "android-phone": {
+      "profileId": "android-phone",
+      "deviceClass": "mobile",
+      "browserEngine": "chromium",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "devicePixelRatio": 1,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    }
+  },
+  "metrics": {
+    "surveyCompleteness": {
+      "schema": "deepcloner-evidence-completeness/v1",
+      "status": "PASS",
+      "totalRecords": 17,
+      "completeRecords": 17,
+      "incompleteRecords": []
+    },
+    "pairedCompleteness": {
+      "original": {
+        "schema": "deepcloner-evidence-completeness/v1",
+        "status": "PASS",
+        "totalRecords": 17,
+        "completeRecords": 17,
+        "incompleteRecords": []
+      },
+      "reconstructed": {
+        "schema": "deepcloner-evidence-completeness/v1",
+        "status": "PASS",
+        "totalRecords": 17,
+        "completeRecords": 17,
+        "incompleteRecords": []
+      }
+    },
+    "blueprintScope": {
+      "captures": 17,
+      "routes": 1,
+      "states": 17,
+      "controls": 93
+    },
+    "authorizedAssets": 2,
+    "statePairsByProfile": {
+      "desktop-chromium": 8,
+      "android-phone": 9
+    },
+    "viewportPixelsCompared": 11154440,
+    "exactDifferingPixels": 33,
+    "componentCropsCompared": 136,
+    "maximumMeanNormalizedDiff": 0.0,
+    "maximumPixelMismatchRatio": 0.0,
+    "minimumSSIM": 1.0,
+    "screens": [
+      {
+        "profile": "desktop-chromium",
+        "state": "default",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 23,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "healthy",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 10,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "zone-search",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "empty",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "degraded",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "detail",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "name-search",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "desktop-chromium",
+        "state": "reset",
+        "dimensions": [
+          1280,
+          800
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "default",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "drawer",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "healthy",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "zone-search",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "empty",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "degraded",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "detail",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "name-search",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      },
+      {
+        "profile": "android-phone",
+        "state": "reset",
+        "dimensions": [
+          390,
+          844
+        ],
+        "meanNormalizedDiff": 0.0,
+        "pixelMismatchRatio": 0.0,
+        "ssim": 1.0,
+        "exactDifferingPixels": 0,
+        "status": "PASS"
+      }
+    ],
+    "repairTasks": 0,
+    "failingScreens": 0,
+    "repairIterations": 0,
+    "englishCatalogEntries": 31,
+    "functionalStateChecks": 17,
+    "runtimeErrors": [],
+    "visualFunctionalGate": {
+      "schema": "deepcloner-visual-functional-gate/v1",
+      "overallStatus": "PASS",
+      "checks": {
+        "requiredPairsComplete": "PASS",
+        "visualFidelity": "PASS",
+        "functionalE2E": "PASS",
+        "i18n": "PASS"
+      },
+      "blockingChecks": [],
+      "missingPairs": [],
+      "failedScreens": [],
+      "failedE2E": [],
+      "totalScreens": 17,
+      "passedScreens": 17
+    },
+    "aggregateReleaseGate": {
+      "schema": "deepcloner-benchmark-quality-gate/v2",
+      "overallStatus": "BLOCKED",
+      "checks": {
+        "visualAndFunctional": "PASS",
+        "evidenceCompleteness": "PASS",
+        "assetAuthorization": "PASS",
+        "accessibility": "BLOCKED",
+        "performance": "BLOCKED",
+        "security": "BLOCKED"
+      },
+      "blockingChecks": [
+        "accessibility",
+        "performance",
+        "security"
+      ]
+    },
+    "manifestVerification": {
+      "status": "PASS",
+      "mode": "selective",
+      "verifiedRoutes": 1,
+      "errors": [],
+      "limitation": "Evidence consistency only; not proof of functional correctness or fidelity."
+    }
+  },
+  "limitations": [
+    "Android Chromium touch emulation at DPR 1. Coverage is limited to one route, English and the captured states.",
+    "The collector's domTruncated flag compares all document elements to its body-only tree. The maximum captured body tree in this run is below its 350-node cap.",
+    "The skill's separate aggregate release gate lacks axe, Lighthouse and security reports."
+  ],
+  "generatedFiles": [
+    "ASSET_MANIFEST.json",
+    "BENCHMARK_REPORT.md",
+    "CHANGELOG.md",
+    "CODEX_EXECUTION_SUMMARY.json",
+    "COMPONENT_DIFF_REPORT.json",
+    "EVIDENCE_COMPLETENESS_REPORT.md",
+    "REPAIR_HISTORY.json",
+    "REPAIR_TASKS.json",
+    "access-report.json",
+    "blueprint.json",
+    "evidence-completeness.json",
+    "evidence/blueprint-input.json",
+    "evidence/original.json",
+    "evidence/paired-completeness.json",
+    "evidence/reconstructed.json",
+    "evidence/survey.json",
+    "functional-results.json",
+    "i18n-results.json",
+    "interaction-states.json",
+    "manifest-verification.json",
+    "manifest.json",
+    "multi-device/device-profiles.json",
+    "multi-device/layout-strategy.json",
+    "plan.json",
+    "quality-gate.json",
+    "reconstructed-app/index.html",
+    "reconstructed-app/logo.svg",
+    "reconstructed-app/src/app.js",
+    "reconstructed-app/src/i18n/index.js",
+    "reconstructed-app/src/locales/en.json",
+    "reconstructed-app/styles.css",
+    "route-inventory.json",
+    "routes.mmd",
+    "screenshots/diff/android-phone/default.png",
+    "screenshots/diff/android-phone/degraded.png",
+    "screenshots/diff/android-phone/detail.png",
+    "screenshots/diff/android-phone/drawer.png",
+    "screenshots/diff/android-phone/empty.png",
+    "screenshots/diff/android-phone/healthy.png",
+    "screenshots/diff/android-phone/name-search.png",
+    "screenshots/diff/android-phone/reset.png",
+    "screenshots/diff/android-phone/zone-search.png",
+    "screenshots/diff/desktop-chromium/default.png",
+    "screenshots/diff/desktop-chromium/degraded.png",
+    "screenshots/diff/desktop-chromium/detail.png",
+    "screenshots/diff/desktop-chromium/empty.png",
+    "screenshots/diff/desktop-chromium/healthy.png",
+    "screenshots/diff/desktop-chromium/name-search.png",
+    "screenshots/diff/desktop-chromium/reset.png",
+    "screenshots/diff/desktop-chromium/zone-search.png",
+    "screenshots/original/android-phone/default.png",
+    "screenshots/original/android-phone/degraded.png",
+    "screenshots/original/android-phone/detail.png",
+    "screenshots/original/android-phone/drawer.png",
+    "screenshots/original/android-phone/empty.png",
+    "screenshots/original/android-phone/healthy.png",
+    "screenshots/original/android-phone/name-search.png",
+    "screenshots/original/android-phone/reset.png",
+    "screenshots/original/android-phone/zone-search.png",
+    "screenshots/original/desktop-chromium/default.png",
+    "screenshots/original/desktop-chromium/degraded.png",
+    "screenshots/original/desktop-chromium/detail.png",
+    "screenshots/original/desktop-chromium/empty.png",
+    "screenshots/original/desktop-chromium/healthy.png",
+    "screenshots/original/desktop-chromium/name-search.png",
+    "screenshots/original/desktop-chromium/reset.png",
+    "screenshots/original/desktop-chromium/zone-search.png",
+    "screenshots/reconstructed/android-phone/default.png",
+    "screenshots/reconstructed/android-phone/degraded.png",
+    "screenshots/reconstructed/android-phone/detail.png",
+    "screenshots/reconstructed/android-phone/drawer.png",
+    "screenshots/reconstructed/android-phone/empty.png",
+    "screenshots/reconstructed/android-phone/healthy.png",
+    "screenshots/reconstructed/android-phone/name-search.png",
+    "screenshots/reconstructed/android-phone/reset.png",
+    "screenshots/reconstructed/android-phone/zone-search.png",
+    "screenshots/reconstructed/desktop-chromium/default.png",
+    "screenshots/reconstructed/desktop-chromium/degraded.png",
+    "screenshots/reconstructed/desktop-chromium/detail.png",
+    "screenshots/reconstructed/desktop-chromium/empty.png",
+    "screenshots/reconstructed/desktop-chromium/healthy.png",
+    "screenshots/reconstructed/desktop-chromium/name-search.png",
+    "screenshots/reconstructed/desktop-chromium/reset.png",
+    "screenshots/reconstructed/desktop-chromium/zone-search.png",
+    "screenshots/survey/android-phone/default.png",
+    "screenshots/survey/android-phone/degraded.png",
+    "screenshots/survey/android-phone/detail.png",
+    "screenshots/survey/android-phone/drawer.png",
+    "screenshots/survey/android-phone/empty.png",
+    "screenshots/survey/android-phone/healthy.png",
+    "screenshots/survey/android-phone/name-search.png",
+    "screenshots/survey/android-phone/reset.png",
+    "screenshots/survey/android-phone/zone-search.png",
+    "screenshots/survey/desktop-chromium/default.png",
+    "screenshots/survey/desktop-chromium/degraded.png",
+    "screenshots/survey/desktop-chromium/detail.png",
+    "screenshots/survey/desktop-chromium/empty.png",
+    "screenshots/survey/desktop-chromium/healthy.png",
+    "screenshots/survey/desktop-chromium/name-search.png",
+    "screenshots/survey/desktop-chromium/reset.png",
+    "screenshots/survey/desktop-chromium/zone-search.png",
+    "validation/browser_run.py",
+    "validation/import_assets.py",
+    "validation/report.py",
+    "visual-functional-gate.json"
+  ]
+}

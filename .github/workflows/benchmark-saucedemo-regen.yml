@@ -1,0 +1,114 @@
+name: DeepCloner Benchmark 01 Regen (SauceDemo 25-Screen)
+
+on:
+  push:
+    branches: ['benchmark/**']
+    paths:
+      - 'examples/01-saucedemo-regen/**'
+      - 'scripts/**'
+      - '.github/workflows/benchmark-saucedemo-regen.yml'
+  pull_request:
+    paths:
+      - 'examples/01-saucedemo-regen/**'
+      - 'scripts/**'
+      - '.github/workflows/benchmark-saucedemo-regen.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-saucedemo-regen-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark-regen-25:
+    name: SauceDemo Regen 25-Screen Dual-Server (Chromium + WebKit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check JS syntax & i18n catalog
+        run: |
+          for f in examples/01-saucedemo-regen/reconstructed-app/src/*.js examples/01-saucedemo-regen/reconstructed-app/src/i18n/*.js; do
+            node --check "$f"
+          done
+          python scripts/check_i18n.py --dir examples/01-saucedemo-regen/reconstructed-app/src/locales --source-locale en
+      - name: Build pinned upstream reference (saucelabs/sample-app-web@ea55cbf)
+        run: |
+          git clone --depth 1 https://github.com/saucelabs/sample-app-web.git "$RUNNER_TEMP/saucedemo-ref"
+          cd "$RUNNER_TEMP/saucedemo-ref"
+          git fetch --depth 1 origin ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
+          git checkout ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
+          npm ci --ignore-scripts
+          npm run build
+      - name: Install Playwright (Chromium + WebKit) & QA tools
+        run: |
+          npm install --no-save axe-core@4.10.2 @lhci/cli@0.14.0
+          python -m pip install --no-cache-dir Pillow==11.1.0 playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Run axe-core & Lighthouse CI on reconstructed app
+        run: |
+          python examples/01-saucedemo-regen/reconstructed-app/server.py --port 4185 &
+          SRV_PID=$!
+          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+          reports = {}
+          with sync_playwright() as p:
+              b = p.chromium.launch(headless=True)
+              pg = b.new_page(viewport={"width": 1280, "height": 800})
+              pg.goto("http://127.0.0.1:4185/", wait_until="networkidle")
+              pg.add_script_tag(content=axe_js)
+              r = pg.evaluate("async () => await axe.run()")
+              reports["login"] = {"violations": len(r.get("violations", []))}
+              b.close()
+          Path("axe-regen-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          PY
+          CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          npx --no-install lhci collect --url=http://127.0.0.1:4185/ --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
+      - name: Run 25-screen simultaneous dual-server benchmark
+        run: |
+          python examples/01-saucedemo-regen/tests/run_regen_benchmark.py \
+            --ref-dir "$RUNNER_TEMP/saucedemo-ref" \
+            --axe-report axe-regen-report.json \
+            --lhci-report .lighthouseci/manifest.json || true
+          cat examples/01-saucedemo-regen/visual-functional-gate.json
+          cat examples/01-saucedemo-regen/quality-gate.json
+          python - <<'PY'
+          import json, sys
+          gate = json.loads(open("examples/01-saucedemo-regen/visual-functional-gate.json", encoding="utf-8").read())
+          if gate.get("overallStatus") != "PASS":
+              sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-saucedemo-regen-evidence
+          path: |
+            examples/01-saucedemo-regen/visual-functional-gate.json
+            examples/01-saucedemo-regen/quality-gate.json
+            examples/01-saucedemo-regen/COMPONENT_DIFF_REPORT.json
+            examples/01-saucedemo-regen/REPAIR_TASKS.json
+            examples/01-saucedemo-regen/REPAIR_HISTORY.json
+            examples/01-saucedemo-regen/ASSET_MANIFEST.json
+            examples/01-saucedemo-regen/evidence/
+            examples/01-saucedemo-regen/screenshots/
+            examples/01-saucedemo-regen/diffs/
+            axe-regen-report.json
+            .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,105 @@
+name: DeepCloner Benchmark 02 (NordicOps Adaptive Multi-Device)
+
+on:
+  push:
+    branches: ['benchmark/**']
+    paths:
+      - 'examples/02-independent-website/**'
+      - 'fixtures/nordicops-reference/**'
+      - 'scripts/**'
+      - '.github/workflows/benchmark-nordicops.yml'
+  pull_request:
+    paths:
+      - 'examples/02-independent-website/**'
+      - 'fixtures/nordicops-reference/**'
+      - 'scripts/**'
+      - '.github/workflows/benchmark-nordicops.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-nordicops-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark-nordicops-multi-device:
+    name: NordicOps Simultaneous E2E, Adaptive Layout & Visual Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check JS syntax & i18n catalog
+        run: |
+          node --check examples/02-independent-website/reconstructed-app/app.js
+          node --check examples/02-independent-website/reconstructed-app/src/i18n/i18n.js
+          python scripts/check_i18n.py --dir examples/02-independent-website/reconstructed-app/src/locales --source-locale en
+      - name: Stage isolated NordicOps reference server
+        run: |
+          mkdir -p "$RUNNER_TEMP/nordicops-ref"
+          cp -r fixtures/nordicops-reference/. "$RUNNER_TEMP/nordicops-ref/"
+      - name: Install Playwright (Chromium + WebKit) & QA tools
+        run: |
+          npm install --no-save axe-core@4.10.2 @lhci/cli@0.14.0
+          python -m pip install --no-cache-dir Pillow==11.1.0 playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Run axe-core & Lighthouse CI on reconstructed NordicOps app
+        run: |
+          python3 -m http.server 4186 --bind 127.0.0.1 --directory examples/02-independent-website/reconstructed-app &
+          SRV_PID=$!
+          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+          reports = {}
+          with sync_playwright() as p:
+              b = p.chromium.launch(headless=True)
+              pg = b.new_page(viewport={"width": 1280, "height": 800})
+              pg.goto("http://127.0.0.1:4186/", wait_until="networkidle")
+              pg.add_script_tag(content=axe_js)
+              r = pg.evaluate("async () => await axe.run()")
+              reports["default"] = {"violations": len(r.get("violations", []))}
+              b.close()
+          Path("axe-nordicops-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          PY
+          CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          npx --no-install lhci collect --url=http://127.0.0.1:4186/ --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
+      - name: Run 9-screen multi-device benchmark (Chromium + Android + iPad WebKit + iPhone WebKit)
+        run: |
+          python examples/02-independent-website/tests/run_benchmark_02.py \
+            --ref-dir "$RUNNER_TEMP/nordicops-ref" \
+            --axe-report axe-nordicops-report.json \
+            --lhci-report .lighthouseci/manifest.json
+          cat examples/02-independent-website/evidence/visual-functional-gate.json
+          cat examples/02-independent-website/quality-gate.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-nordicops-evidence
+          path: |
+            examples/02-independent-website/evidence/visual-functional-gate.json
+            examples/02-independent-website/quality-gate.json
+            examples/02-independent-website/COMPONENT_DIFF_REPORT.json
+            examples/02-independent-website/REPAIR_TASKS.json
+            examples/02-independent-website/REPAIR_HISTORY.json
+            examples/02-independent-website/ASSET_MANIFEST.json
+            examples/02-independent-website/evidence/
+            examples/02-independent-website/screenshots/
+            examples/02-independent-website/diffs/
+            axe-nordicops-report.json
+            .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 14
