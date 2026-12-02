@@ -1,3 +1,18 @@
+## [1.5.5] — Universal Distribution — 2026-12-01
+
+### Added
+- Canonical 11-platform adapter registry (`adapters/registry.json`) explicitly classifying each target as `native_plugin` (Codex, Claude Code), `extension` (Gemini CLI), `agent_skill` (OpenCode, Cursor, GitHub Copilot, Cline, Windsurf, Qoder, Amp), or `experimental_adapter` (Grok Build).
+- `scripts/build_distributions.py`: builds clean `dist/` archives (`deepcloner-source.zip`, `deepcloner-universal-installer.zip`, all 11 AI agent archives, and 4 browser extension archives) plus `distribution-manifest.json`.
+- `scripts/validate_packages.py`: validates ZIP integrity (`testzip()`), manifest placement, `SKILL.md` YAML frontmatter, version consistency, required `scripts/` and `references/`, unsafe archive paths, forbidden files, secret leakage patterns, and `SHA256SUMS.txt` generation & verification. Reports live agent discovery as `NOT_TESTED` offline.
+- Upgraded `universal_installer.py` (v1.5.5): added `uninstall`, `rollback`, `version` / `--version`, `export`, `--interactive` platform selection, installation integrity checks in `doctor`, and user-scope detection.
+- Upgraded `browser-extension/build.py`: outputs validated `deepcloner-chrome.zip`, `deepcloner-brave.zip`, `deepcloner-edge.zip`, and `deepcloner-firefox.zip` with browser-specific MV3 manifests.
+- Added `.github/workflows/release.yml` (draft GitHub Release on `v*` tags), `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.yml`, `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `CONTRIBUTING.md`.
+- Added `tests/test_distribution_pipeline.py` and expanded `tests/test_universal_installer.py` and `tests/test_browser_extension.py`.
+
+### Known limitations
+- Live agent discovery in external IDE/CLI runtimes is `NOT_TESTED` by offline packaging/validation scripts.
+- Browser extension store submissions and real `activeTab` capture on third-party sites remain outside automated offline CI.
+
 ## [1.5.4] — Independent Quality Assurance — 2026-12-01
 
 - Added `.github/workflows/security-qa.yml` integrating Gitleaks, Semgrep CE, Trivy, GitHub CodeQL (Python/JS), `pip-audit`, conditional `npm audit`, and PR dependency review with SARIF/JSON reports (no paid API keys required).
