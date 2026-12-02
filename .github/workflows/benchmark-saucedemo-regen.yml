@@ -2,7 +2,7 @@ name: DeepCloner Benchmark 01 Regen (SauceDemo 25-Screen)
 
 on:
   push:
-    branches: ['benchmark/**']
+    branches: ['master', 'benchmark/**']
     paths:
       - 'examples/01-saucedemo-regen/**'
       - 'scripts/**'

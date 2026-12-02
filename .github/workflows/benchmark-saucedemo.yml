@@ -1,17 +1,6 @@
 name: DeepCloner Benchmark 01 (SauceDemo)
 
 on:
-  push:
-    branches: ['benchmark/**']
-    paths:
-      - 'examples/01-saucedemo/**'
-      - 'scripts/**'
-      - '.github/workflows/benchmark-saucedemo.yml'
-  pull_request:
-    paths:
-      - 'examples/01-saucedemo/**'
-      - 'scripts/**'
-      - '.github/workflows/benchmark-saucedemo.yml'
   workflow_dispatch:
 
 permissions:

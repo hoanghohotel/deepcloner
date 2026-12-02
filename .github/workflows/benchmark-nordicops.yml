@@ -2,7 +2,7 @@ name: DeepCloner Benchmark 02 (NordicOps Adaptive Multi-Device)
 
 on:
   push:
-    branches: ['benchmark/**']
+    branches: ['master', 'benchmark/**']
     paths:
       - 'examples/02-independent-website/**'
       - 'fixtures/nordicops-reference/**'
