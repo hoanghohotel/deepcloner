@@ -8,9 +8,18 @@
 - `scripts/edition_boundaries.py`: clean Free-first capability boundaries across `free`, `pro`, and `team` metadata with no payment systems, subscriptions, cloud storage, or license restrictions.
 - `tests/test_multi_device_v160.py`: unit and CLI integration tests for all v1.6.0 modules.
 
+### Release Candidate Hardening (PR #9)
+- Updated `SKILL.md` (17-stage execution contract) and `references/full-fidelity-workflow.md` with full-DOM repair CLI documentation (`scripts/visual_repair_loop.py`) and strict fidelity gates (`scripts/strict_fidelity.py`, `scripts/asset_pipeline.py`, `scripts/evidence_completeness.py`).
+- Hardened `scripts/component_visual_diff.py` (`aggregate_final_gate`) to enforce actual Lighthouse `performance`, `accessibility`, and `best-practices` scores (`>= 0.9`), reject empty/incomplete `axe-core` reports, validate exact `browserEngine` per device profile, and verify commit provenance.
+- Added Python Playwright fallback to `scripts/access_assess.mjs` and runtime dependency diagnostics (`python-pillow`, `python-playwright`, `node`, `node-playwright`) to `universal_installer.py doctor`.
+- Added reproducible CI workflows `.github/workflows/benchmark-saucedemo-regen.yml` (25 screens across Chromium, Android, iPad WebKit, iPhone WebKit) and `.github/workflows/benchmark-nordicops.yml` (9 screens across Chromium, Android, iPad WebKit, iPhone WebKit) with `axe-core`, Lighthouse CI, static security gate, and `--require-final-gate`.
+- Preserved `examples/01-saucedemo/` (`2/25` passing) as the frozen historical baseline and recorded independent `OpenAI Codex v0.172.0` (`gpt-6.2-astra`) execution evidence in `examples/02-independent-website/CODEX_EXECUTION_SUMMARY.json`.
+
 ### Known limitations
 - Emulated browser profiles do not replace real physical hardware testing; physical-device captures remain manual and are tracked separately via `captureSource: "physical"`.
 - Visual QA checks pixel similarity only and explicitly requires separate functional E2E verification (`visualPassIsNotFunctionalPass: true`).
+- Live AI host execution has been verified for `codex` (`OpenAI Codex v0.172.0`) and `antigravity` subagent sessions; `claude`, `gemini`, `cursor`, `copilot`, `grok`, `opencode`, `cline`, `windsurf`, `qoder`, and `amp` remain `NOT_TESTED` in live runtime sessions (verified at packaging/installer level only).
+- Benchmark coverage on SauceDemo and NordicOps does not imply universal compatibility across arbitrary authenticated, anti-bot-protected, or complex third-party web applications.
 
 ## [1.5.5] — Universal Distribution — 2026-12-01
 

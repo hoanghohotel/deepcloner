@@ -1,0 +1,4695 @@
+{
+  "metadata": {
+    "schema": "deepcloner-blueprint/v1",
+    "generatedAt": "2026-12-02T04:42:10.617841+00:00",
+    "sourceSha256": "b600482001813950a9e50cff5d3f0590b0953436e706e5b86ece190930dffec5",
+    "i18n": {
+      "observedLocales": [
+        "en"
+      ],
+      "localeEvidence": [
+        {
+          "evidenceId": "e_fc4980535053",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_5cc26773cad6",
+          "routeId": "route_6a3024fc6db3",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_872e93e47d7a",
+          "routeId": "route_6a3024fc6db3",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_05501c2d5292",
+          "routeId": "route_e214705397c9",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_b007cc33d25c",
+          "routeId": "route_4d9c6392efea",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_ceae3c150a31",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_403e9d8505e5",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_70b1a7a19f3d",
+          "routeId": "route_6a3024fc6db3",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_bda5d18ffcbb",
+          "routeId": "route_6a3024fc6db3",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_eda7faab543f",
+          "routeId": "route_e214705397c9",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_1e333b394f0c",
+          "routeId": "route_4d9c6392efea",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_5f1848be968d",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        }
+      ],
+      "defaultLocale": "UNDECIDED_REQUIRES_OWNER_APPROVAL",
+      "localizationStatus": "NOT_IMPLEMENTED_IN_TARGET"
+    },
+    "scope": {
+      "captures": 12,
+      "routes": 4,
+      "states": 12,
+      "controls": 190
+    },
+    "limitations": [
+      "This is a deterministic inventory, NOT an AI business analysis or reverse-engineered backend.",
+      "State snapshots alone do not prove interaction transitions.",
+      "Entity/database/API designs require proposal and owner review.",
+      "Labels can expose sensitive information; default export omits them.",
+      "Source evidence should be reviewed and kept private."
+    ]
+  },
+  "routes": [
+    {
+      "id": "route_c9dd5cd9f6d0",
+      "host": "127.0.0.1",
+      "pathPattern": "/",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_fc4980535053",
+        "e_ceae3c150a31",
+        "e_403e9d8505e5",
+        "e_5f1848be968d"
+      ],
+      "stateIds": [
+        "s_94d37d19feb2",
+        "s_a67c87a3f1d4",
+        "s_88c129743f5d",
+        "s_5d95a60b0481"
+      ]
+    },
+    {
+      "id": "route_6a3024fc6db3",
+      "host": "127.0.0.1",
+      "pathPattern": "/inventory.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_5cc26773cad6",
+        "e_872e93e47d7a",
+        "e_70b1a7a19f3d",
+        "e_bda5d18ffcbb"
+      ],
+      "stateIds": [
+        "s_cd19e7588593",
+        "s_8b4a1459f9f0",
+        "s_59ec8e55f5a2",
+        "s_ccdf7283577b"
+      ]
+    },
+    {
+      "id": "route_e214705397c9",
+      "host": "127.0.0.1",
+      "pathPattern": "/cart.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_05501c2d5292",
+        "e_eda7faab543f"
+      ],
+      "stateIds": [
+        "s_f0fcf36d0874",
+        "s_16f25b079e70"
+      ]
+    },
+    {
+      "id": "route_4d9c6392efea",
+      "host": "127.0.0.1",
+      "pathPattern": "/checkout-step-one.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_b007cc33d25c",
+        "e_1e333b394f0c"
+      ],
+      "stateIds": [
+        "s_8aabc0de0ba5",
+        "s_71ff4f554428"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "s_94d37d19feb2",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "desktop-chromium:login",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_fc4980535053",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 3
+    },
+    {
+      "id": "s_cd19e7588593",
+      "routeId": "route_6a3024fc6db3",
+      "label": "desktop-chromium:inventory",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_5cc26773cad6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 30
+    },
+    {
+      "id": "s_8b4a1459f9f0",
+      "routeId": "route_6a3024fc6db3",
+      "label": "desktop-chromium:menu-open",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_872e93e47d7a",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 30
+    },
+    {
+      "id": "s_f0fcf36d0874",
+      "routeId": "route_e214705397c9",
+      "label": "desktop-chromium:cart",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_05501c2d5292",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 13
+    },
+    {
+      "id": "s_8aabc0de0ba5",
+      "routeId": "route_4d9c6392efea",
+      "label": "desktop-chromium:checkout-step-one",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_b007cc33d25c",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 16
+    },
+    {
+      "id": "s_a67c87a3f1d4",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "desktop-chromium:logged-out",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_ceae3c150a31",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 3
+    },
+    {
+      "id": "s_88c129743f5d",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "mobile-chromium:login",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_403e9d8505e5",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 3
+    },
+    {
+      "id": "s_59ec8e55f5a2",
+      "routeId": "route_6a3024fc6db3",
+      "label": "mobile-chromium:inventory",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_70b1a7a19f3d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 30
+    },
+    {
+      "id": "s_ccdf7283577b",
+      "routeId": "route_6a3024fc6db3",
+      "label": "mobile-chromium:menu-open",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_bda5d18ffcbb",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 30
+    },
+    {
+      "id": "s_16f25b079e70",
+      "routeId": "route_e214705397c9",
+      "label": "mobile-chromium:cart",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_eda7faab543f",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 13
+    },
+    {
+      "id": "s_71ff4f554428",
+      "routeId": "route_4d9c6392efea",
+      "label": "mobile-chromium:checkout-step-one",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_1e333b394f0c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 16
+    },
+    {
+      "id": "s_5d95a60b0481",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "mobile-chromium:logged-out",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_5f1848be968d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 3
+    }
+  ],
+  "controls": [
+    {
+      "id": "c_d99d855436f6",
+      "stateId": "s_94d37d19feb2",
+      "evidenceId": "e_fc4980535053",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "username"
+    },
+    {
+      "id": "c_0e95dc28df55",
+      "stateId": "s_94d37d19feb2",
+      "evidenceId": "e_fc4980535053",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_4452ae65e863",
+      "stateId": "s_94d37d19feb2",
+      "evidenceId": "e_fc4980535053",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "login-button"
+    },
+    {
+      "id": "c_70d781eaed47",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_71d43f843984",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_c007a65454c0",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_d4756bc4f8b3",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_97dd1ef3a9b7",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_73713cfa0e45",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_17269f4014d7",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_67299caf6df1",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_4dba81bbe180",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "select",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "product-sort-container"
+    },
+    {
+      "id": "c_bd3925333820",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-img-link"
+    },
+    {
+      "id": "c_45942b288aad",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-title-link"
+    },
+    {
+      "id": "c_cf3c0afb3dc9",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-backpack"
+    },
+    {
+      "id": "c_5c35ae004daa",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-img-link"
+    },
+    {
+      "id": "c_7471eb110d6d",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-title-link"
+    },
+    {
+      "id": "c_5a530257a982",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bike-light"
+    },
+    {
+      "id": "c_dec367955fb3",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-img-link"
+    },
+    {
+      "id": "c_449acd352d6c",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-title-link"
+    },
+    {
+      "id": "c_3bb4ac49440c",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bolt-t-shirt"
+    },
+    {
+      "id": "c_4d0e70e2f355",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-img-link"
+    },
+    {
+      "id": "c_75c6ae10a6d1",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-title-link"
+    },
+    {
+      "id": "c_7845505d3d22",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-fleece-jacket"
+    },
+    {
+      "id": "c_2a520a48c485",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-img-link"
+    },
+    {
+      "id": "c_8ff0f738419b",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-title-link"
+    },
+    {
+      "id": "c_468942452b6b",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-onesie"
+    },
+    {
+      "id": "c_350aa121a86f",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-img-link"
+    },
+    {
+      "id": "c_1927c747f9ce",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-title-link"
+    },
+    {
+      "id": "c_827865f39d51",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-test.allthethings()-t-shirt-(red)"
+    },
+    {
+      "id": "c_b323590840ce",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_9e7e68f61b1b",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_5d2117efaff0",
+      "stateId": "s_cd19e7588593",
+      "evidenceId": "e_5cc26773cad6",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_ac35c910d065",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_41780dc2d0c8",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_9d993764de1b",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_936afb9947fa",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_10fe8c2e14b0",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_f77ad8fcfe15",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_1a2c45ebb51f",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_bbf7ae041822",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_005e7ba843bc",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "select",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "product-sort-container"
+    },
+    {
+      "id": "c_ac5ff4c6764a",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-img-link"
+    },
+    {
+      "id": "c_40052c4f88c9",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-title-link"
+    },
+    {
+      "id": "c_b1e398210ba2",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-backpack"
+    },
+    {
+      "id": "c_58196cc5f604",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-img-link"
+    },
+    {
+      "id": "c_5dad289b284e",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-title-link"
+    },
+    {
+      "id": "c_36a6e63df7c8",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bike-light"
+    },
+    {
+      "id": "c_9fc24b4db763",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-img-link"
+    },
+    {
+      "id": "c_988379f9337a",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-title-link"
+    },
+    {
+      "id": "c_050c5b35fe88",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bolt-t-shirt"
+    },
+    {
+      "id": "c_118a81f05856",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-img-link"
+    },
+    {
+      "id": "c_685d2cae6826",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-title-link"
+    },
+    {
+      "id": "c_3c5ca2c9583b",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-fleece-jacket"
+    },
+    {
+      "id": "c_0f1428518ee8",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-img-link"
+    },
+    {
+      "id": "c_9001cfed3864",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-title-link"
+    },
+    {
+      "id": "c_00063f2134af",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-onesie"
+    },
+    {
+      "id": "c_4b942b200b48",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-img-link"
+    },
+    {
+      "id": "c_399f5afb1205",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-title-link"
+    },
+    {
+      "id": "c_ce9fe6bb0f84",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-test.allthethings()-t-shirt-(red)"
+    },
+    {
+      "id": "c_12b329959684",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_d8a82884aa78",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_e39ec890a861",
+      "stateId": "s_8b4a1459f9f0",
+      "evidenceId": "e_872e93e47d7a",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_0cbd3df71415",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_ee24563f1f4e",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_7b8006effd68",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_d6811df51af1",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_492684db2140",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_72c35832ec47",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_d8b5099d42c6",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_0299c4e14091",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_bd7f4a3d173e",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "continue-shopping"
+    },
+    {
+      "id": "c_479c26595fb2",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "checkout"
+    },
+    {
+      "id": "c_170076b11211",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_cc645bcce5b6",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_60e62d5f5639",
+      "stateId": "s_f0fcf36d0874",
+      "evidenceId": "e_05501c2d5292",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_b83f6bd493c8",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_1baa15011614",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_ecbc5c793aaf",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_79fdc3c691f4",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_ac5cbba50e6e",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_e55159d0eeee",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_9446020a4f42",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_2571a1e29cc7",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_55de7f0dbe95",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "firstName"
+    },
+    {
+      "id": "c_c5be724a89a8",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "lastName"
+    },
+    {
+      "id": "c_772f01cee954",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "postalCode"
+    },
+    {
+      "id": "c_d1234da09e4d",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "cancel"
+    },
+    {
+      "id": "c_5345c15bceca",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "continue"
+    },
+    {
+      "id": "c_a8cd6c710d24",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_5153676436a2",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_490de2137fa0",
+      "stateId": "s_8aabc0de0ba5",
+      "evidenceId": "e_b007cc33d25c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_3c106d545a6d",
+      "stateId": "s_a67c87a3f1d4",
+      "evidenceId": "e_ceae3c150a31",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "username"
+    },
+    {
+      "id": "c_6d0d5555b4c7",
+      "stateId": "s_a67c87a3f1d4",
+      "evidenceId": "e_ceae3c150a31",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_ce8b483631e4",
+      "stateId": "s_a67c87a3f1d4",
+      "evidenceId": "e_ceae3c150a31",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "login-button"
+    },
+    {
+      "id": "c_19f78192b50d",
+      "stateId": "s_88c129743f5d",
+      "evidenceId": "e_403e9d8505e5",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "username"
+    },
+    {
+      "id": "c_765f8e706ce4",
+      "stateId": "s_88c129743f5d",
+      "evidenceId": "e_403e9d8505e5",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_a48c83c7e795",
+      "stateId": "s_88c129743f5d",
+      "evidenceId": "e_403e9d8505e5",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "login-button"
+    },
+    {
+      "id": "c_03e2c4f33d82",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_487a415824d3",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_2d1d40f97d61",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_5996eb05e4ea",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_fcb62240cce9",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_f5f191b65712",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_e6ab1c9da21e",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_a43f5a1f54dc",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_106f06965f03",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "select",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "product-sort-container"
+    },
+    {
+      "id": "c_1f615ee6c8cd",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-img-link"
+    },
+    {
+      "id": "c_a1f3ab3edfc0",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-title-link"
+    },
+    {
+      "id": "c_a57ca2081762",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-backpack"
+    },
+    {
+      "id": "c_038f8d72a0fb",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-img-link"
+    },
+    {
+      "id": "c_d49cc955d4d0",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-title-link"
+    },
+    {
+      "id": "c_cac5012b9761",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bike-light"
+    },
+    {
+      "id": "c_5cb392b76434",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-img-link"
+    },
+    {
+      "id": "c_85b74c0f7940",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-title-link"
+    },
+    {
+      "id": "c_8b0c72af9a9e",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bolt-t-shirt"
+    },
+    {
+      "id": "c_15c5e5b64f16",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-img-link"
+    },
+    {
+      "id": "c_d7ca99fc5b83",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-title-link"
+    },
+    {
+      "id": "c_f4e2cda3d669",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-fleece-jacket"
+    },
+    {
+      "id": "c_a9a99103584a",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-img-link"
+    },
+    {
+      "id": "c_93bc34b6d4c6",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-title-link"
+    },
+    {
+      "id": "c_929c9ce8d2fc",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-onesie"
+    },
+    {
+      "id": "c_9b0052988f4f",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-img-link"
+    },
+    {
+      "id": "c_30aad3a79ba9",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-title-link"
+    },
+    {
+      "id": "c_6dbf67ba0cd3",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-test.allthethings()-t-shirt-(red)"
+    },
+    {
+      "id": "c_8e6d1132cd49",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_9605fb68d32b",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_bf9161932334",
+      "stateId": "s_59ec8e55f5a2",
+      "evidenceId": "e_70b1a7a19f3d",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_f9deb2e10699",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_ed60076ef887",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_4df5f480c0d2",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_f6db8d873e2e",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_030407a58575",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_dede22297161",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_8b1f0bb293d1",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_bbbc34b4ab68",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_67adbec7a86a",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "select",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "product-sort-container"
+    },
+    {
+      "id": "c_dbf077c095f1",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-img-link"
+    },
+    {
+      "id": "c_aa69bc83aa8d",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-4-title-link"
+    },
+    {
+      "id": "c_fbdce71526f3",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-backpack"
+    },
+    {
+      "id": "c_c8fbf9aa34ca",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-img-link"
+    },
+    {
+      "id": "c_e4683586cff0",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-0-title-link"
+    },
+    {
+      "id": "c_07b49e72655d",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bike-light"
+    },
+    {
+      "id": "c_adad94c7a232",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-img-link"
+    },
+    {
+      "id": "c_fdee5206829f",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-1-title-link"
+    },
+    {
+      "id": "c_02b6bf832175",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-bolt-t-shirt"
+    },
+    {
+      "id": "c_6ba4899cf884",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-img-link"
+    },
+    {
+      "id": "c_a5e9fa4cffc4",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-5-title-link"
+    },
+    {
+      "id": "c_aa4173e406cd",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-fleece-jacket"
+    },
+    {
+      "id": "c_873c57541d69",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-img-link"
+    },
+    {
+      "id": "c_0caa59ea9fd4",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-2-title-link"
+    },
+    {
+      "id": "c_8dbcfb645034",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-sauce-labs-onesie"
+    },
+    {
+      "id": "c_f7afcd9033c6",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-img-link"
+    },
+    {
+      "id": "c_f943447725c1",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "item-3-title-link"
+    },
+    {
+      "id": "c_67a670772626",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "add-to-cart-test.allthethings()-t-shirt-(red)"
+    },
+    {
+      "id": "c_d79b5ddab0b4",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_41d5c97cc156",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_153b21325238",
+      "stateId": "s_ccdf7283577b",
+      "evidenceId": "e_bda5d18ffcbb",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_06237b70d173",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_09d2f4cf1ee8",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_855551e926dc",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_2b491e9f0098",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_03859fd8591f",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_98ea456788b9",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_e24f6f805ee6",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_2201ae396b69",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_e0ff4350ae3c",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "continue-shopping"
+    },
+    {
+      "id": "c_c80c0ed8f27d",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "checkout"
+    },
+    {
+      "id": "c_f8eef795c57d",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_97bfe49fc794",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_2ae1e2fbebb8",
+      "stateId": "s_16f25b079e70",
+      "evidenceId": "e_eda7faab543f",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_d3777b0c82ed",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_3bbc6d97550b",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inventory-sidebar-link"
+    },
+    {
+      "id": "c_879a2c83b23f",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "dynamic-catalog-sidebar-link"
+    },
+    {
+      "id": "c_3c49085b7933",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "about-sidebar-link"
+    },
+    {
+      "id": "c_31e2114b2876",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "logout-sidebar-link"
+    },
+    {
+      "id": "c_4e4e265823ef",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "reset-sidebar-link"
+    },
+    {
+      "id": "c_220f8362228a",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_5746c9b49988",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "shopping-cart-link"
+    },
+    {
+      "id": "c_aeccecfd09c9",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "firstName"
+    },
+    {
+      "id": "c_6d187d6d6111",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "lastName"
+    },
+    {
+      "id": "c_c2fb36499bf6",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "postalCode"
+    },
+    {
+      "id": "c_a5dcf4d69515",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "cancel"
+    },
+    {
+      "id": "c_d6a561f61a4d",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "continue"
+    },
+    {
+      "id": "c_0608df306c1e",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-x"
+    },
+    {
+      "id": "c_bcbbc9624c66",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-facebook"
+    },
+    {
+      "id": "c_7354a0cf2c64",
+      "stateId": "s_71ff4f554428",
+      "evidenceId": "e_1e333b394f0c",
+      "elementType": "a",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "social-linkedin"
+    },
+    {
+      "id": "c_3c3579d39586",
+      "stateId": "s_5d95a60b0481",
+      "evidenceId": "e_5f1848be968d",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "username"
+    },
+    {
+      "id": "c_aabfe1adf2ca",
+      "stateId": "s_5d95a60b0481",
+      "evidenceId": "e_5f1848be968d",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED"
+    },
+    {
+      "id": "c_7843dbf0ad79",
+      "stateId": "s_5d95a60b0481",
+      "evidenceId": "e_5f1848be968d",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "login-button"
+    }
+  ],
+  "featureCandidates": [
+    {
+      "id": "f_37de92851904",
+      "title": "Control: username",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_fc4980535053"
+      ],
+      "controlIds": [
+        "c_d99d855436f6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_904e5eb70e8d",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_fc4980535053"
+      ],
+      "controlIds": [
+        "c_0e95dc28df55"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_7475bedb68b1",
+      "title": "Control: login-button",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_fc4980535053"
+      ],
+      "controlIds": [
+        "c_4452ae65e863"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3038d862c48a",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_70d781eaed47"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_6bc46847a10b",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_71d43f843984"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fe559c56a057",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_c007a65454c0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_dfff91e76472",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_d4756bc4f8b3"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_26d2b1232d3a",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_97dd1ef3a9b7"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d3e224f0daea",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_73713cfa0e45"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d707d1a9246c",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_17269f4014d7"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ae86c29188e1",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_67299caf6df1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_66e8efc378f4",
+      "title": "Control: product-sort-container",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_4dba81bbe180"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3c901f6c3f58",
+      "title": "Control: item-4-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_bd3925333820"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ffc64f4a5402",
+      "title": "Control: item-4-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_45942b288aad"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4cf4553d97ad",
+      "title": "Control: add-to-cart-sauce-labs-backpack",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_cf3c0afb3dc9"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_554640e514f2",
+      "title": "Control: item-0-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_5c35ae004daa"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_79a6ebcf8150",
+      "title": "Control: item-0-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_7471eb110d6d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_33cf8d9319e3",
+      "title": "Control: add-to-cart-sauce-labs-bike-light",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_5a530257a982"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_04722521b108",
+      "title": "Control: item-1-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_dec367955fb3"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_2df5e497bb17",
+      "title": "Control: item-1-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_449acd352d6c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_dd2b24a64a11",
+      "title": "Control: add-to-cart-sauce-labs-bolt-t-shirt",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_3bb4ac49440c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_640263009204",
+      "title": "Control: item-5-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_4d0e70e2f355"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a6e377ae5553",
+      "title": "Control: item-5-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_75c6ae10a6d1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_699ecf9499ee",
+      "title": "Control: add-to-cart-sauce-labs-fleece-jacket",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_7845505d3d22"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_b6bb68e15a4f",
+      "title": "Control: item-2-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_2a520a48c485"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_35ae308248c8",
+      "title": "Control: item-2-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_8ff0f738419b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_7b8d0135b055",
+      "title": "Control: add-to-cart-sauce-labs-onesie",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_468942452b6b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_9ed4eb9bf7d4",
+      "title": "Control: item-3-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_350aa121a86f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_54e27ae83576",
+      "title": "Control: item-3-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_1927c747f9ce"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3cfc7de90c83",
+      "title": "Control: add-to-cart-test.allthethings()-t-shirt-(red)",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_827865f39d51"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5b44f73efd12",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_b323590840ce"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_dde0a5426d33",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_9e7e68f61b1b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_2a18385a5133",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5cc26773cad6"
+      ],
+      "controlIds": [
+        "c_5d2117efaff0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4ba721dec724",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_ac35c910d065"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d25b929f35bf",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_41780dc2d0c8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_094c3228c679",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_9d993764de1b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_b8589d1f6979",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_936afb9947fa"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f903b02e9808",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_10fe8c2e14b0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3f69bc6be0f8",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_f77ad8fcfe15"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_39d2fc5fc7cc",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_1a2c45ebb51f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3321a1ae7f5c",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_bbf7ae041822"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_60f370dd4240",
+      "title": "Control: product-sort-container",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_005e7ba843bc"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_daeb8ed4b376",
+      "title": "Control: item-4-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_ac5ff4c6764a"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c544cb5d702c",
+      "title": "Control: item-4-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_40052c4f88c9"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_13efe71945e5",
+      "title": "Control: add-to-cart-sauce-labs-backpack",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_b1e398210ba2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_9aab332e8f3e",
+      "title": "Control: item-0-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_58196cc5f604"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_49ac6982123b",
+      "title": "Control: item-0-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_5dad289b284e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ce2f105218f7",
+      "title": "Control: add-to-cart-sauce-labs-bike-light",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_36a6e63df7c8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_00e426fbb837",
+      "title": "Control: item-1-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_9fc24b4db763"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_b633f8d96b65",
+      "title": "Control: item-1-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_988379f9337a"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e61fc50bf223",
+      "title": "Control: add-to-cart-sauce-labs-bolt-t-shirt",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_050c5b35fe88"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4d3ed717f9fb",
+      "title": "Control: item-5-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_118a81f05856"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0f7c8db94583",
+      "title": "Control: item-5-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_685d2cae6826"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_2a2ad9e4d9d6",
+      "title": "Control: add-to-cart-sauce-labs-fleece-jacket",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_3c5ca2c9583b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d88fdf4eaf8d",
+      "title": "Control: item-2-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_0f1428518ee8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f87c59642ed9",
+      "title": "Control: item-2-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_9001cfed3864"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_70602dcedae1",
+      "title": "Control: add-to-cart-sauce-labs-onesie",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_00063f2134af"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_24b23635bedd",
+      "title": "Control: item-3-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_4b942b200b48"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_516067167201",
+      "title": "Control: item-3-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_399f5afb1205"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_87c704d144d6",
+      "title": "Control: add-to-cart-test.allthethings()-t-shirt-(red)",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_ce9fe6bb0f84"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_6772b7a4cc12",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_12b329959684"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d72d43a559b4",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_d8a82884aa78"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f02c5b97e77d",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_872e93e47d7a"
+      ],
+      "controlIds": [
+        "c_e39ec890a861"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3299fa0d8fad",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_0cbd3df71415"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_677d4bd65d07",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_ee24563f1f4e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_04b9f01a89cb",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_7b8006effd68"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_464d4540d339",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_d6811df51af1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_8682e1a9bf76",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_492684db2140"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4613c7b0a698",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_72c35832ec47"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_dfdfea07cb23",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_d8b5099d42c6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3a697fd997df",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_0299c4e14091"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_38ce569508ab",
+      "title": "Control: continue-shopping",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_bd7f4a3d173e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5087e25036c3",
+      "title": "Control: checkout",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_479c26595fb2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_77f8e8a4f4b7",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_170076b11211"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_39b9e02c79ab",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_cc645bcce5b6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_67138d0a6ae5",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_05501c2d5292"
+      ],
+      "controlIds": [
+        "c_60e62d5f5639"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_07f2dae06cd3",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_b83f6bd493c8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_512a19132ea1",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_1baa15011614"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_08ff44a6af6a",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_ecbc5c793aaf"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_25374adf31ca",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_79fdc3c691f4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_27027e63a540",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_ac5cbba50e6e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ce3f4ef0c7de",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_e55159d0eeee"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_8c23220028e7",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_9446020a4f42"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_6e343b2a7c72",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_2571a1e29cc7"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_60d62f6a05d7",
+      "title": "Control: firstName",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_55de7f0dbe95"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ba8243ecca9b",
+      "title": "Control: lastName",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_c5be724a89a8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fdb8aa2d14d7",
+      "title": "Control: postalCode",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_772f01cee954"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_cebd4bebdd45",
+      "title": "Control: cancel",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_d1234da09e4d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e444a1f0ea8c",
+      "title": "Control: continue",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_5345c15bceca"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_811ee8809067",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_a8cd6c710d24"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0e678c933326",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_5153676436a2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_00dd1a070c50",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_b007cc33d25c"
+      ],
+      "controlIds": [
+        "c_490de2137fa0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_179c7f21f3dd",
+      "title": "Control: username",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_ceae3c150a31"
+      ],
+      "controlIds": [
+        "c_3c106d545a6d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_9c3e5aae6c89",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_ceae3c150a31"
+      ],
+      "controlIds": [
+        "c_6d0d5555b4c7"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5e1c71b39e73",
+      "title": "Control: login-button",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_ceae3c150a31"
+      ],
+      "controlIds": [
+        "c_ce8b483631e4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f03f79b93fd5",
+      "title": "Control: username",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_403e9d8505e5"
+      ],
+      "controlIds": [
+        "c_19f78192b50d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_087323231d43",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_403e9d8505e5"
+      ],
+      "controlIds": [
+        "c_765f8e706ce4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5eed41dd8d45",
+      "title": "Control: login-button",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_403e9d8505e5"
+      ],
+      "controlIds": [
+        "c_a48c83c7e795"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d44bcc2e8ba6",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_03e2c4f33d82"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_eef2cbf495ed",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_487a415824d3"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5fe795edf027",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_2d1d40f97d61"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a32d9782d166",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_5996eb05e4ea"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_044d01dc702a",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_fcb62240cce9"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f5d741116627",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_f5f191b65712"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_340a8c0d84ba",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_e6ab1c9da21e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_8e8e99169748",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_a43f5a1f54dc"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_46528053191e",
+      "title": "Control: product-sort-container",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_106f06965f03"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1a0b51ce2744",
+      "title": "Control: item-4-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_1f615ee6c8cd"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fb9f48e6022c",
+      "title": "Control: item-4-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_a1f3ab3edfc0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f3cc8ce33a22",
+      "title": "Control: add-to-cart-sauce-labs-backpack",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_a57ca2081762"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_03aadbac9edc",
+      "title": "Control: item-0-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_038f8d72a0fb"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_05a3a3f95b4e",
+      "title": "Control: item-0-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_d49cc955d4d0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a516d67498e2",
+      "title": "Control: add-to-cart-sauce-labs-bike-light",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_cac5012b9761"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_97d3e27873a4",
+      "title": "Control: item-1-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_5cb392b76434"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_9bd1ee265f7e",
+      "title": "Control: item-1-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_85b74c0f7940"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_bfd58fd4e823",
+      "title": "Control: add-to-cart-sauce-labs-bolt-t-shirt",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_8b0c72af9a9e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_556d3eb15e2d",
+      "title": "Control: item-5-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_15c5e5b64f16"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a849194cc25b",
+      "title": "Control: item-5-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_d7ca99fc5b83"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_b9e197666acc",
+      "title": "Control: add-to-cart-sauce-labs-fleece-jacket",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_f4e2cda3d669"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_27891a2afb88",
+      "title": "Control: item-2-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_a9a99103584a"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4e4163d156ac",
+      "title": "Control: item-2-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_93bc34b6d4c6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a59cc27452b1",
+      "title": "Control: add-to-cart-sauce-labs-onesie",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_929c9ce8d2fc"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_dd970a6dafd4",
+      "title": "Control: item-3-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_9b0052988f4f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5c0d3e06a772",
+      "title": "Control: item-3-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_30aad3a79ba9"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_56cc2d5088a6",
+      "title": "Control: add-to-cart-test.allthethings()-t-shirt-(red)",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_6dbf67ba0cd3"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1637b89b12a3",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_8e6d1132cd49"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_293083fc6a0f",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_9605fb68d32b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_042354518ea0",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_70b1a7a19f3d"
+      ],
+      "controlIds": [
+        "c_bf9161932334"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_44a28074e662",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_f9deb2e10699"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_25880f08e3cf",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_ed60076ef887"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3f0246c27f73",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_4df5f480c0d2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ce33418b6a43",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_f6db8d873e2e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_882332ad4cf5",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_030407a58575"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_2d0668aaaf91",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_dede22297161"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_60e270bfc27a",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_8b1f0bb293d1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_15dab13103fc",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_bbbc34b4ab68"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d321dd8db7c5",
+      "title": "Control: product-sort-container",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_67adbec7a86a"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_dc116b469325",
+      "title": "Control: item-4-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_dbf077c095f1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e0bca9fb6996",
+      "title": "Control: item-4-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_aa69bc83aa8d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0366af68890b",
+      "title": "Control: add-to-cart-sauce-labs-backpack",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_fbdce71526f3"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_cc49975e21a1",
+      "title": "Control: item-0-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_c8fbf9aa34ca"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c3189164b25c",
+      "title": "Control: item-0-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_e4683586cff0"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c6fe16874d2b",
+      "title": "Control: add-to-cart-sauce-labs-bike-light",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_07b49e72655d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fa45dc381f83",
+      "title": "Control: item-1-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_adad94c7a232"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_9d0d667d81d6",
+      "title": "Control: item-1-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_fdee5206829f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_71f37c600f9f",
+      "title": "Control: add-to-cart-sauce-labs-bolt-t-shirt",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_02b6bf832175"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_8d612b96ea89",
+      "title": "Control: item-5-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_6ba4899cf884"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_04d3673da3a9",
+      "title": "Control: item-5-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_a5e9fa4cffc4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_30a7b15aa07b",
+      "title": "Control: add-to-cart-sauce-labs-fleece-jacket",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_aa4173e406cd"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_bef470b2f3d8",
+      "title": "Control: item-2-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_873c57541d69"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_27a7d9b98c05",
+      "title": "Control: item-2-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_0caa59ea9fd4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0075c5f3edd2",
+      "title": "Control: add-to-cart-sauce-labs-onesie",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_8dbcfb645034"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_87fa8bffcd66",
+      "title": "Control: item-3-img-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_f7afcd9033c6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e50f65f09210",
+      "title": "Control: item-3-title-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_f943447725c1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_717b2a43ef4c",
+      "title": "Control: add-to-cart-test.allthethings()-t-shirt-(red)",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_67a670772626"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_39509ce7b7a0",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_d79b5ddab0b4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_98f59d569404",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_41d5c97cc156"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0dd5a35a292b",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_bda5d18ffcbb"
+      ],
+      "controlIds": [
+        "c_153b21325238"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_6ca8366a0dbd",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_06237b70d173"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_b412c0786f65",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_09d2f4cf1ee8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_caf2583cf66a",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_855551e926dc"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_63b860c6bae7",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_2b491e9f0098"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5a11bd9b5d08",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_03859fd8591f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_af4bf00c0d00",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_98ea456788b9"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1764cf82bd02",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_e24f6f805ee6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c6f95c973ff4",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_2201ae396b69"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_7784d8b7fb29",
+      "title": "Control: continue-shopping",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_e0ff4350ae3c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ba7f6396ffc4",
+      "title": "Control: checkout",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_c80c0ed8f27d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d108bd960912",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_f8eef795c57d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_22e4f2b5710c",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_97bfe49fc794"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_42f5c48ba22e",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_eda7faab543f"
+      ],
+      "controlIds": [
+        "c_2ae1e2fbebb8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_2865bc9e9be9",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_d3777b0c82ed"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fb736e7e3f1a",
+      "title": "Control: inventory-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_3bbc6d97550b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_481f68dde80e",
+      "title": "Control: dynamic-catalog-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_879a2c83b23f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_26df6881dbd0",
+      "title": "Control: about-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_3c49085b7933"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_61b7493a6ff1",
+      "title": "Control: logout-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_31e2114b2876"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4d2bc784cb79",
+      "title": "Control: reset-sidebar-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_4e4e265823ef"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fc272f2da3d7",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_220f8362228a"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_cedcd650988f",
+      "title": "Control: shopping-cart-link",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_5746c9b49988"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_78984f42eec9",
+      "title": "Control: firstName",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_aeccecfd09c9"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c02a7fe87ed1",
+      "title": "Control: lastName",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_6d187d6d6111"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f04bc278175b",
+      "title": "Control: postalCode",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_c2fb36499bf6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_770fc855114b",
+      "title": "Control: cancel",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_a5dcf4d69515"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1d2720df016d",
+      "title": "Control: continue",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_d6a561f61a4d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5e7c0c180bf1",
+      "title": "Control: social-x",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_0608df306c1e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_836ca8d14f65",
+      "title": "Control: social-facebook",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_bcbbc9624c66"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e8e9e5fe7bce",
+      "title": "Control: social-linkedin",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_1e333b394f0c"
+      ],
+      "controlIds": [
+        "c_7354a0cf2c64"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_021e7c86e069",
+      "title": "Control: username",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5f1848be968d"
+      ],
+      "controlIds": [
+        "c_3c3579d39586"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a4a110264878",
+      "title": "Unclassified interactive control",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5f1848be968d"
+      ],
+      "controlIds": [
+        "c_aabfe1adf2ca"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_af110c28ce30",
+      "title": "Control: login-button",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_5f1848be968d"
+      ],
+      "controlIds": [
+        "c_7843dbf0ad79"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    }
+  ],
+  "workflows": [],
+  "domainEntities": [],
+  "apiContracts": [],
+  "openQuestions": [
+    "Which user roles and permissions exist? Browser observations do not establish server authorization.",
+    "What are the actual backend services, transactions, database tables and relations?",
+    "Which UI controls have confirmed side effects, error states and validation rules?",
+    "Which behaviors and assets may be reimplemented or reused under authorization?",
+    "Which responsive/mobile states and edge cases have not been observed?",
+    "Which source/default and target locales should the NEW app support? Are there observed translations for each key?"
+  ],
+  "problems": [],
+  "approvals": {
+    "businessBlueprint": "PENDING",
+    "architecture": "PENDING"
+  }
+}

@@ -1,0 +1,701 @@
+{
+  "schema": "deepcloner-component-diff/v1",
+  "totalScreens": 9,
+  "passedScreens": 9,
+  "failedScreens": 0,
+  "screens": [
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "default",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 56
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 12,
+            "y": 72,
+            "width": 195,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 220,
+            "y": 56,
+            "width": 1220,
+            "height": 844
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 56,
+            "width": 220,
+            "height": 844
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 240,
+            "y": 76,
+            "width": 383,
+            "height": 94
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "filter-degraded",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 56
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 12,
+            "y": 72,
+            "width": 195,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 220,
+            "y": 56,
+            "width": 1220,
+            "height": 844
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 56,
+            "width": 220,
+            "height": 844
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 240,
+            "y": 76,
+            "width": 383,
+            "height": 94
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "modal-open",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 56
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 12,
+            "y": 72,
+            "width": 195,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 220,
+            "y": 56,
+            "width": 1220,
+            "height": 844
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 56,
+            "width": 220,
+            "height": 844
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 240,
+            "y": 76,
+            "width": 383,
+            "height": 94
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "default",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 147
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 189,
+            "width": 512,
+            "height": 299
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 147,
+            "width": 1082,
+            "height": 2255
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 147,
+            "width": 578,
+            "height": 2255
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 52,
+            "y": 200,
+            "width": 976,
+            "height": 247
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "drawer-open",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 147
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 32,
+            "y": 189,
+            "width": 512,
+            "height": 299
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 147,
+            "width": 1082,
+            "height": 2255
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 147,
+            "width": 578,
+            "height": 2255
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 52,
+            "y": 200,
+            "width": 976,
+            "height": 247
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "default",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 112
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 24,
+            "y": 144,
+            "width": 390,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 440,
+            "y": 112,
+            "width": 1200,
+            "height": 2248
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 112,
+            "width": 440,
+            "height": 2248
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 480,
+            "y": 152,
+            "width": 352,
+            "height": 188
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "filter-degraded",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 112
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 24,
+            "y": 144,
+            "width": 390,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 440,
+            "y": 112,
+            "width": 1200,
+            "height": 2248
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 112,
+            "width": 440,
+            "height": 2248
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 480,
+            "y": 152,
+            "width": 352,
+            "height": 188
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "default",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 168
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 216,
+            "width": 585,
+            "height": 342
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 168,
+            "width": 1170,
+            "height": 2364
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 168,
+            "width": 660,
+            "height": 2364
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 60,
+            "y": 228,
+            "width": 1050,
+            "height": 282
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "drawer-open",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 168
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 36,
+            "y": 216,
+            "width": 585,
+            "height": 342
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 168,
+            "width": 1170,
+            "height": 2364
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "drawerOrDialog": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 168,
+            "width": 660,
+            "height": 2364
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "repeatedItem": {
+          "screenshotBox": {
+            "x": 60,
+            "y": 228,
+            "width": 1050,
+            "height": 282
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    }
+  ]
+}

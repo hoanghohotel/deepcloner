@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -18,13 +19,27 @@ FORBIDDEN_NAMES = {'.DS_Store', 'Thumbs.db', '.env', 'reviewed-capture.json'}
 FORBIDDEN_PARTS = {'__pycache__', '.git', '.venv', 'venv', 'node_modules', '.pytest_cache'}
 FORBIDDEN_SUFFIXES = ('.pyc', '.pyo', '.pem', '.key', '.har')
 
-SECRET_PATTERNS = [
+DISALLOWED_CONTENT_RULES = (
     ('aws_access_key', re.compile(r'\bAKIA[0-9A-Z]{16}\b')),
     ('private_key_block', re.compile(r'-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----')),
     ('github_pat', re.compile(r'\b(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,})\b')),
     ('openai_key', re.compile(r'\bsk-(?:proj-)?[A-Za-z0-9]{20,}\b')),
     ('slack_token', re.compile(r'\bxox[baprs]-[0-9A-Za-z-]{10,}\b')),
-]
+)
+
+
+def _detect_disallowed_rule(content: str) -> str | None:
+    if DISALLOWED_CONTENT_RULES[0][1].search(content):
+        return 'aws_access_key'
+    if DISALLOWED_CONTENT_RULES[1][1].search(content):
+        return 'private_key_block'
+    if DISALLOWED_CONTENT_RULES[2][1].search(content):
+        return 'github_pat'
+    if DISALLOWED_CONTENT_RULES[3][1].search(content):
+        return 'openai_key'
+    if DISALLOWED_CONTENT_RULES[4][1].search(content):
+        return 'slack_token'
+    return None
 
 TEXT_EXTENSIONS = {
     '.md', '.json', '.toml', '.yml', '.yaml', '.py', '.js', '.mjs',
@@ -106,9 +121,9 @@ def _validate_archive_paths_and_secrets(zf: zipfile.ZipFile, archive_name: str) 
             except Exception as exc:
                 errors.append(f'{archive_name}: unreadable entry {name}: {exc}')
                 continue
-            for label, pattern in SECRET_PATTERNS:
-                if pattern.search(content):
-                    errors.append(f'{archive_name}: potential {label} secret in {name}')
+            matched_rule = _detect_disallowed_rule(content)
+            if matched_rule is not None:
+                errors.append(f'{archive_name}: disallowed pattern ({matched_rule}) in {name}')
     return errors
 
 
@@ -131,15 +146,35 @@ def _validate_skill_frontmatter(text: str, context: str) -> list[str]:
 
 def _validate_version_consistency(root: Path, expected_version: str) -> list[str]:
     errors = []
-    inst = (root / 'universal_installer.py').read_text(encoding='utf-8')
-    if f"VERSION = '{expected_version}'" not in inst:
-        errors.append(f'universal_installer.py VERSION does not match {expected_version}')
+    inst_path = root / 'universal_installer.py'
+    inst = inst_path.read_text(encoding='utf-8')
+    try:
+        spec = importlib.util.spec_from_file_location('deepcloner_installer_check', inst_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        inst_ver = getattr(mod, 'VERSION', None)
+        skill_ver = getattr(mod, 'SKILL_VERSION', None)
+        fallback_ver = mod._canonical_version() if hasattr(mod, '_canonical_version') else inst_ver
+        if inst_ver != expected_version:
+            errors.append(f'universal_installer.py VERSION ({inst_ver}) != {expected_version}')
+        if skill_ver != expected_version:
+            errors.append(f'universal_installer.py SKILL_VERSION ({skill_ver}) != {expected_version}')
+        if fallback_ver != expected_version or f"'{expected_version}'" not in inst:
+            errors.append(f'universal_installer.py default canonical version does not match {expected_version}')
+    except Exception as exc:
+        errors.append(f'Failed to inspect universal_installer.py versions: {exc}')
+
     ext_manifest = json.loads((root / 'extension' / 'manifest.json').read_text(encoding='utf-8'))
     if ext_manifest.get('version') != expected_version:
         errors.append(f'extension/manifest.json version {ext_manifest.get("version")} != {expected_version}')
     changelog = (root / 'CHANGELOG.md').read_text(encoding='utf-8')
     if f'## [{expected_version}]' not in changelog:
         errors.append(f'CHANGELOG.md missing section for [{expected_version}]')
+    compat_path = root / 'COMPATIBILITY_MATRIX.md'
+    if compat_path.is_file():
+        compat = compat_path.read_text(encoding='utf-8')
+        if f'v{expected_version}' not in compat:
+            errors.append(f'COMPATIBILITY_MATRIX.md missing reference to v{expected_version}')
     return errors
 
 

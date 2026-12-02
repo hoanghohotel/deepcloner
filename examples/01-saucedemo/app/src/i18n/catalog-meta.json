@@ -1,0 +1,21 @@
+{
+  "schema": "deepcloner-catalog-meta/v1",
+  "sourceLocale": "en",
+  "locales": {
+    "en": {
+      "status": "OBSERVED_SOURCE",
+      "direction": "ltr",
+      "evidenceSource": "examples/01-saucedemo/evidence/blueprint/blueprint.json"
+    },
+    "vi": {
+      "status": "PROPOSED_TRANSLATION_UNVERIFIED",
+      "direction": "ltr",
+      "note": "Proposed Vietnamese translation; requires human review before production release."
+    },
+    "zh-CN": {
+      "status": "PROPOSED_TRANSLATION_UNVERIFIED",
+      "direction": "ltr",
+      "note": "Proposed Simplified Chinese translation; requires human review before production release."
+    }
+  }
+}

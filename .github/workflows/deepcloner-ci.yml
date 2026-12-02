@@ -60,6 +60,23 @@ jobs:
         env:
           PW_BROWSER: ${{ matrix.browser }}
         run: python ci/browser_smoke.py --browser "$PW_BROWSER"
+  skill-generalization:
+    name: Skill Generalization & Capture Stability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.1.0 playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Run skill generalization suite (Playwright required)
+        env:
+          REQUIRE_PLAYWRIGHT: '1'
+        run: python -m unittest tests/test_skill_generalization.py -v
   fixture-accessibility:
     name: Local Fixture Accessibility (axe-core)
     runs-on: ubuntu-24.04
@@ -198,17 +215,61 @@ jobs:
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
       - run: python ci/native_extension_smoke.py
+  distribution-packages:
+    name: Build, Validate & Clean-Install Skill Packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Build all 18 distribution archives & generate/verify SHA256SUMS.txt
+        run: |
+          python scripts/build_distributions.py --out "$RUNNER_TEMP/dist"
+          python scripts/validate_packages.py --dir "$RUNNER_TEMP/dist" --generate-checksums --verify-checksums --json > "$RUNNER_TEMP/dist/validation-report.json"
+          cat "$RUNNER_TEMP/dist/SHA256SUMS.txt"
+      - name: Verify clean-workspace installation from generated installer package
+        run: |
+          mkdir -p "$RUNNER_TEMP/installer-unpacked" "$RUNNER_TEMP/clean-workspace"
+          python -m zipfile -e "$RUNNER_TEMP/dist/deepcloner-universal-installer.zip" "$RUNNER_TEMP/installer-unpacked"
+          python "$RUNNER_TEMP/installer-unpacked/universal_installer.py" install --platform codex,antigravity --scope project --project "$RUNNER_TEMP/clean-workspace" --force
+          python "$RUNNER_TEMP/installer-unpacked/universal_installer.py" doctor --platform codex,antigravity --scope project --project "$RUNNER_TEMP/clean-workspace"
+          SKILL_DIR="$RUNNER_TEMP/clean-workspace/.agents/skills/deepcloner"
+          for req in SKILL.md references/full-fidelity-workflow.md scripts/access_assess.mjs scripts/evidence_completeness.py scripts/asset_pipeline.py scripts/strict_fidelity.py scripts/component_visual_diff.py scripts/visual_repair_loop.py; do
+            test -f "$SKILL_DIR/$req" || { echo "Missing canonical file: $req"; exit 1; }
+          done
+          node --check "$SKILL_DIR/scripts/access_assess.mjs"
+          python "$SKILL_DIR/scripts/visual_repair_loop.py" --help >/dev/null
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: deepcloner-distribution-packages
+          path: |
+            ${{ runner.temp }}/dist/*.zip
+            ${{ runner.temp }}/dist/distribution-manifest.json
+            ${{ runner.temp }}/dist/SHA256SUMS.txt
+            ${{ runner.temp }}/dist/validation-report.json
+          if-no-files-found: error
+          retention-days: 14
   quality-gate:
     if: ${{ always() }}
-    needs: [core, browser-fixture, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension]
+    needs: [core, browser-fixture, skill-generalization, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension, distribution-packages]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed
         env:
           CORE: ${{ needs.core.result }}
           BROWSER: ${{ needs.browser-fixture.result }}
+          SKILL_GEN: ${{ needs.skill-generalization.result }}
           A11Y: ${{ needs.fixture-accessibility.result }}
           LHCI: ${{ needs.fixture-lighthouse.result }}
           INSTALLER: ${{ needs.installer-platforms.result }}
           NATIVE: ${{ needs.native-extension.result }}
-        run: test "$CORE" = success && test "$BROWSER" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success
+          DIST: ${{ needs.distribution-packages.result }}
+        run: test "$CORE" = success && test "$BROWSER" = success && test "$SKILL_GEN" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success && test "$DIST" = success

@@ -1,0 +1,1115 @@
+{
+  "metadata": {
+    "schema": "deepcloner-blueprint/v1",
+    "generatedAt": "2026-12-01T16:22:59.898856+00:00",
+    "sourceSha256": "ea55cbfd6abdc59380ef66a751de11d3e37a2ad2",
+    "i18n": {
+      "observedLocales": [
+        "en"
+      ],
+      "localeEvidence": [
+        {
+          "evidenceId": "e_c00511ef4833",
+          "routeId": "route_e879f1343f48",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_7e37906ff696",
+          "routeId": "route_c09cbb497261",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_6d9012bcb7d0",
+          "routeId": "route_c09cbb497261",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_7956ab20411e",
+          "routeId": "route_81c3f5176bb5",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_24bdebe76f05",
+          "routeId": "route_c9f841a34af0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_0868178f0886",
+          "routeId": "route_c9f841a34af0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_625bcd1e8464",
+          "routeId": "route_b64b9a63d969",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_f940e9c472fd",
+          "routeId": "route_8253246730a7",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_dc8f7d06f4b5",
+          "routeId": "route_9d8ae8c54f3d",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_21fc2d0d9a36",
+          "routeId": "route_e879f1343f48",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        }
+      ],
+      "defaultLocale": "UNDECIDED_REQUIRES_OWNER_APPROVAL",
+      "localizationStatus": "NOT_IMPLEMENTED_IN_TARGET"
+    },
+    "scope": {
+      "captures": 10,
+      "routes": 7,
+      "states": 10,
+      "controls": 34
+    },
+    "limitations": [
+      "This is a deterministic inventory, NOT an AI business analysis or reverse-engineered backend.",
+      "State snapshots alone do not prove interaction transitions.",
+      "Entity/database/API designs require proposal and owner review.",
+      "Labels can expose sensitive information; default export omits them.",
+      "Source evidence should be reviewed and kept private."
+    ]
+  },
+  "routes": [
+    {
+      "id": "route_e879f1343f48",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_c00511ef4833",
+        "e_21fc2d0d9a36"
+      ],
+      "stateIds": [
+        "s_b0c8a6811be2",
+        "s_6609888bc6b2"
+      ]
+    },
+    {
+      "id": "route_c09cbb497261",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/inventory.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_7e37906ff696",
+        "e_6d9012bcb7d0"
+      ],
+      "stateIds": [
+        "s_d478f7ec890f",
+        "s_d7e67a725922"
+      ]
+    },
+    {
+      "id": "route_81c3f5176bb5",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/inventory-item.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_7956ab20411e"
+      ],
+      "stateIds": [
+        "s_f094bc59bb9e"
+      ]
+    },
+    {
+      "id": "route_c9f841a34af0",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/cart.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_24bdebe76f05",
+        "e_0868178f0886"
+      ],
+      "stateIds": [
+        "s_9898478de8d5",
+        "s_92ec108c7089"
+      ]
+    },
+    {
+      "id": "route_b64b9a63d969",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/checkout-step-one.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_625bcd1e8464"
+      ],
+      "stateIds": [
+        "s_7af61a472fb5"
+      ]
+    },
+    {
+      "id": "route_8253246730a7",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/checkout-step-two.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_f940e9c472fd"
+      ],
+      "stateIds": [
+        "s_9ed376dccad1"
+      ]
+    },
+    {
+      "id": "route_9d8ae8c54f3d",
+      "host": "www.saucedemo.com",
+      "pathPattern": "/checkout-complete.html",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_dc8f7d06f4b5"
+      ],
+      "stateIds": [
+        "s_b6ddd35f7ca4"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "s_b0c8a6811be2",
+      "routeId": "route_e879f1343f48",
+      "label": "login",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_c00511ef4833",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 1
+    },
+    {
+      "id": "s_d478f7ec890f",
+      "routeId": "route_c09cbb497261",
+      "label": "inventory",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_7e37906ff696",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 3
+    },
+    {
+      "id": "s_d7e67a725922",
+      "routeId": "route_c09cbb497261",
+      "label": "inventory-sorted-lohi",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_6d9012bcb7d0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 3
+    },
+    {
+      "id": "s_f094bc59bb9e",
+      "routeId": "route_81c3f5176bb5",
+      "label": "product-detail",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_7956ab20411e",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 4
+    },
+    {
+      "id": "s_9898478de8d5",
+      "routeId": "route_c9f841a34af0",
+      "label": "cart",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_24bdebe76f05",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 5
+    },
+    {
+      "id": "s_92ec108c7089",
+      "routeId": "route_c9f841a34af0",
+      "label": "menu-open",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_0868178f0886",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 5
+    },
+    {
+      "id": "s_7af61a472fb5",
+      "routeId": "route_b64b9a63d969",
+      "label": "checkout-step-one",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_625bcd1e8464",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 4
+    },
+    {
+      "id": "s_9ed376dccad1",
+      "routeId": "route_8253246730a7",
+      "label": "checkout-step-two",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_f940e9c472fd",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 4
+    },
+    {
+      "id": "s_b6ddd35f7ca4",
+      "routeId": "route_9d8ae8c54f3d",
+      "label": "checkout-complete",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_dc8f7d06f4b5",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 4
+    },
+    {
+      "id": "s_6609888bc6b2",
+      "routeId": "route_e879f1343f48",
+      "label": "logged-out",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_21fc2d0d9a36",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observedControls": 1
+    }
+  ],
+  "controls": [
+    {
+      "id": "c_c7b4f460380d",
+      "stateId": "s_b0c8a6811be2",
+      "evidenceId": "e_c00511ef4833",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Login"
+    },
+    {
+      "id": "c_871bcb54a144",
+      "stateId": "s_d478f7ec890f",
+      "evidenceId": "e_7e37906ff696",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Add to cart"
+    },
+    {
+      "id": "c_00191f0cf9e8",
+      "stateId": "s_d478f7ec890f",
+      "evidenceId": "e_7e37906ff696",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_654575ee68e6",
+      "stateId": "s_d478f7ec890f",
+      "evidenceId": "e_7e37906ff696",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_9fcf5b2da988",
+      "stateId": "s_d7e67a725922",
+      "evidenceId": "e_6d9012bcb7d0",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Add to cart"
+    },
+    {
+      "id": "c_69c06b9be2c7",
+      "stateId": "s_d7e67a725922",
+      "evidenceId": "e_6d9012bcb7d0",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_2b7c67003294",
+      "stateId": "s_d7e67a725922",
+      "evidenceId": "e_6d9012bcb7d0",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_55feb0260852",
+      "stateId": "s_f094bc59bb9e",
+      "evidenceId": "e_7956ab20411e",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Add to cart"
+    },
+    {
+      "id": "c_3148dc3105aa",
+      "stateId": "s_f094bc59bb9e",
+      "evidenceId": "e_7956ab20411e",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Back to products"
+    },
+    {
+      "id": "c_988728461bfb",
+      "stateId": "s_f094bc59bb9e",
+      "evidenceId": "e_7956ab20411e",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_40d70cc24565",
+      "stateId": "s_f094bc59bb9e",
+      "evidenceId": "e_7956ab20411e",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_1e193c581c2d",
+      "stateId": "s_9898478de8d5",
+      "evidenceId": "e_24bdebe76f05",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Checkout"
+    },
+    {
+      "id": "c_305722a89aa4",
+      "stateId": "s_9898478de8d5",
+      "evidenceId": "e_24bdebe76f05",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_9feb47f4868e",
+      "stateId": "s_9898478de8d5",
+      "evidenceId": "e_24bdebe76f05",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Continue Shopping"
+    },
+    {
+      "id": "c_84e8996079a2",
+      "stateId": "s_9898478de8d5",
+      "evidenceId": "e_24bdebe76f05",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_e3e078c0f373",
+      "stateId": "s_9898478de8d5",
+      "evidenceId": "e_24bdebe76f05",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Remove"
+    },
+    {
+      "id": "c_a07b80caf698",
+      "stateId": "s_92ec108c7089",
+      "evidenceId": "e_0868178f0886",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Checkout"
+    },
+    {
+      "id": "c_d3f18076935b",
+      "stateId": "s_92ec108c7089",
+      "evidenceId": "e_0868178f0886",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_a7d946fbb8ca",
+      "stateId": "s_92ec108c7089",
+      "evidenceId": "e_0868178f0886",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Continue Shopping"
+    },
+    {
+      "id": "c_cdf848bdb09f",
+      "stateId": "s_92ec108c7089",
+      "evidenceId": "e_0868178f0886",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_83dfcc72e9be",
+      "stateId": "s_92ec108c7089",
+      "evidenceId": "e_0868178f0886",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Remove"
+    },
+    {
+      "id": "c_a21dba498a96",
+      "stateId": "s_7af61a472fb5",
+      "evidenceId": "e_625bcd1e8464",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Cancel"
+    },
+    {
+      "id": "c_dbf2ba268175",
+      "stateId": "s_7af61a472fb5",
+      "evidenceId": "e_625bcd1e8464",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_c759ce137d12",
+      "stateId": "s_7af61a472fb5",
+      "evidenceId": "e_625bcd1e8464",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Continue"
+    },
+    {
+      "id": "c_06b68de73682",
+      "stateId": "s_7af61a472fb5",
+      "evidenceId": "e_625bcd1e8464",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_5740b812a9c4",
+      "stateId": "s_9ed376dccad1",
+      "evidenceId": "e_f940e9c472fd",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Cancel"
+    },
+    {
+      "id": "c_bad34ecd87fe",
+      "stateId": "s_9ed376dccad1",
+      "evidenceId": "e_f940e9c472fd",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_2db706c002e1",
+      "stateId": "s_9ed376dccad1",
+      "evidenceId": "e_f940e9c472fd",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Finish"
+    },
+    {
+      "id": "c_e417bbdb1dab",
+      "stateId": "s_9ed376dccad1",
+      "evidenceId": "e_f940e9c472fd",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_55509b06f368",
+      "stateId": "s_b6ddd35f7ca4",
+      "evidenceId": "e_dc8f7d06f4b5",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Back Home"
+    },
+    {
+      "id": "c_1b9378da6b0c",
+      "stateId": "s_b6ddd35f7ca4",
+      "evidenceId": "e_dc8f7d06f4b5",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Close Menu"
+    },
+    {
+      "id": "c_3cfd99dbd908",
+      "stateId": "s_b6ddd35f7ca4",
+      "evidenceId": "e_dc8f7d06f4b5",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Generate PDF order"
+    },
+    {
+      "id": "c_883f939b8e22",
+      "stateId": "s_b6ddd35f7ca4",
+      "evidenceId": "e_dc8f7d06f4b5",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Open Menu"
+    },
+    {
+      "id": "c_69289187764f",
+      "stateId": "s_6609888bc6b2",
+      "evidenceId": "e_21fc2d0d9a36",
+      "elementType": "button",
+      "role": "button",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "Login"
+    }
+  ],
+  "featureCandidates": [
+    {
+      "id": "f_7b625183a1fb",
+      "title": "Control: Login",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_c00511ef4833"
+      ],
+      "controlIds": [
+        "c_c7b4f460380d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_696165f3a9a8",
+      "title": "Control: Add to cart",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7e37906ff696"
+      ],
+      "controlIds": [
+        "c_871bcb54a144"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_3fda40796a32",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7e37906ff696"
+      ],
+      "controlIds": [
+        "c_00191f0cf9e8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fa376608559a",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7e37906ff696"
+      ],
+      "controlIds": [
+        "c_654575ee68e6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4ba37c872943",
+      "title": "Control: Add to cart",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_6d9012bcb7d0"
+      ],
+      "controlIds": [
+        "c_9fcf5b2da988"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_893b02f45592",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_6d9012bcb7d0"
+      ],
+      "controlIds": [
+        "c_69c06b9be2c7"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c836a40aa368",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_6d9012bcb7d0"
+      ],
+      "controlIds": [
+        "c_2b7c67003294"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_30686089d53e",
+      "title": "Control: Add to cart",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7956ab20411e"
+      ],
+      "controlIds": [
+        "c_55feb0260852"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_21d1a583dd41",
+      "title": "Control: Back to products",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7956ab20411e"
+      ],
+      "controlIds": [
+        "c_3148dc3105aa"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d002a634c58a",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7956ab20411e"
+      ],
+      "controlIds": [
+        "c_988728461bfb"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e4e6b1a5d3b3",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7956ab20411e"
+      ],
+      "controlIds": [
+        "c_40d70cc24565"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d154c8080424",
+      "title": "Control: Checkout",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_24bdebe76f05"
+      ],
+      "controlIds": [
+        "c_1e193c581c2d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fbdcb4aee57c",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_24bdebe76f05"
+      ],
+      "controlIds": [
+        "c_305722a89aa4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f80c3be13ce0",
+      "title": "Control: Continue Shopping",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_24bdebe76f05"
+      ],
+      "controlIds": [
+        "c_9feb47f4868e"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_05de1599a896",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_24bdebe76f05"
+      ],
+      "controlIds": [
+        "c_84e8996079a2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_ea82740a32e0",
+      "title": "Control: Remove",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_24bdebe76f05"
+      ],
+      "controlIds": [
+        "c_e3e078c0f373"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_03f6a67aacec",
+      "title": "Control: Checkout",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_0868178f0886"
+      ],
+      "controlIds": [
+        "c_a07b80caf698"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_cf03ee185566",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_0868178f0886"
+      ],
+      "controlIds": [
+        "c_d3f18076935b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_60fc79f238ed",
+      "title": "Control: Continue Shopping",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_0868178f0886"
+      ],
+      "controlIds": [
+        "c_a7d946fbb8ca"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c194ebc79f47",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_0868178f0886"
+      ],
+      "controlIds": [
+        "c_cdf848bdb09f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_d4ae140c7be6",
+      "title": "Control: Remove",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_0868178f0886"
+      ],
+      "controlIds": [
+        "c_83dfcc72e9be"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_f96c2311665c",
+      "title": "Control: Cancel",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_625bcd1e8464"
+      ],
+      "controlIds": [
+        "c_a21dba498a96"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fa9be295ca0a",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_625bcd1e8464"
+      ],
+      "controlIds": [
+        "c_dbf2ba268175"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0739a3117271",
+      "title": "Control: Continue",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_625bcd1e8464"
+      ],
+      "controlIds": [
+        "c_c759ce137d12"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_7686de49713e",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_625bcd1e8464"
+      ],
+      "controlIds": [
+        "c_06b68de73682"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0527ba1df39f",
+      "title": "Control: Cancel",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_f940e9c472fd"
+      ],
+      "controlIds": [
+        "c_5740b812a9c4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a4f7c9b04fab",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_f940e9c472fd"
+      ],
+      "controlIds": [
+        "c_bad34ecd87fe"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_8281189c351c",
+      "title": "Control: Finish",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_f940e9c472fd"
+      ],
+      "controlIds": [
+        "c_2db706c002e1"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_15e76d94a9e6",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_f940e9c472fd"
+      ],
+      "controlIds": [
+        "c_e417bbdb1dab"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_35e98300ed0a",
+      "title": "Control: Back Home",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dc8f7d06f4b5"
+      ],
+      "controlIds": [
+        "c_55509b06f368"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_6a51dd945f2b",
+      "title": "Control: Close Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dc8f7d06f4b5"
+      ],
+      "controlIds": [
+        "c_1b9378da6b0c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_2e638061502b",
+      "title": "Control: Generate PDF order",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dc8f7d06f4b5"
+      ],
+      "controlIds": [
+        "c_3cfd99dbd908"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_e8b82a1f24cb",
+      "title": "Control: Open Menu",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dc8f7d06f4b5"
+      ],
+      "controlIds": [
+        "c_883f939b8e22"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_586483063cb7",
+      "title": "Control: Login",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_21fc2d0d9a36"
+      ],
+      "controlIds": [
+        "c_69289187764f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    }
+  ],
+  "workflows": [],
+  "domainEntities": [],
+  "apiContracts": [],
+  "openQuestions": [
+    "Which user roles and permissions exist? Browser observations do not establish server authorization.",
+    "What are the actual backend services, transactions, database tables and relations?",
+    "Which UI controls have confirmed side effects, error states and validation rules?",
+    "Which behaviors and assets may be reimplemented or reused under authorization?",
+    "Which responsive/mobile states and edge cases have not been observed?",
+    "Which source/default and target locales should the NEW app support? Are there observed translations for each key?"
+  ],
+  "problems": [],
+  "approvals": {
+    "businessBlueprint": "PENDING",
+    "architecture": "PENDING"
+  }
+}

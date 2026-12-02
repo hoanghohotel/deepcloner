@@ -1,0 +1,187 @@
+name: DeepCloner Benchmark 01 (SauceDemo)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-saucedemo-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark-functional-visual:
+    name: SauceDemo Simultaneous E2E, i18n & Visual Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check JS syntax & i18n catalog
+        run: |
+          npm --prefix examples/01-saucedemo/app run test:syntax
+          python scripts/check_i18n.py --dir examples/01-saucedemo/app/src/locales --source-locale en
+      - name: Build pinned upstream reference (saucelabs/sample-app-web@ea55cbf)
+        run: |
+          git clone --depth 1 https://github.com/saucelabs/sample-app-web.git "$RUNNER_TEMP/saucedemo-ref"
+          cd "$RUNNER_TEMP/saucedemo-ref"
+          git fetch --depth 1 origin ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
+          git checkout ea55cbfd6abdc59380ef66a751de11d3e37a2ad2
+          npm ci --ignore-scripts
+          npm run build
+      - name: Run simultaneous dual-server Playwright E2E (Chromium + WebKit) & component diffs
+        run: |
+          python -m pip install --no-cache-dir Pillow==11.1.0 playwright==1.57.0
+          python -m playwright install --with-deps chromium webkit
+          python examples/01-saucedemo/tests/run_benchmark_qa.py --ref-dir "$RUNNER_TEMP/saucedemo-ref"
+          python - <<'PY'
+          import json, sys
+          gate = json.loads(open("examples/01-saucedemo/visual-functional-gate.json", encoding="utf-8").read())
+          print("Visual/Functional Gate:", json.dumps(gate, indent=2))
+          if gate.get("overallStatus") != "PASS":
+              sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-saucedemo-evidence
+          path: |
+            examples/01-saucedemo/visual-functional-gate.json
+            examples/01-saucedemo/COMPONENT_DIFF_REPORT.json
+            examples/01-saucedemo/ASSET_MANIFEST.json
+            examples/01-saucedemo/EVIDENCE_COMPLETENESS_REPORT.md
+            examples/01-saucedemo/evidence/evidence-completeness.json
+            examples/01-saucedemo/evidence/visual-diff-summary.json
+            examples/01-saucedemo/evidence/screenshots/live-run/
+          if-no-files-found: warn
+          retention-days: 14
+
+  benchmark-a11y:
+    name: SauceDemo Accessibility (axe-core)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Run axe-core on reconstructed SauceDemo views
+        run: |
+          npm install --no-save axe-core@4.10.2
+          python -m pip install --no-cache-dir playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          node examples/01-saucedemo/app/server.mjs --port 4177 &
+          SRV_PID=$!
+          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+          reports = {}
+          violations_total = 0
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page(viewport={"width": 1280, "height": 800})
+              page.goto("http://127.0.0.1:4177/", wait_until="networkidle")
+              page.add_script_tag(content=axe_js)
+              r_login = page.evaluate("async () => await axe.run()")
+              reports["login"] = len(r_login.get("violations", []))
+              violations_total += reports["login"]
+
+              page.fill('[data-test="username"]', "standard_user")
+              page.fill('[data-test="password"]', "secret_sauce")
+              page.click('[data-test="login-button"]')
+              page.wait_for_url("**/inventory.html")
+              page.add_script_tag(content=axe_js)
+              r_inv = page.evaluate("async () => await axe.run()")
+              reports["inventory"] = len(r_inv.get("violations", []))
+              violations_total += reports["inventory"]
+
+              page.click('[data-test="add-to-cart-sauce-labs-backpack"]')
+              page.click('[data-test="shopping-cart-link"]')
+              page.wait_for_url("**/cart.html")
+              page.add_script_tag(content=axe_js)
+              r_cart = page.evaluate("async () => await axe.run()")
+              reports["cart"] = len(r_cart.get("violations", []))
+              violations_total += reports["cart"]
+              browser.close()
+          Path("saucedemo-axe-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          print("SauceDemo axe-core:", reports)
+          if violations_total > 0:
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-saucedemo-axe
+          path: saucedemo-axe-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+  benchmark-lighthouse:
+    name: SauceDemo Lighthouse CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Run Lighthouse CI on reconstructed SauceDemo
+        run: |
+          npm install --no-save @lhci/cli@0.14.0
+          python -m pip install --no-cache-dir playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          CHROME_PATH="$(python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              print(p.chromium.executable_path)
+          PY
+          )"
+          node examples/01-saucedemo/app/server.mjs --port 4178 &
+          SRV_PID=$!
+          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          npx --no-install lhci collect --url=http://127.0.0.1:4178/ --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
+          npx --no-install lhci assert --assertions.categories:accessibility='["error",{"minScore":0.9}]' --assertions.categories:best-practices='["error",{"minScore":0.9}]'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-saucedemo-lighthouse
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+
+  benchmark-gate:
+    if: ${{ always() }}
+    needs: [benchmark-functional-visual, benchmark-a11y, benchmark-lighthouse]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all SauceDemo benchmark jobs to pass
+        env:
+          FUNC: ${{ needs.benchmark-functional-visual.result }}
+          A11Y: ${{ needs.benchmark-a11y.result }}
+          LHCI: ${{ needs.benchmark-lighthouse.result }}
+        run: test "$FUNC" = success && test "$A11Y" = success && test "$LHCI" = success

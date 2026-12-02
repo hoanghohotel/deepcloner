@@ -1,0 +1,268 @@
+{
+  "schema": "deepcloner-layout-strategy/v1",
+  "generatedAt": "2026-12-01T16:22:59.892631+00:00",
+  "primaryStrategy": "RESPONSIVE_WEB_DESIGN",
+  "detectedSignals": [
+    "RESPONSIVE_WEB_DESIGN"
+  ],
+  "confidence": "observed",
+  "reason": "Independent per-device evidence aligns with RESPONSIVE_WEB_DESIGN.",
+  "resizeDesktopIsNotMobile": true,
+  "deviceClassesObserved": [
+    "desktop",
+    "mobile",
+    "tablet"
+  ],
+  "evidenceLinks": [
+    {
+      "evidenceId": "ev-0001",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0002",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0003",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0004",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0005",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0006",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "menu-open",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0007",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-step-one.html",
+      "interactionState": "checkout-step-one",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0008",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-step-two.html",
+      "interactionState": "checkout-step-two",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0009",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-complete.html",
+      "interactionState": "checkout-complete",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0010",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "logged-out",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0011",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0012",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0013",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0014",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0015",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0016",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0017",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0018",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0019",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0020",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0021",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0022",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0023",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0024",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated"
+    },
+    {
+      "evidenceId": "ev-0025",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated"
+    }
+  ]
+}

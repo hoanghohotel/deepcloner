@@ -1,0 +1,38 @@
+{
+  "schema": "deepcloner-benchmark-config/v1",
+  "name": "01-saucedemo-regen",
+  "targetUrl": "http://127.0.0.1:4182",
+  "reconstructedUrl": "http://127.0.0.1:4183",
+  "mode": "strict",
+  "locale": "en",
+  "theme": "light",
+  "profiles": [
+    {
+      "profileId": "desktop-chromium",
+      "browserEngine": "chromium",
+      "viewport": { "width": 1280, "height": 800 },
+      "devicePixelRatio": 1.0,
+      "hasTouch": false
+    },
+    {
+      "profileId": "mobile-chromium",
+      "browserEngine": "chromium",
+      "viewport": { "width": 390, "height": 844 },
+      "devicePixelRatio": 1.0,
+      "hasTouch": true
+    }
+  ],
+  "states": [
+    "login",
+    "inventory",
+    "menu-open",
+    "cart",
+    "checkout-step-one",
+    "logged-out"
+  ],
+  "thresholds": {
+    "maxMeanNormalizedDiff": 0.05,
+    "maxPixelMismatchRatio": 0.05,
+    "minWindowedSsim": 0.95
+  }
+}

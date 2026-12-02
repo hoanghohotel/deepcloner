@@ -1,0 +1,12 @@
+{
+  "name": "saucedemo-reconstructed",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source-isolated reconstruction of SauceDemo (Swag Labs) from captured browser evidence",
+  "scripts": {
+    "start": "node server.mjs",
+    "test:i18n": "python ../../../scripts/check_i18n.py --dir src/locales --source-locale en",
+    "test:syntax": "node --check server.mjs && node --check src/app.mjs && node --check src/data/catalog.mjs && node --check src/i18n/translator.mjs && node --check src/state/store.mjs"
+  }
+}

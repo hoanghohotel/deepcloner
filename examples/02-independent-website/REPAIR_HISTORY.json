@@ -1,0 +1,20 @@
+{
+  "schema": "deepcloner-repair-history/v1",
+  "benchmarkId": "02-independent-website",
+  "iterationsRun": 0,
+  "status": "PASS_ON_FIRST_VERIFICATION",
+  "reason": "All 5 required profile/state pairs passed visual thresholds (meanNormalizedDiff <= 0.05, pixelMismatchRatio <= 0.05, windowed SSIM >= 0.95) on initial dual-server verification; visual_repair_loop.py generated 0 repair tasks.",
+  "thresholds": {
+    "maxMeanNormalizedDiff": 0.05,
+    "maxPixelMismatchRatio": 0.05,
+    "minWindowedSsim": 0.95
+  },
+  "initialMetrics": [
+    { "profile": "desktop-chromium", "state": "default", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+    { "profile": "desktop-chromium", "state": "filter-degraded", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+    { "profile": "desktop-chromium", "state": "modal-open", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+    { "profile": "mobile-chromium", "state": "default", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+    { "profile": "mobile-chromium", "state": "drawer-open", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" }
+  ],
+  "iterations": []
+}

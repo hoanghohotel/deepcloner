@@ -1,0 +1,1477 @@
+{
+  "schema": "deepcloner-benchmark-qa/v3",
+  "overallStatus": "FAIL",
+  "e2eResults": {
+    "desktop-chromium": "PASS",
+    "ipad-portrait": "PASS",
+    "android-phone": "PASS",
+    "iphone": "PASS"
+  },
+  "passedScreens": 1,
+  "totalScreens": 25,
+  "screens": [
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "login",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0088,
+      "pixelMismatchRatio": 0.0184,
+      "ssim": 0.9507,
+      "components": {
+        "loginForm": {
+          "screenshotBox": {
+            "x": 574,
+            "y": 154,
+            "width": 292,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.0678,
+          "pixelMismatchRatio": 0.163,
+          "ssim": 0.7819
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "inventory",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.081,
+      "pixelMismatchRatio": 0.2244,
+      "ssim": 0.622,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.015,
+          "pixelMismatchRatio": 0.0542,
+          "ssim": 0.8331
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 190,
+            "y": 154,
+            "width": 505,
+            "height": 240
+          },
+          "meanNormalizedDiff": 0.1187,
+          "pixelMismatchRatio": 0.3786,
+          "ssim": 0.4778
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 900
+          },
+          "meanNormalizedDiff": 0.0649,
+          "pixelMismatchRatio": 0.1891,
+          "ssim": 0.8152
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "inventory-sorted-lohi",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0799,
+      "pixelMismatchRatio": 0.2234,
+      "ssim": 0.6208,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0157,
+          "pixelMismatchRatio": 0.0559,
+          "ssim": 0.8289
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 190,
+            "y": 154,
+            "width": 505,
+            "height": 240
+          },
+          "meanNormalizedDiff": 0.0866,
+          "pixelMismatchRatio": 0.3423,
+          "ssim": 0.4857
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 900
+          },
+          "meanNormalizedDiff": 0.0659,
+          "pixelMismatchRatio": 0.1888,
+          "ssim": 0.8111
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "product-detail",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.1726,
+      "pixelMismatchRatio": 0.3303,
+      "ssim": 0.6027,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0152,
+          "pixelMismatchRatio": 0.0525,
+          "ssim": 0.8201
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
+        },
+        "productDetail": {
+          "screenshotBox": {
+            "x": 189,
+            "y": 154,
+            "width": 1062,
+            "height": 619
+          },
+          "meanNormalizedDiff": 0.1441,
+          "pixelMismatchRatio": 0.3934,
+          "ssim": 0.4959
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 813,
+            "width": 1440,
+            "height": 87
+          },
+          "meanNormalizedDiff": 0.7985,
+          "pixelMismatchRatio": 0.9817,
+          "ssim": 0.1689
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "cart",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.047,
+      "pixelMismatchRatio": 0.0749,
+      "ssim": 0.8354,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.011,
+          "pixelMismatchRatio": 0.0432,
+          "ssim": 0.8713
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0138,
+          "pixelMismatchRatio": 0.0416,
+          "ssim": 0.9044
+        },
+        "shoppingCart": {
+          "screenshotBox": {
+            "x": 65,
+            "y": 114,
+            "width": 1310,
+            "height": 432
+          },
+          "meanNormalizedDiff": 0.0228,
+          "pixelMismatchRatio": 0.0598,
+          "ssim": 0.8195
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.2287,
+          "pixelMismatchRatio": 0.2775,
+          "ssim": 0.6372
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "menu-open",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0477,
+      "pixelMismatchRatio": 0.0734,
+      "ssim": 0.8487,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0096,
+          "pixelMismatchRatio": 0.0392,
+          "ssim": 0.8832
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0129,
+          "pixelMismatchRatio": 0.039,
+          "ssim": 0.9043
+        },
+        "shoppingCart": {
+          "screenshotBox": {
+            "x": 65,
+            "y": 114,
+            "width": 1310,
+            "height": 432
+          },
+          "meanNormalizedDiff": 0.0212,
+          "pixelMismatchRatio": 0.0566,
+          "ssim": 0.8361
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 300,
+            "height": 900
+          },
+          "meanNormalizedDiff": 0.059,
+          "pixelMismatchRatio": 0.085,
+          "ssim": 0.8332
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.2371,
+          "pixelMismatchRatio": 0.2741,
+          "ssim": 0.6888
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "checkout-step-one",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0633,
+      "pixelMismatchRatio": 0.1047,
+      "ssim": 0.8256,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0137,
+          "pixelMismatchRatio": 0.0463,
+          "ssim": 0.8531
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0135,
+          "pixelMismatchRatio": 0.0399,
+          "ssim": 0.9016
+        },
+        "loginForm": {
+          "screenshotBox": {
+            "x": 95,
+            "y": 214,
+            "width": 1250,
+            "height": 466
+          },
+          "meanNormalizedDiff": 0.0423,
+          "pixelMismatchRatio": 0.0996,
+          "ssim": 0.8483
+        },
+        "checkoutForms": {
+          "screenshotBox": {
+            "x": 80,
+            "y": 114,
+            "width": 1280,
+            "height": 566
+          },
+          "meanNormalizedDiff": 0.0359,
+          "pixelMismatchRatio": 0.0886,
+          "ssim": 0.851
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.2658,
+          "pixelMismatchRatio": 0.315,
+          "ssim": 0.6177
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "checkout-step-two",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0461,
+      "pixelMismatchRatio": 0.0732,
+      "ssim": 0.8367,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0154,
+          "pixelMismatchRatio": 0.0517,
+          "ssim": 0.8449
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0138,
+          "pixelMismatchRatio": 0.0416,
+          "ssim": 0.9044
+        },
+        "checkoutForms": {
+          "screenshotBox": {
+            "x": 65,
+            "y": 114,
+            "width": 1310,
+            "height": 702
+          },
+          "meanNormalizedDiff": 0.0541,
+          "pixelMismatchRatio": 0.0813,
+          "ssim": 0.8232
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 816,
+            "width": 1440,
+            "height": 84
+          },
+          "meanNormalizedDiff": 0.0278,
+          "pixelMismatchRatio": 0.0564,
+          "ssim": 0.8239
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "checkout-complete",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0384,
+      "pixelMismatchRatio": 0.0641,
+      "ssim": 0.8459,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.014,
+          "pixelMismatchRatio": 0.0478,
+          "ssim": 0.8553
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 57
+          },
+          "meanNormalizedDiff": 0.0131,
+          "pixelMismatchRatio": 0.0379,
+          "ssim": 0.908
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 760,
+            "width": 1440,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.1587,
+          "pixelMismatchRatio": 0.1926,
+          "ssim": 0.6682
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "logged-out",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.271,
+      "pixelMismatchRatio": 0.8291,
+      "ssim": 0.6996,
+      "components": {
+        "loginForm": {
+          "screenshotBox": {
+            "x": 574,
+            "y": 154,
+            "width": 292,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.1268,
+          "pixelMismatchRatio": 0.3017,
+          "ssim": 0.6577
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "login",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.0997,
+      "pixelMismatchRatio": 0.1958,
+      "ssim": 0.8659,
+      "components": {
+        "loginForm": {
+          "screenshotBox": {
+            "x": 246,
+            "y": 248,
+            "width": 1148,
+            "height": 424
+          },
+          "meanNormalizedDiff": 0.1182,
+          "pixelMismatchRatio": 0.2797,
+          "ssim": 0.8439
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "inventory",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.2026,
+      "pixelMismatchRatio": 0.3688,
+      "ssim": 0.5585,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0241,
+          "pixelMismatchRatio": 0.0557,
+          "ssim": 0.8457
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0223,
+          "pixelMismatchRatio": 0.0476,
+          "ssim": 0.9029
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 30,
+            "y": 308,
+            "width": 1580,
+            "height": 480
+          },
+          "meanNormalizedDiff": 0.1475,
+          "pixelMismatchRatio": 0.3275,
+          "ssim": 0.5556
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 2360
+          },
+          "meanNormalizedDiff": 0.2159,
+          "pixelMismatchRatio": 0.4275,
+          "ssim": 0.5652
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "inventory-sorted-lohi",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.1992,
+      "pixelMismatchRatio": 0.3708,
+      "ssim": 0.5647,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0246,
+          "pixelMismatchRatio": 0.0565,
+          "ssim": 0.8426
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0223,
+          "pixelMismatchRatio": 0.0476,
+          "ssim": 0.9029
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 30,
+            "y": 308,
+            "width": 1580,
+            "height": 480
+          },
+          "meanNormalizedDiff": 0.1373,
+          "pixelMismatchRatio": 0.3428,
+          "ssim": 0.5554
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "product-detail",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.1614,
+      "pixelMismatchRatio": 0.2574,
+      "ssim": 0.7667,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0219,
+          "pixelMismatchRatio": 0.0552,
+          "ssim": 0.844
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0223,
+          "pixelMismatchRatio": 0.0476,
+          "ssim": 0.9029
+        },
+        "productDetail": {
+          "screenshotBox": {
+            "x": 30,
+            "y": 308,
+            "width": 1580,
+            "height": 762
+          },
+          "meanNormalizedDiff": 0.0595,
+          "pixelMismatchRatio": 0.2541,
+          "ssim": 0.7774
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 1150,
+            "width": 980,
+            "height": 298
+          },
+          "meanNormalizedDiff": 0.7992,
+          "pixelMismatchRatio": 0.9903,
+          "ssim": 0.2072
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "ipad-portrait",
+      "browserEngine": "webkit",
+      "state": "cart",
+      "dimensions": [
+        1640,
+        2360
+      ],
+      "dpr": 2.0,
+      "meanNormalizedDiff": 0.0591,
+      "pixelMismatchRatio": 0.096,
+      "ssim": 0.849,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 228
+          },
+          "meanNormalizedDiff": 0.0178,
+          "pixelMismatchRatio": 0.0511,
+          "ssim": 0.8751
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1640,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0234,
+          "pixelMismatchRatio": 0.054,
+          "ssim": 0.8945
+        },
+        "shoppingCart": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 228,
+            "width": 1640,
+            "height": 948
+          },
+          "meanNormalizedDiff": 0.0554,
+          "pixelMismatchRatio": 0.1197,
+          "ssim": 0.7913
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 2062,
+            "width": 1640,
+            "height": 298
+          },
+          "meanNormalizedDiff": 0.2777,
+          "pixelMismatchRatio": 0.3382,
+          "ssim": 0.6169
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "login",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.1101,
+      "pixelMismatchRatio": 0.2223,
+      "ssim": 0.8202,
+      "components": {
+        "loginForm": {
+          "screenshotBox": {
+            "x": 163,
+            "y": 326,
+            "width": 756,
+            "height": 556
+          },
+          "meanNormalizedDiff": 0.1344,
+          "pixelMismatchRatio": 0.319,
+          "ssim": 0.8272
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "inventory",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.1053,
+      "pixelMismatchRatio": 0.317,
+      "ssim": 0.7604,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.0409,
+          "pixelMismatchRatio": 0.0825,
+          "ssim": 0.7888
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.0469,
+          "pixelMismatchRatio": 0.0759,
+          "ssim": 0.8263
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 39,
+            "y": 415,
+            "width": 1003,
+            "height": 1987
+          },
+          "meanNormalizedDiff": 0.1298,
+          "pixelMismatchRatio": 0.3979,
+          "ssim": 0.7347
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 2402
+          },
+          "meanNormalizedDiff": 0.1053,
+          "pixelMismatchRatio": 0.317,
+          "ssim": 0.7604
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "inventory-sorted-lohi",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0973,
+      "pixelMismatchRatio": 0.2945,
+      "ssim": 0.7684,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.042,
+          "pixelMismatchRatio": 0.0844,
+          "ssim": 0.7838
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.0469,
+          "pixelMismatchRatio": 0.0759,
+          "ssim": 0.8263
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 39,
+            "y": 415,
+            "width": 1003,
+            "height": 1987
+          },
+          "meanNormalizedDiff": 0.1192,
+          "pixelMismatchRatio": 0.3683,
+          "ssim": 0.749
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 2402
+          },
+          "meanNormalizedDiff": 0.0973,
+          "pixelMismatchRatio": 0.2945,
+          "ssim": 0.7684
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "product-detail",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0501,
+      "pixelMismatchRatio": 0.2129,
+      "ssim": 0.8175,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.0421,
+          "pixelMismatchRatio": 0.0788,
+          "ssim": 0.7687
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.0469,
+          "pixelMismatchRatio": 0.0759,
+          "ssim": 0.8263
+        },
+        "productDetail": {
+          "screenshotBox": {
+            "x": 39,
+            "y": 415,
+            "width": 1003,
+            "height": 1987
+          },
+          "meanNormalizedDiff": 0.0572,
+          "pixelMismatchRatio": 0.26,
+          "ssim": 0.8236
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "android-phone",
+      "browserEngine": "chromium",
+      "state": "cart",
+      "dimensions": [
+        1082,
+        2402
+      ],
+      "dpr": 2.625,
+      "meanNormalizedDiff": 0.0976,
+      "pixelMismatchRatio": 0.1626,
+      "ssim": 0.7374,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 310
+          },
+          "meanNormalizedDiff": 0.0346,
+          "pixelMismatchRatio": 0.0775,
+          "ssim": 0.8251
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1082,
+            "height": 150
+          },
+          "meanNormalizedDiff": 0.052,
+          "pixelMismatchRatio": 0.0914,
+          "ssim": 0.8082
+        },
+        "shoppingCart": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 310,
+            "width": 1082,
+            "height": 1530
+          },
+          "meanNormalizedDiff": 0.064,
+          "pixelMismatchRatio": 0.1336,
+          "ssim": 0.7545
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 1958,
+            "width": 1082,
+            "height": 444
+          },
+          "meanNormalizedDiff": 0.2831,
+          "pixelMismatchRatio": 0.3649,
+          "ssim": 0.5731
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "login",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.1161,
+      "pixelMismatchRatio": 0.2341,
+      "ssim": 0.8133,
+      "components": {
+        "loginForm": {
+          "screenshotBox": {
+            "x": 177,
+            "y": 372,
+            "width": 819,
+            "height": 636
+          },
+          "meanNormalizedDiff": 0.1328,
+          "pixelMismatchRatio": 0.3159,
+          "ssim": 0.8362
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "inventory",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.1066,
+      "pixelMismatchRatio": 0.3226,
+      "ssim": 0.7783,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0492,
+          "pixelMismatchRatio": 0.0842,
+          "ssim": 0.7951
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0488,
+          "pixelMismatchRatio": 0.0809,
+          "ssim": 0.8368
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 45,
+            "y": 474,
+            "width": 1080,
+            "height": 2058
+          },
+          "meanNormalizedDiff": 0.1321,
+          "pixelMismatchRatio": 0.4101,
+          "ssim": 0.7577
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 2532
+          },
+          "meanNormalizedDiff": 0.1066,
+          "pixelMismatchRatio": 0.3226,
+          "ssim": 0.7783
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "inventory-sorted-lohi",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0987,
+      "pixelMismatchRatio": 0.2969,
+      "ssim": 0.7821,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0502,
+          "pixelMismatchRatio": 0.0858,
+          "ssim": 0.79
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0488,
+          "pixelMismatchRatio": 0.0809,
+          "ssim": 0.8368
+        },
+        "productCards": {
+          "screenshotBox": {
+            "x": 45,
+            "y": 474,
+            "width": 1080,
+            "height": 2058
+          },
+          "meanNormalizedDiff": 0.1213,
+          "pixelMismatchRatio": 0.3756,
+          "ssim": 0.7647
+        },
+        "menuDrawer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 2532
+          },
+          "meanNormalizedDiff": 0.0987,
+          "pixelMismatchRatio": 0.2969,
+          "ssim": 0.7821
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "product-detail",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0338,
+      "pixelMismatchRatio": 0.0956,
+      "ssim": 0.8252,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0441,
+          "pixelMismatchRatio": 0.0833,
+          "ssim": 0.7773
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0488,
+          "pixelMismatchRatio": 0.0809,
+          "ssim": 0.8368
+        },
+        "productDetail": {
+          "screenshotBox": {
+            "x": 45,
+            "y": 474,
+            "width": 1080,
+            "height": 2058
+          },
+          "meanNormalizedDiff": 0.0355,
+          "pixelMismatchRatio": 0.1055,
+          "ssim": 0.8332
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "profile": "iphone",
+      "browserEngine": "webkit",
+      "state": "cart",
+      "dimensions": [
+        1170,
+        2532
+      ],
+      "dpr": 3.0,
+      "meanNormalizedDiff": 0.0806,
+      "pixelMismatchRatio": 0.1444,
+      "ssim": 0.7456,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 354
+          },
+          "meanNormalizedDiff": 0.0363,
+          "pixelMismatchRatio": 0.0836,
+          "ssim": 0.8317
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1170,
+            "height": 171
+          },
+          "meanNormalizedDiff": 0.0543,
+          "pixelMismatchRatio": 0.0973,
+          "ssim": 0.8189
+        },
+        "shoppingCart": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 354,
+            "width": 1170,
+            "height": 1749
+          },
+          "meanNormalizedDiff": 0.0666,
+          "pixelMismatchRatio": 0.1322,
+          "ssim": 0.7599
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 2103,
+            "width": 1170,
+            "height": 429
+          },
+          "meanNormalizedDiff": 0.1742,
+          "pixelMismatchRatio": 0.2441,
+          "ssim": 0.6584
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    }
+  ]
+}

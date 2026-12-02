@@ -1,0 +1,452 @@
+{
+  "schema": "deepcloner-route-variants/v1",
+  "generatedAt": "2026-12-01T16:22:59.892745+00:00",
+  "routeCount": 7,
+  "variants": [
+    {
+      "route": "/",
+      "observedUrls": [
+        "https://www.saucedemo.com/"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 4,
+      "observations": [
+        {
+          "evidenceId": "ev-0001",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/",
+          "interactionState": "login",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/",
+          "path": "/",
+          "domCount": 43,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0010",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/",
+          "interactionState": "logged-out",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/",
+          "path": "/",
+          "domCount": 43,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0011",
+          "device": "ipad-portrait",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/",
+          "interactionState": "login",
+          "captureSource": "emulated",
+          "deviceClass": "tablet",
+          "url": "https://www.saucedemo.com/",
+          "path": "/",
+          "domCount": 43,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0016",
+          "device": "android-phone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/",
+          "interactionState": "login",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/",
+          "path": "/",
+          "domCount": 43,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0021",
+          "device": "iphone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/",
+          "interactionState": "login",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/",
+          "path": "/",
+          "domCount": 43,
+          "landmarkCount": 0
+        }
+      ]
+    },
+    {
+      "route": "/cart.html",
+      "observedUrls": [
+        "https://www.saucedemo.com/cart.html"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 4,
+      "observations": [
+        {
+          "evidenceId": "ev-0005",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/cart.html",
+          "interactionState": "cart",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/cart.html",
+          "path": "/cart.html",
+          "domCount": 75,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0006",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/cart.html",
+          "interactionState": "menu-open",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/cart.html",
+          "path": "/cart.html",
+          "domCount": 75,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0015",
+          "device": "ipad-portrait",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/cart.html",
+          "interactionState": "cart",
+          "captureSource": "emulated",
+          "deviceClass": "tablet",
+          "url": "https://www.saucedemo.com/cart.html",
+          "path": "/cart.html",
+          "domCount": 75,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0020",
+          "device": "android-phone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/cart.html",
+          "interactionState": "cart",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/cart.html",
+          "path": "/cart.html",
+          "domCount": 75,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0025",
+          "device": "iphone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/cart.html",
+          "interactionState": "cart",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/cart.html",
+          "path": "/cart.html",
+          "domCount": 75,
+          "landmarkCount": 0
+        }
+      ]
+    },
+    {
+      "route": "/checkout-complete.html",
+      "observedUrls": [
+        "https://www.saucedemo.com/checkout-complete.html"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 1,
+      "observations": [
+        {
+          "evidenceId": "ev-0009",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/checkout-complete.html",
+          "interactionState": "checkout-complete",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/checkout-complete.html",
+          "path": "/checkout-complete.html",
+          "domCount": 63,
+          "landmarkCount": 0
+        }
+      ]
+    },
+    {
+      "route": "/checkout-step-one.html",
+      "observedUrls": [
+        "https://www.saucedemo.com/checkout-step-one.html"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 1,
+      "observations": [
+        {
+          "evidenceId": "ev-0007",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/checkout-step-one.html",
+          "interactionState": "checkout-step-one",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/checkout-step-one.html",
+          "path": "/checkout-step-one.html",
+          "domCount": 72,
+          "landmarkCount": 0
+        }
+      ]
+    },
+    {
+      "route": "/checkout-step-two.html",
+      "observedUrls": [
+        "https://www.saucedemo.com/checkout-step-two.html"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 1,
+      "observations": [
+        {
+          "evidenceId": "ev-0008",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/checkout-step-two.html",
+          "interactionState": "checkout-step-two",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/checkout-step-two.html",
+          "path": "/checkout-step-two.html",
+          "domCount": 83,
+          "landmarkCount": 0
+        }
+      ]
+    },
+    {
+      "route": "/inventory-item.html",
+      "observedUrls": [
+        "https://www.saucedemo.com/inventory-item.html"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 4,
+      "observations": [
+        {
+          "evidenceId": "ev-0004",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory-item.html",
+          "interactionState": "product-detail",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/inventory-item.html",
+          "path": "/inventory-item.html",
+          "domCount": 68,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0014",
+          "device": "ipad-portrait",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory-item.html",
+          "interactionState": "product-detail",
+          "captureSource": "emulated",
+          "deviceClass": "tablet",
+          "url": "https://www.saucedemo.com/inventory-item.html",
+          "path": "/inventory-item.html",
+          "domCount": 68,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0019",
+          "device": "android-phone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory-item.html",
+          "interactionState": "product-detail",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/inventory-item.html",
+          "path": "/inventory-item.html",
+          "domCount": 68,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0024",
+          "device": "iphone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory-item.html",
+          "interactionState": "product-detail",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/inventory-item.html",
+          "path": "/inventory-item.html",
+          "domCount": 68,
+          "landmarkCount": 0
+        }
+      ]
+    },
+    {
+      "route": "/inventory.html",
+      "observedUrls": [
+        "https://www.saucedemo.com/inventory.html"
+      ],
+      "hasUrlDivergence": false,
+      "deviceCount": 4,
+      "observations": [
+        {
+          "evidenceId": "ev-0002",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0003",
+          "device": "desktop-chromium",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory-sorted-lohi",
+          "captureSource": "emulated",
+          "deviceClass": "desktop",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0012",
+          "device": "ipad-portrait",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory",
+          "captureSource": "emulated",
+          "deviceClass": "tablet",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0013",
+          "device": "ipad-portrait",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory-sorted-lohi",
+          "captureSource": "emulated",
+          "deviceClass": "tablet",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0017",
+          "device": "android-phone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0018",
+          "device": "android-phone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory-sorted-lohi",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0022",
+          "device": "iphone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        },
+        {
+          "evidenceId": "ev-0023",
+          "device": "iphone",
+          "browser": "chromium",
+          "locale": "en",
+          "theme": "light",
+          "route": "/inventory.html",
+          "interactionState": "inventory-sorted-lohi",
+          "captureSource": "emulated",
+          "deviceClass": "mobile",
+          "url": "https://www.saucedemo.com/inventory.html",
+          "path": "/inventory.html",
+          "domCount": 140,
+          "landmarkCount": 0
+        }
+      ]
+    }
+  ]
+}

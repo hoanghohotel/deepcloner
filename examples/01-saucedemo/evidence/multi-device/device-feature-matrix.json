@@ -1,0 +1,1116 @@
+{
+  "schema": "deepcloner-device-feature-matrix/v1",
+  "generatedAt": "2026-12-01T16:22:59.892699+00:00",
+  "featuresCatalog": [
+    "Add to cart",
+    "Back Home",
+    "Back to products",
+    "Cancel",
+    "Checkout",
+    "Close Menu",
+    "Continue",
+    "Continue Shopping",
+    "Finish",
+    "Generate PDF order",
+    "Login",
+    "Open Menu",
+    "Remove"
+  ],
+  "matrix": [
+    {
+      "evidenceId": "ev-0001",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 43,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": false,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": true,
+        "Open Menu": false,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0002",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0003",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0004",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 68,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": true,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0005",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 75,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": true,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": true,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": true
+      }
+    },
+    {
+      "evidenceId": "ev-0006",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "menu-open",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 75,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": true,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": true,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": true
+      }
+    },
+    {
+      "evidenceId": "ev-0007",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-step-one.html",
+      "interactionState": "checkout-step-one",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 72,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": true,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": true,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0008",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-step-two.html",
+      "interactionState": "checkout-step-two",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 83,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": true,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": true,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0009",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/checkout-complete.html",
+      "interactionState": "checkout-complete",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 63,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": true,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": true,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0010",
+      "device": "desktop-chromium",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "logged-out",
+      "captureSource": "emulated",
+      "deviceClass": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "domCount": 43,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": false,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": true,
+        "Open Menu": false,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0011",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated",
+      "deviceClass": "tablet",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domCount": 43,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": false,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": true,
+        "Open Menu": false,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0012",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated",
+      "deviceClass": "tablet",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0013",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated",
+      "deviceClass": "tablet",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0014",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated",
+      "deviceClass": "tablet",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domCount": 68,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": true,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0015",
+      "device": "ipad-portrait",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated",
+      "deviceClass": "tablet",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "domCount": 75,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": true,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": true,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": true
+      }
+    },
+    {
+      "evidenceId": "ev-0016",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domCount": 43,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": false,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": true,
+        "Open Menu": false,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0017",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0018",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0019",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domCount": 68,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": true,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0020",
+      "device": "android-phone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "domCount": 75,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": true,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": true,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": true
+      }
+    },
+    {
+      "evidenceId": "ev-0021",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/",
+      "interactionState": "login",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domCount": 43,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": false,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": true,
+        "Open Menu": false,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0022",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0023",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory.html",
+      "interactionState": "inventory-sorted-lohi",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domCount": 140,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0024",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/inventory-item.html",
+      "interactionState": "product-detail",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domCount": 68,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": true,
+        "Back Home": false,
+        "Back to products": true,
+        "Cancel": false,
+        "Checkout": false,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": false,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": false
+      }
+    },
+    {
+      "evidenceId": "ev-0025",
+      "device": "iphone",
+      "browser": "chromium",
+      "locale": "en",
+      "theme": "light",
+      "route": "/cart.html",
+      "interactionState": "cart",
+      "captureSource": "emulated",
+      "deviceClass": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "domCount": 75,
+      "landmarkCount": 0,
+      "navigationItems": [
+        "All Items",
+        "Dynamic Catalog",
+        "About",
+        "Logout",
+        "Reset App State"
+      ],
+      "componentHierarchy": [
+        "Header",
+        "Main",
+        "Footer"
+      ],
+      "features": {
+        "Add to cart": false,
+        "Back Home": false,
+        "Back to products": false,
+        "Cancel": false,
+        "Checkout": true,
+        "Close Menu": true,
+        "Continue": false,
+        "Continue Shopping": true,
+        "Finish": false,
+        "Generate PDF order": false,
+        "Login": false,
+        "Open Menu": true,
+        "Remove": true
+      }
+    }
+  ]
+}

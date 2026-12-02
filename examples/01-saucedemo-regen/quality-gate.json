@@ -1,0 +1,18 @@
+{
+  "schema": "deepcloner-benchmark-quality-gate/v2",
+  "overallStatus": "BLOCKED",
+  "checks": {
+    "visualAndFunctional": "PASS",
+    "evidenceCompleteness": "PASS",
+    "assetAuthorization": "PASS",
+    "accessibility": "BLOCKED",
+    "performance": "BLOCKED",
+    "security": "BLOCKED"
+  },
+  "blockingChecks": [
+    "accessibility",
+    "performance",
+    "security"
+  ],
+  "provenanceErrors": []
+}

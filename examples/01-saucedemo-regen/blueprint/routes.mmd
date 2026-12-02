@@ -1,0 +1,34 @@
+flowchart TB
+  root["Observed route snapshots"]
+  rc9dd5cd9f6d0["/"]
+  root --> rc9dd5cd9f6d0
+  s94d37d19feb2["desktop-chromium:login"]
+  rc9dd5cd9f6d0 --> s94d37d19feb2
+  sa67c87a3f1d4["desktop-chromium:logged-out"]
+  rc9dd5cd9f6d0 --> sa67c87a3f1d4
+  s88c129743f5d["mobile-chromium:login"]
+  rc9dd5cd9f6d0 --> s88c129743f5d
+  s5d95a60b0481["mobile-chromium:logged-out"]
+  rc9dd5cd9f6d0 --> s5d95a60b0481
+  r6a3024fc6db3["/inventory.html"]
+  root --> r6a3024fc6db3
+  scd19e7588593["desktop-chromium:inventory"]
+  r6a3024fc6db3 --> scd19e7588593
+  s8b4a1459f9f0["desktop-chromium:menu-open"]
+  r6a3024fc6db3 --> s8b4a1459f9f0
+  s59ec8e55f5a2["mobile-chromium:inventory"]
+  r6a3024fc6db3 --> s59ec8e55f5a2
+  sccdf7283577b["mobile-chromium:menu-open"]
+  r6a3024fc6db3 --> sccdf7283577b
+  re214705397c9["/cart.html"]
+  root --> re214705397c9
+  sf0fcf36d0874["desktop-chromium:cart"]
+  re214705397c9 --> sf0fcf36d0874
+  s16f25b079e70["mobile-chromium:cart"]
+  re214705397c9 --> s16f25b079e70
+  r4d9c6392efea["/checkout-step-one.html"]
+  root --> r4d9c6392efea
+  s8aabc0de0ba5["desktop-chromium:checkout-step-one"]
+  r4d9c6392efea --> s8aabc0de0ba5
+  s71ff4f554428["mobile-chromium:checkout-step-one"]
+  r4d9c6392efea --> s71ff4f554428

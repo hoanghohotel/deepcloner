@@ -1,0 +1,16 @@
+{
+  "schema": "deepcloner-visual-functional-gate/v1",
+  "overallStatus": "PASS",
+  "checks": {
+    "requiredPairsComplete": "PASS",
+    "visualFidelity": "PASS",
+    "functionalE2E": "PASS",
+    "i18n": "PASS"
+  },
+  "blockingChecks": [],
+  "missingPairs": [],
+  "failedScreens": [],
+  "failedE2E": [],
+  "totalScreens": 25,
+  "passedScreens": 25
+}

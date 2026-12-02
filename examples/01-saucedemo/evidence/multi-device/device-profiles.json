@@ -1,0 +1,191 @@
+{
+  "schema": "deepcloner-device-profiles/v1",
+  "generatedAt": "2026-12-01T16:22:59.892556+00:00",
+  "resizeDesktopIsNotMobile": true,
+  "summary": {
+    "totalProfiles": 4,
+    "emulatedCount": 4,
+    "physicalCount": 0,
+    "emulatedProfileIds": [
+      "android-phone",
+      "desktop-chromium",
+      "ipad-portrait",
+      "iphone"
+    ],
+    "physicalProfileIds": [],
+    "hasPhysicalEvidence": false
+  },
+  "emulatedProfiles": [
+    {
+      "profileId": "desktop-chromium",
+      "deviceClass": "desktop",
+      "browserEngine": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screen": {
+        "width": 1440,
+        "height": 900
+      },
+      "devicePixelRatio": 1.0,
+      "hasTouch": false,
+      "maxTouchPoints": 0,
+      "orientation": "landscape",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    {
+      "profileId": "ipad-portrait",
+      "deviceClass": "tablet",
+      "browserEngine": "webkit",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "screen": {
+        "width": 820,
+        "height": 1180
+      },
+      "devicePixelRatio": 2.0,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    {
+      "profileId": "android-phone",
+      "deviceClass": "mobile",
+      "browserEngine": "chromium",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "screen": {
+        "width": 412,
+        "height": 915
+      },
+      "devicePixelRatio": 2.625,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    {
+      "profileId": "iphone",
+      "deviceClass": "mobile",
+      "browserEngine": "webkit",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "devicePixelRatio": 3.0,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    }
+  ],
+  "physicalProfiles": [],
+  "profiles": [
+    {
+      "profileId": "desktop-chromium",
+      "deviceClass": "desktop",
+      "browserEngine": "chromium",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "screen": {
+        "width": 1440,
+        "height": 900
+      },
+      "devicePixelRatio": 1.0,
+      "hasTouch": false,
+      "maxTouchPoints": 0,
+      "orientation": "landscape",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    {
+      "profileId": "ipad-portrait",
+      "deviceClass": "tablet",
+      "browserEngine": "webkit",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "screen": {
+        "width": 820,
+        "height": 1180
+      },
+      "devicePixelRatio": 2.0,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    {
+      "profileId": "android-phone",
+      "deviceClass": "mobile",
+      "browserEngine": "chromium",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "screen": {
+        "width": 412,
+        "height": 915
+      },
+      "devicePixelRatio": 2.625,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    },
+    {
+      "profileId": "iphone",
+      "deviceClass": "mobile",
+      "browserEngine": "webkit",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "devicePixelRatio": 3.0,
+      "hasTouch": true,
+      "maxTouchPoints": 5,
+      "orientation": "portrait",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "locale": "en",
+      "theme": "light",
+      "captureSource": "emulated"
+    }
+  ]
+}

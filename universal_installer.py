@@ -10,12 +10,26 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import uuid
 
-VERSION = '1.5.5'
-SKILL_VERSION = '1.5.5'
+def _canonical_version(default: str = '1.6.0') -> str:
+    """Resolve canonical package version from adapters/registry.json when present."""
+    reg_path = Path(__file__).resolve().parent / 'adapters' / 'registry.json'
+    if reg_path.is_file():
+        try:
+            ver = json.loads(reg_path.read_text(encoding='utf-8')).get('version')
+            if isinstance(ver, str) and ver.strip():
+                return ver.strip()
+        except Exception:
+            pass
+    return default
+
+
+VERSION = _canonical_version()
+SKILL_VERSION = VERSION
 MARKER = '.deepcloner-install.json'
 # Shared paths intentionally duplicate for codex and amp: plan deduplicates targets.
 TARGETS = {
@@ -300,6 +314,29 @@ def rollback_plan(plan, dry_run: bool) -> int:
     return restored
 
 
+def check_runtime_dependencies() -> dict[str, bool]:
+    """Check optional/required runtime dependencies for installed DeepCloner scripts."""
+    deps: dict[str, bool] = {}
+    for mod_name, label in (('PIL', 'python-pillow'), ('playwright', 'python-playwright')):
+        deps[label] = importlib.util.find_spec(mod_name) is not None
+    node_bin = shutil.which('node')
+    deps['node'] = node_bin is not None
+    node_pw = False
+    if node_bin:
+        try:
+            proc = subprocess.run(
+                [node_bin, '-e', "import('playwright').then(()=>process.exit(0)).catch(()=>process.exit(1))"],
+                capture_output=True,
+                timeout=5,
+                check=False,
+            )
+            node_pw = proc.returncode == 0
+        except Exception:
+            node_pw = False
+    deps['node-playwright'] = node_pw
+    return deps
+
+
 def doctor(plan) -> int:
     registry = load_platform_registry()
     failures = 0
@@ -323,7 +360,18 @@ def doctor(plan) -> int:
             status = 'CORRUPT'
             failures += 1
         print(f'[{status}] {"/".join(agents)}{cls_str}: {dest} — {detail}')
-    print('Note: doctor checks files only, not live agent discovery or execution (live discovery: NOT_TESTED).')
+    deps = check_runtime_dependencies()
+    hints = {
+        'python-pillow': 'pip install Pillow',
+        'python-playwright': 'pip install playwright && python -m playwright install chromium webkit',
+        'node': 'Install Node.js 22+',
+        'node-playwright': 'npm install playwright (or python-playwright fallback)',
+    }
+    for dep, avail in deps.items():
+        tag = 'DEP OK' if avail else 'DEP WARN'
+        extra = '' if avail else f' — missing ({hints[dep]})'
+        print(f'[{tag}] {dep}{extra}')
+    print('Note: doctor checks files and local runtime deps only, not live agent discovery or execution (live discovery: NOT_TESTED).')
     return 1 if failures else 0
 
 

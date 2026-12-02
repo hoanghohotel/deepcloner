@@ -1,0 +1,345 @@
+{
+  "schema": "deepcloner/evidence-bundle/v1",
+  "records": [
+    {
+      "id": "rec-0001",
+      "url": "https://www.saucedemo.com/",
+      "stateLabel": "login",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Login"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0002",
+      "url": "https://www.saucedemo.com/inventory.html",
+      "stateLabel": "inventory",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Add to cart"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0003",
+      "url": "https://www.saucedemo.com/inventory.html",
+      "stateLabel": "inventory-sorted-lohi",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Add to cart"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0004",
+      "url": "https://www.saucedemo.com/inventory-item.html",
+      "stateLabel": "product-detail",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Add to cart"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Back to products"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0005",
+      "url": "https://www.saucedemo.com/cart.html",
+      "stateLabel": "cart",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Checkout"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Continue Shopping"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Remove"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0006",
+      "url": "https://www.saucedemo.com/cart.html",
+      "stateLabel": "menu-open",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Checkout"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Continue Shopping"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Remove"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0007",
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "stateLabel": "checkout-step-one",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Cancel"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Continue"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0008",
+      "url": "https://www.saucedemo.com/checkout-step-two.html",
+      "stateLabel": "checkout-step-two",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Cancel"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Finish"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0009",
+      "url": "https://www.saucedemo.com/checkout-complete.html",
+      "stateLabel": "checkout-complete",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Back Home"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Close Menu"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Generate PDF order"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Open Menu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec-0010",
+      "url": "https://www.saucedemo.com/",
+      "stateLabel": "logged-out",
+      "i18n": {
+        "htmlLang": "en",
+        "dir": "ltr"
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observations": {
+        "nodes": [
+          {
+            "tag": "button",
+            "role": "button",
+            "text": "Login"
+          }
+        ]
+      }
+    }
+  ]
+}

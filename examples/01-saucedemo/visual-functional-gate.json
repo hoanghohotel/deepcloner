@@ -1,0 +1,43 @@
+{
+  "schema": "deepcloner-visual-functional-gate/v1",
+  "overallStatus": "FAIL",
+  "checks": {
+    "requiredPairsComplete": "PASS",
+    "visualFidelity": "FAIL",
+    "functionalE2E": "PASS",
+    "i18n": "PASS"
+  },
+  "blockingChecks": [
+    "visualFidelity"
+  ],
+  "missingPairs": [],
+  "failedScreens": [
+    "desktop-chromium:inventory",
+    "desktop-chromium:inventory-sorted-lohi",
+    "desktop-chromium:product-detail",
+    "desktop-chromium:cart",
+    "desktop-chromium:menu-open",
+    "desktop-chromium:checkout-step-one",
+    "desktop-chromium:checkout-step-two",
+    "desktop-chromium:checkout-complete",
+    "desktop-chromium:logged-out",
+    "ipad-portrait:login",
+    "ipad-portrait:inventory",
+    "ipad-portrait:inventory-sorted-lohi",
+    "ipad-portrait:product-detail",
+    "ipad-portrait:cart",
+    "android-phone:login",
+    "android-phone:inventory",
+    "android-phone:inventory-sorted-lohi",
+    "android-phone:product-detail",
+    "android-phone:cart",
+    "iphone:login",
+    "iphone:inventory",
+    "iphone:inventory-sorted-lohi",
+    "iphone:product-detail",
+    "iphone:cart"
+  ],
+  "failedE2E": [],
+  "totalScreens": 25,
+  "passedScreens": 1
+}

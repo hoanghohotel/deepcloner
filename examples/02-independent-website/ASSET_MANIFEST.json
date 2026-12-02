@@ -1,0 +1,23 @@
+{
+  "schema": "deepcloner-asset-manifest/v1",
+  "strictFidelity": true,
+  "status": "PASS",
+  "totalAssets": 1,
+  "authorizedCount": 1,
+  "blockedCount": 0,
+  "assets": [
+    {
+      "evidenceId": "ev-logo-001",
+      "sourceUrl": "http://127.0.0.1:4180/logo.svg",
+      "assetType": "image",
+      "contentHash": "3863624c879c31cb6261149df753edc6e105cc25772041a764fa91f8e2ce58ae",
+      "dimensions": null,
+      "mimeType": "image/svg+xml",
+      "usageLocation": "header.brand img.brand-logo",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "reconstructed-app/logo.svg",
+      "status": "AUTHORIZED_REUSED"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "url": "http://127.0.0.1:4180",
+  "mode": "full",
+  "scope": {
+    "maxPages": 25,
+    "depth": 2,
+    "selectedRoutes": [],
+    "discoveryComplete": false,
+    "extensionTestsPassed": false
+  },
+  "routes": [],
+  "blockers": [],
+  "report": ""
+}

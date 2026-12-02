@@ -11,14 +11,15 @@ DeepCloner is an installable agent skill for Codex, Claude Code, Gemini CLI, Cur
 - Ensure at least a few GB of space for browser profiles/screenshots on large sites.
 
 ## 3. Install or upgrade
-Extract the downloaded ZIP and open a terminal in its root, containing `install.py`:
+Extract the downloaded archive and open a terminal in its root, containing `universal_installer.py` (or `install.py` wrapper):
 
 ```bash
-python install.py --platform all --project /path/to/project
-python install.py --platform all --project /path/to/project --force
+python universal_installer.py install --platform all --project /path/to/project
+python universal_installer.py install --platform all --project /path/to/project --force
+python universal_installer.py doctor --platform all --project /path/to/project
 ```
 
-The second command upgrades installed skill files (back up any locally modified skill first). Choose one platform using `--platform cursor`, `copilot`, `grok`, `claude`, `gemini` or `codex`. The installer copies `SKILL.md`, scripts, references, localized guides and companion extension into the target skill folder. Gemini also receives `.gemini/commands/deepcloner.toml`.
+The second command upgrades installed skill files (retaining a backup of any previous install). The third (`doctor`) verifies file integrity and local runtime dependencies (`Pillow`, `playwright`, `node`). See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the full 12-platform compatibility matrix and release policy.
 
 Agent invocation varies by client/version. Try `/deepcloner https://example.com` with supported slash skill clients; use `$deepcloner https://example.com` in Codex. If no slash command is discovered, explicitly tell your agent to use the `deepcloner` skill and specify the URL. Restart the agent after installation.
 
