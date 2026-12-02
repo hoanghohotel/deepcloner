@@ -182,7 +182,7 @@ function renderLogin() {
 
   return `
     <div class="login_container">
-      <div class="login_logo">${escapeHtml(t("login.logo"))}</div>
+      <div class="login_logo" role="banner"><h1 style="margin:0;font:inherit">${escapeHtml(t("login.logo"))}</h1></div>
       <div class="login_wrapper" data-test="login-container" role="main">
         <div class="login_wrapper-inner">
           <div id="login_button_container" class="form_column">
@@ -205,10 +205,10 @@ function renderLogin() {
         <div class="login_credentials_wrap" data-test="login-credentials-container">
           <div class="login_credentials_wrap-inner">
             <div id="login_credentials" class="login_credentials" data-test="login-credentials">
-              <h4>${escapeHtml(t("login.acceptedUsernamesHeading"))}</h4>standard_user<br>locked_out_user<br>problem_user<br>performance_glitch_user<br>error_user<br>visual_user<br>
+              <h2 style="font-size:16px;line-height:20px;margin:1.33em 0;font-weight:700">${escapeHtml(t("login.acceptedUsernamesHeading"))}</h2>standard_user<br>locked_out_user<br>problem_user<br>performance_glitch_user<br>error_user<br>visual_user<br>
             </div>
             <div class="login_password" data-test="login-password">
-              <h4>${escapeHtml(t("login.passwordHeading"))}</h4>${escapeHtml(t("login.passwordValue"))}
+              <h2 style="font-size:16px;line-height:20px;margin:1.33em 0;font-weight:700">${escapeHtml(t("login.passwordHeading"))}</h2>${escapeHtml(t("login.passwordValue"))}
             </div>
           </div>
         </div>
