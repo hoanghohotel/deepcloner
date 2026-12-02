@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: deepcloner-ci-${{ github.workflow }}-${{ github.ref }}
+  group: deepcloner-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   core:
@@ -16,22 +16,22 @@ jobs:
       matrix:
         python: ['3.11', '3.12']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
-      - run: python -m pip install Pillow
+      - run: python -m pip install Pillow==11.1.0
       - run: python -m unittest discover -s tests -v
       - name: Check JavaScript syntax
         run: |
           for f in scripts/*.mjs extension/*.js; do node --check "$f" || exit 1; done
       - run: python browser-extension/build.py --out "$RUNNER_TEMP/deepcloner-extensions"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: extension-packages-py${{ matrix.python }}
           path: ${{ runner.temp }}/deepcloner-extensions/*.zip
@@ -45,18 +45,132 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - run: python ci/browser_smoke.py --browser ${{ matrix.browser }}
+      - name: Install Playwright browser
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: python -m playwright install --with-deps "$PW_BROWSER"
+      - name: Run browser fixture smoke
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: python ci/browser_smoke.py --browser "$PW_BROWSER"
+  fixture-accessibility:
+    name: Local Fixture Accessibility (axe-core)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Run axe-core across locales, viewports, and themes
+        run: |
+          npm install --no-save axe-core@4.10.2
+          python -m pip install --no-cache-dir playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory tests/fixtures &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+          viewports = {
+              "desktop": {"width": 1280, "height": 800},
+              "mobile": {"width": 390, "height": 844},
+              "tablet": {"width": 768, "height": 1024},
+          }
+          pages = ("index.html", "vi.html", "rtl.html")
+          themes = ("light", "dark")
+          reports = {}
+          violations_total = 0
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              for vp_name, vp_size in viewports.items():
+                  context = browser.new_context(viewport=vp_size)
+                  page = context.new_page()
+                  for path in pages:
+                      for theme in themes:
+                          page.goto(f"http://127.0.0.1:4173/{path}", wait_until="networkidle")
+                          page.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+                          page.add_script_tag(content=axe_js)
+                          res = page.evaluate("async () => await axe.run()")
+                          v = res.get("violations", [])
+                          key = f"{path}:{vp_name}:{theme}"
+                          reports[key] = {"violations": len(v), "details": v}
+                          violations_total += len(v)
+                  context.close()
+              browser.close()
+
+          Path("axe-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          print(f"axe-core checks={len(reports)} total_violations={violations_total}")
+          if violations_total > 0:
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: fixture-axe-report
+          path: axe-report.json
+          if-no-files-found: error
+          retention-days: 7
+  fixture-lighthouse:
+    name: Local Fixture Lighthouse CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Run Lighthouse CI on local fixtures (no SaaS credentials)
+        run: |
+          npm install --no-save @lhci/cli@0.14.0
+          python -m pip install --no-cache-dir playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          CHROME_PATH="$(python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              print(p.chromium.executable_path)
+          PY
+          )"
+          python3 -m http.server 4174 --directory tests/fixtures &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          npx --no-install lhci collect --url=http://127.0.0.1:4174/index.html --url=http://127.0.0.1:4174/vi.html --url=http://127.0.0.1:4174/rtl.html --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
+          npx --no-install lhci assert --assertions.categories:accessibility='["error",{"minScore":0.9}]' --assertions.categories:best-practices='["error",{"minScore":0.9}]'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !cancelled() }}
+        with:
+          name: fixture-lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
   installer-platforms:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -64,10 +178,10 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_universal_installer.py -v
@@ -75,10 +189,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
@@ -86,13 +200,15 @@ jobs:
       - run: python ci/native_extension_smoke.py
   quality-gate:
     if: ${{ always() }}
-    needs: [core, browser-fixture, installer-platforms, native-extension]
+    needs: [core, browser-fixture, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed
         env:
           CORE: ${{ needs.core.result }}
           BROWSER: ${{ needs.browser-fixture.result }}
+          A11Y: ${{ needs.fixture-accessibility.result }}
+          LHCI: ${{ needs.fixture-lighthouse.result }}
           INSTALLER: ${{ needs.installer-platforms.result }}
           NATIVE: ${{ needs.native-extension.result }}
-        run: test "$CORE" = success && test "$BROWSER" = success && test "$INSTALLER" = success && test "$NATIVE" = success
+        run: test "$CORE" = success && test "$BROWSER" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success

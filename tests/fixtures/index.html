@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepCloner Controlled QA Fixture</title>
+  <link rel="alternate" hreflang="en" href="/index.html">
+  <link rel="alternate" hreflang="vi" href="/vi.html">
+  <link rel="alternate" hreflang="ar" href="/rtl.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html">QA Fixture</a>
+    <button id="mobile-nav-toggle" class="nav-toggle mobile-only" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <button id="tablet-nav-toggle" class="nav-toggle tablet-only" aria-expanded="false" aria-controls="primary-nav">Sections</button>
+    <nav id="primary-nav" class="primary-nav" data-variant="responsive">
+      <a href="/index.html">Home</a>
+      <a href="/vi.html" hreflang="vi">Tiếng Việt</a>
+      <a href="/rtl.html" hreflang="ar">العربية</a>
+      <button id="theme-toggle" type="button">Toggle Theme</button>
+      <button id="open-auth-dialog" type="button">Sign In</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Controlled Local QA Fixture</h1>
+      <p>Synthetic test surface for responsive, i18n, RTL, theme, and auth-flow checks.</p>
+      <button id="load-dynamic" type="button">Load Dynamic Items</button>
+    </section>
+
+    <section id="dynamic-region" aria-live="polite">
+      <p class="placeholder">No dynamic items loaded yet.</p>
+    </section>
+
+    <section id="lazy-section" class="lazy-section" data-lazy="pending">
+      <h2>Lazy Media &amp; Content</h2>
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" alt="Synthetic 1x1 pixel" loading="lazy" width="100" height="100">
+    </section>
+  </main>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <form id="synthetic-auth-form" method="dialog">
+      <h2 id="auth-title">Synthetic Account Sign In</h2>
+      <label for="auth-email">Email</label>
+      <input id="auth-email" name="email" type="email" value="synthetic-qa@example.invalid" autocomplete="off">
+      <label for="auth-pass">Passphrase</label>
+      <input id="auth-pass" name="passphrase" type="password" value="SYNTHETIC_TEST_TOKEN" autocomplete="off">
+      <div class="dialog-actions">
+        <button id="auth-submit" type="submit">Continue</button>
+        <button id="auth-cancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
