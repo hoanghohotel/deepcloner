@@ -113,7 +113,7 @@ class VisualFidelityEngineTests(unittest.TestCase):
         comp.write_text(json.dumps({"status": "PASS"}), encoding="utf-8")
         asset.write_text(json.dumps({"status": "PASS"}), encoding="utf-8")
         axe.write_text(json.dumps({"login": 0, "inventory": 0}), encoding="utf-8")
-        lhci.write_text(json.dumps([{"url": "http://127.0.0.1:4176/", "summary": {"accessibility": 0.96, "best-practices": 0.95}}]), encoding="utf-8")
+        lhci.write_text(json.dumps([{"url": "http://127.0.0.1:4176/", "summary": {"performance": 0.98, "accessibility": 0.96, "best-practices": 0.95}}]), encoding="utf-8")
         sec.write_text(json.dumps({"overallStatus": "PASS"}), encoding="utf-8")
 
         passed = component_visual_diff.aggregate_final_gate(
@@ -206,7 +206,7 @@ class VisualFidelityEngineTests(unittest.TestCase):
 
         # 1. Empty axe-core report must FAIL
         axe.write_text(json.dumps({}), encoding="utf-8")
-        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
+        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"performance": 0.97, "accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
         r_empty_axe = component_visual_diff.aggregate_final_gate(
             visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
             axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
@@ -223,30 +223,52 @@ class VisualFidelityEngineTests(unittest.TestCase):
         )
         self.assertEqual(r_no_scores["checks"]["performance"], "FAIL")
 
-        # 3. Lighthouse score below 0.9 must FAIL
-        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"accessibility": 0.85, "best-practices": 0.95}}]), encoding="utf-8")
+        # 3. Lighthouse score below 0.9 (accessibility or performance) must FAIL
+        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"performance": 0.82, "accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
         r_low_lhci = component_visual_diff.aggregate_final_gate(
             visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
             axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
         )
         self.assertEqual(r_low_lhci["checks"]["performance"], "FAIL")
 
-        # 4. Commit provenance mismatch must FAIL
-        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
+        # 4. Missing required accessibility coverage key must FAIL
+        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"performance": 0.98, "accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
+        r_missing_a11y = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
+            axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
+            required_a11y_keys=["home", "mobile"],
+        )
+        self.assertEqual(r_missing_a11y["checks"]["accessibility"], "FAIL")
+
+        # 5. Commit provenance mismatch or missing provenance when required must FAIL
         r_bad_commit = component_visual_diff.aggregate_final_gate(
             visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
             axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
             expected_commit="deadbeef",
         )
         self.assertEqual(r_bad_commit["checks"]["visualAndFunctional"], "FAIL")
+        r_missing_prov = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
+            axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
+            expected_commit="abc123",
+            require_provenance=True,
+        )
+        self.assertEqual(r_missing_prov["checks"]["security"], "FAIL")
 
-        # 5. Missing required device coverage must FAIL
-        r_missing_dev = component_visual_diff.aggregate_final_gate(
+        # 6. Wrong browserEngine for iphone (chromium instead of webkit) must FAIL
+        comp.write_text(json.dumps({
+            "status": "PASS",
+            "records": [
+                {"device": "desktop-chromium", "browserEngine": "chromium"},
+                {"device": "iphone", "browserEngine": "chromium"},
+            ],
+        }), encoding="utf-8")
+        r_wrong_eng = component_visual_diff.aggregate_final_gate(
             visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
             axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
             required_devices=["desktop-chromium", "iphone"],
         )
-        self.assertEqual(r_missing_dev["checks"]["evidenceCompleteness"], "FAIL")
+        self.assertEqual(r_wrong_eng["checks"]["evidenceCompleteness"], "FAIL")
 
 
 if __name__ == "__main__":

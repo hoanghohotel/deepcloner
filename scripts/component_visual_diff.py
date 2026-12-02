@@ -262,6 +262,7 @@ def aggregate_final_gate(
     expected_commit: str | None = None,
     require_provenance: bool = False,
     min_lhci_score: float = 0.9,
+    min_lhci_perf_score: float = 0.9,
 ) -> dict[str, Any]:
     """Aggregate actual result files into final benchmark Quality Gate. Missing/empty/stale files FAIL/BLOCK."""
     provenance_errors: list[str] = []
@@ -323,9 +324,14 @@ def aggregate_final_gate(
                     return "FAIL"
                 a11y = summary.get("accessibility")
                 bp = summary.get("best-practices")
-                if not isinstance(a11y, (int, float)) or not isinstance(bp, (int, float)):
+                perf = summary.get("performance")
+                if (
+                    not isinstance(a11y, (int, float))
+                    or not isinstance(bp, (int, float))
+                    or not isinstance(perf, (int, float))
+                ):
                     return "FAIL"
-                if a11y < min_lhci_score or bp < min_lhci_score:
+                if a11y < min_lhci_score or bp < min_lhci_score or perf < min_lhci_perf_score:
                     return "FAIL"
                 if isinstance(run.get("url"), str):
                     urls_seen.append(run["url"])
@@ -352,13 +358,19 @@ def aggregate_final_gate(
     comp_status = _read_status(completeness_path, "status", "PASS")
     if comp_status == "PASS" and required_devices and completeness_path and completeness_path.is_file():
         comp_data = json.loads(completeness_path.read_text(encoding="utf-8"))
-        seen_devices = {
-            r.get("device") or r.get("profile")
-            for r in (comp_data.get("records") or [])
-            if isinstance(r, dict)
-        }
+        records = [r for r in (comp_data.get("records") or []) if isinstance(r, dict)]
+        seen_devices = {r.get("device") or r.get("profile") for r in records}
         if seen_devices and not set(required_devices).issubset(seen_devices):
             comp_status = "FAIL"
+        else:
+            for rec in records:
+                dev = rec.get("device") or rec.get("profile")
+                eng = rec.get("browserEngine")
+                if dev in device_profiles.BUILTIN_PROFILES and eng:
+                    expected_eng = device_profiles.get_profile(dev)["browserEngine"]
+                    if eng != expected_eng:
+                        comp_status = "FAIL"
+                        break
     asset_status = _read_status(asset_manifest_path, "status", "PASS")
     a11y_status = _read_status(axe_report_path, "axe")
     perf_status = _read_status(lighthouse_manifest_path, "lhci")
