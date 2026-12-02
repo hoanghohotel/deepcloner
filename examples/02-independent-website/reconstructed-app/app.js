@@ -114,7 +114,7 @@
   }
 
   async function boot() {
-    await window.DeepClonerI18n.loadLocale('en');
+    await window.DeepClonerI18n.loadLocale();
     initEvents();
     renderClusters();
   }

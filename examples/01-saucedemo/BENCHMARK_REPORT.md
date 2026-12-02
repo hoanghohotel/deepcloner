@@ -1,6 +1,6 @@
-# DeepCloner v1.6.0 Benchmark 01 — SauceDemo Baseline (`examples/01-saucedemo`, Frozen)
+# DeepCloner v1.6.0 Benchmark 01 — SauceDemo Historical Baseline (`examples/01-saucedemo`, Frozen)
 
-> **Status**: Frozen historical baseline from commit `7393a92`. Independent AI execution, cross-website generalization, and fresh regeneration are tracked separately.
+> **Policy Note (Historical Baseline vs Active Release Benchmarks):** This directory is preserved intact as the **historical pre-remediation baseline** (`2/25` visual screens passing, `23/25` failing). It is intentionally frozen so historical failures and evidence remain auditable. Active release validation is executed by the reproducible CI benchmarks [examples/01-saucedemo-regen/](../01-saucedemo-regen/) (25-screen fresh regeneration) and [examples/02-independent-website/](../02-independent-website/) (independent adaptive NordicOps portal).
 
 ## 1. Separated Release Gates
 

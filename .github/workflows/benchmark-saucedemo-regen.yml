@@ -36,12 +36,34 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Check JS syntax & i18n catalog
+      - name: Check JS syntax, i18n catalog & static security gate
         run: |
           for f in examples/01-saucedemo-regen/reconstructed-app/src/*.js examples/01-saucedemo-regen/reconstructed-app/src/i18n/*.js; do
             node --check "$f"
           done
           python scripts/check_i18n.py --dir examples/01-saucedemo-regen/reconstructed-app/src/locales --source-locale en
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          app_dir = Path("examples/01-saucedemo-regen/reconstructed-app")
+          secret_re = re.compile(r"(?:AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN (?:RSA|EC|OPENSSH) PRIVATE KEY-----)")
+          hits = []
+          for f in app_dir.rglob("*"):
+              if f.is_file() and f.suffix in (".js", ".html", ".css", ".json", ".py"):
+                  txt = f.read_text(encoding="utf-8", errors="ignore")
+                  if secret_re.search(txt):
+                      hits.append(str(f))
+          gate = {
+              "schema": "deepcloner-security-gate/v1",
+              "commit": os.environ.get("GITHUB_SHA"),
+              "overallStatus": "PASS" if not hits else "FAIL",
+              "secretHits": hits,
+          }
+          Path("security-regen-gate.json").write_text(json.dumps(gate, indent=2), encoding="utf-8")
+          if hits:
+              raise SystemExit(1)
+          PY
       - name: Build pinned upstream reference (saucelabs/sample-app-web@ea55cbf)
         run: |
           git clone --depth 1 https://github.com/saucelabs/sample-app-web.git "$RUNNER_TEMP/saucedemo-ref"
@@ -62,38 +84,45 @@ jobs:
           trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
           sleep 2
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           from playwright.sync_api import sync_playwright
 
           axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
           reports = {}
+          total_v = 0
           with sync_playwright() as p:
               b = p.chromium.launch(headless=True)
-              pg = b.new_page(viewport={"width": 1280, "height": 800})
-              pg.goto("http://127.0.0.1:4185/", wait_until="networkidle")
-              pg.add_script_tag(content=axe_js)
-              r = pg.evaluate("async () => await axe.run()")
-              reports["login"] = {"violations": len(r.get("violations", []))}
+              for vp_name, vp in (("desktop", {"width": 1280, "height": 800}), ("mobile", {"width": 390, "height": 844})):
+                  ctx = b.new_context(viewport=vp)
+                  pg = ctx.new_page()
+                  pg.goto("http://127.0.0.1:4185/", wait_until="networkidle")
+                  pg.add_script_tag(content=axe_js)
+                  r = pg.evaluate("async () => await axe.run()")
+                  v = len(r.get("violations", []))
+                  reports[f"login:{vp_name}"] = {"violations": v}
+                  total_v += v
+                  ctx.close()
               b.close()
+          if os.environ.get("GITHUB_SHA"):
+              reports["commit"] = os.environ["GITHUB_SHA"]
           Path("axe-regen-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          if total_v > 0:
+              raise SystemExit(1)
           PY
           CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           npx --no-install lhci collect --url=http://127.0.0.1:4185/ --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
-      - name: Run 25-screen simultaneous dual-server benchmark
+          npx --no-install lhci assert --assertions.categories:accessibility='["error",{"minScore":0.9}]' --assertions.categories:best-practices='["error",{"minScore":0.9}]'
+      - name: Run 25-screen simultaneous dual-server benchmark & enforce final gate
         run: |
           python examples/01-saucedemo-regen/tests/run_regen_benchmark.py \
             --ref-dir "$RUNNER_TEMP/saucedemo-ref" \
             --axe-report axe-regen-report.json \
-            --lhci-report .lighthouseci/manifest.json || true
+            --lhci-report .lighthouseci/manifest.json \
+            --security-report security-regen-gate.json \
+            --require-final-gate
           cat examples/01-saucedemo-regen/visual-functional-gate.json
           cat examples/01-saucedemo-regen/quality-gate.json
-          python - <<'PY'
-          import json, sys
-          gate = json.loads(open("examples/01-saucedemo-regen/visual-functional-gate.json", encoding="utf-8").read())
-          if gate.get("overallStatus") != "PASS":
-              sys.exit(1)
-          PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !cancelled() }}
         with:
@@ -109,6 +138,7 @@ jobs:
             examples/01-saucedemo-regen/screenshots/
             examples/01-saucedemo-regen/diffs/
             axe-regen-report.json
+            security-regen-gate.json
             .lighthouseci/
           if-no-files-found: warn
           retention-days: 14

@@ -1,8 +1,8 @@
 {
   "schema": "deepcloner-component-diff/v1",
   "totalScreens": 25,
-  "passedScreens": 24,
-  "failedScreens": 1,
+  "passedScreens": 25,
+  "failedScreens": 0,
   "screens": [
     {
       "profile": "desktop-chromium",
@@ -122,6 +122,17 @@
             "y": 0,
             "width": 1440,
             "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 40,
+            "width": 252,
+            "height": 860
           },
           "meanNormalizedDiff": 0.0,
           "pixelMismatchRatio": 0.0,
@@ -266,9 +277,9 @@
         900
       ],
       "dpr": 1.0,
-      "meanNormalizedDiff": 0.0041,
-      "pixelMismatchRatio": 0.0071,
-      "ssim": 0.9826,
+      "meanNormalizedDiff": 0.0048,
+      "pixelMismatchRatio": 0.0079,
+      "ssim": 0.9808,
       "components": {
         "header": {
           "screenshotBox": {
@@ -277,20 +288,20 @@
             "width": 1440,
             "height": 114
           },
-          "meanNormalizedDiff": 0.0052,
-          "pixelMismatchRatio": 0.014,
-          "ssim": 0.9651
+          "meanNormalizedDiff": 0.0056,
+          "pixelMismatchRatio": 0.0147,
+          "ssim": 0.9621
         },
         "navigation": {
           "screenshotBox": {
-            "x": 1,
+            "x": 0,
             "y": 40,
             "width": 252,
             "height": 860
           },
-          "meanNormalizedDiff": 0.0071,
-          "pixelMismatchRatio": 0.0195,
-          "ssim": 0.9442
+          "meanNormalizedDiff": 0.0074,
+          "pixelMismatchRatio": 0.0204,
+          "ssim": 0.9398
         },
         "main": {
           "screenshotBox": {
@@ -299,9 +310,9 @@
             "width": 1310,
             "height": 432
           },
-          "meanNormalizedDiff": 0.0011,
-          "pixelMismatchRatio": 0.0027,
-          "ssim": 0.9888
+          "meanNormalizedDiff": 0.0012,
+          "pixelMismatchRatio": 0.003,
+          "ssim": 0.9874
         },
         "footer": {
           "screenshotBox": {
@@ -310,9 +321,9 @@
             "width": 1440,
             "height": 140
           },
-          "meanNormalizedDiff": 0.0168,
-          "pixelMismatchRatio": 0.0193,
-          "ssim": 0.9733
+          "meanNormalizedDiff": 0.0204,
+          "pixelMismatchRatio": 0.0235,
+          "ssim": 0.9699
         }
       },
       "thresholds": {
@@ -608,7 +619,7 @@
             "height": 310
           },
           "meanNormalizedDiff": 0.0,
-          "pixelMismatchRatio": 0.0,
+          "pixelMismatchRatio": 0.0002,
           "ssim": 1.0
         },
         "navigation": {
@@ -619,7 +630,7 @@
             "height": 2297
           },
           "meanNormalizedDiff": 0.0,
-          "pixelMismatchRatio": 0.0,
+          "pixelMismatchRatio": 0.0001,
           "ssim": 1.0
         },
         "main": {
@@ -663,7 +674,7 @@
             "height": 310
           },
           "meanNormalizedDiff": 0.0,
-          "pixelMismatchRatio": 0.0,
+          "pixelMismatchRatio": 0.0002,
           "ssim": 1.0
         },
         "main": {
@@ -740,7 +751,7 @@
       ],
       "dpr": 2.625,
       "meanNormalizedDiff": 0.0017,
-      "pixelMismatchRatio": 0.005,
+      "pixelMismatchRatio": 0.0051,
       "ssim": 0.9918,
       "components": {
         "header": {
@@ -751,7 +762,7 @@
             "height": 310
           },
           "meanNormalizedDiff": 0.0,
-          "pixelMismatchRatio": 0.0,
+          "pixelMismatchRatio": 0.0001,
           "ssim": 1.0
         },
         "main": {
@@ -762,7 +773,7 @@
             "height": 1530
           },
           "meanNormalizedDiff": 0.0012,
-          "pixelMismatchRatio": 0.0024,
+          "pixelMismatchRatio": 0.0027,
           "ssim": 0.995
         },
         "footer": {
@@ -937,9 +948,9 @@
         2360
       ],
       "dpr": 2.0,
-      "meanNormalizedDiff": 0.175,
-      "pixelMismatchRatio": 0.2011,
-      "ssim": 0.8312,
+      "meanNormalizedDiff": 0.0008,
+      "pixelMismatchRatio": 0.002,
+      "ssim": 0.9955,
       "components": {
         "header": {
           "screenshotBox": {
@@ -970,9 +981,9 @@
             "width": 980,
             "height": 298
           },
-          "meanNormalizedDiff": 0.858,
-          "pixelMismatchRatio": 0.9903,
-          "ssim": 0.2062
+          "meanNormalizedDiff": 0.0046,
+          "pixelMismatchRatio": 0.016,
+          "ssim": 0.9693
         }
       },
       "thresholds": {
@@ -980,8 +991,8 @@
         "maxPixelMismatch": 0.05,
         "minSsim": 0.95
       },
-      "status": "FAIL",
-      "reason": "visual_threshold_exceeded"
+      "status": "PASS",
+      "reason": null
     },
     {
       "profile": "ipad-portrait",
@@ -1101,6 +1112,17 @@
             "y": 0,
             "width": 1170,
             "height": 354
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 120,
+            "width": 1026,
+            "height": 2412
           },
           "meanNormalizedDiff": 0.0,
           "pixelMismatchRatio": 0.0,

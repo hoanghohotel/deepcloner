@@ -38,11 +38,33 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Check JS syntax & i18n catalog
+      - name: Check JS syntax, i18n catalog & static security gate
         run: |
           node --check examples/02-independent-website/reconstructed-app/app.js
           node --check examples/02-independent-website/reconstructed-app/src/i18n/i18n.js
           python scripts/check_i18n.py --dir examples/02-independent-website/reconstructed-app/src/locales --source-locale en
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          app_dir = Path("examples/02-independent-website/reconstructed-app")
+          secret_re = re.compile(r"(?:AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN (?:RSA|EC|OPENSSH) PRIVATE KEY-----)")
+          hits = []
+          for f in app_dir.rglob("*"):
+              if f.is_file() and f.suffix in (".js", ".html", ".css", ".json", ".py"):
+                  txt = f.read_text(encoding="utf-8", errors="ignore")
+                  if secret_re.search(txt):
+                      hits.append(str(f))
+          gate = {
+              "schema": "deepcloner-security-gate/v1",
+              "commit": os.environ.get("GITHUB_SHA"),
+              "overallStatus": "PASS" if not hits else "FAIL",
+              "secretHits": hits,
+          }
+          Path("security-nordicops-gate.json").write_text(json.dumps(gate, indent=2), encoding="utf-8")
+          if hits:
+              raise SystemExit(1)
+          PY
       - name: Stage isolated NordicOps reference server
         run: |
           mkdir -p "$RUNNER_TEMP/nordicops-ref"
@@ -59,30 +81,43 @@ jobs:
           trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
           sleep 2
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           from playwright.sync_api import sync_playwright
 
           axe_js = Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
           reports = {}
+          total_v = 0
           with sync_playwright() as p:
               b = p.chromium.launch(headless=True)
-              pg = b.new_page(viewport={"width": 1280, "height": 800})
-              pg.goto("http://127.0.0.1:4186/", wait_until="networkidle")
-              pg.add_script_tag(content=axe_js)
-              r = pg.evaluate("async () => await axe.run()")
-              reports["default"] = {"violations": len(r.get("violations", []))}
+              for vp_name, vp in (("desktop", {"width": 1280, "height": 800}), ("mobile", {"width": 390, "height": 844})):
+                  ctx = b.new_context(viewport=vp)
+                  pg = ctx.new_page()
+                  pg.goto("http://127.0.0.1:4186/", wait_until="networkidle")
+                  pg.add_script_tag(content=axe_js)
+                  r = pg.evaluate("async () => await axe.run()")
+                  v = len(r.get("violations", []))
+                  reports[f"default:{vp_name}"] = {"violations": v}
+                  total_v += v
+                  ctx.close()
               b.close()
+          if os.environ.get("GITHUB_SHA"):
+              reports["commit"] = os.environ["GITHUB_SHA"]
           Path("axe-nordicops-report.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+          if total_v > 0:
+              raise SystemExit(1)
           PY
           CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           npx --no-install lhci collect --url=http://127.0.0.1:4186/ --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
-      - name: Run 9-screen multi-device benchmark (Chromium + Android + iPad WebKit + iPhone WebKit)
+          npx --no-install lhci assert --assertions.categories:accessibility='["error",{"minScore":0.9}]' --assertions.categories:best-practices='["error",{"minScore":0.9}]'
+      - name: Run 9-screen multi-device benchmark & enforce final gate
         run: |
           python examples/02-independent-website/tests/run_benchmark_02.py \
             --ref-dir "$RUNNER_TEMP/nordicops-ref" \
             --axe-report axe-nordicops-report.json \
-            --lhci-report .lighthouseci/manifest.json
+            --lhci-report .lighthouseci/manifest.json \
+            --security-report security-nordicops-gate.json \
+            --require-final-gate
           cat examples/02-independent-website/evidence/visual-functional-gate.json
           cat examples/02-independent-website/quality-gate.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -100,6 +135,7 @@ jobs:
             examples/02-independent-website/screenshots/
             examples/02-independent-website/diffs/
             axe-nordicops-report.json
+            security-nordicops-gate.json
             .lighthouseci/
           if-no-files-found: warn
           retention-days: 14

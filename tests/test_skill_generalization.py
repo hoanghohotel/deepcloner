@@ -176,6 +176,83 @@ class SkillGeneralizationTests(unittest.TestCase):
             self.assertEqual(nav_task["nodeId"], "n2")
             self.assertEqual(nav_task["evidenceId"], "desktop-chromium:portal")
 
+    def test_sticky_footer_wrapper_height_repair_detection(self):
+        orig_rec = {
+            "profile": "tablet-webkit",
+            "state": "article",
+            "computedStyles": {"footer": {"display": "block", "margin": "0px"}},
+            "domTree": [
+                {"nodeId": "n1", "parentId": None, "tag": "div", "id": "app-shell", "classes": [], "dataTest": "", "style": {"display": "block", "height": "720px", "margin": "0px"}},
+                {"nodeId": "n2", "parentId": "n1", "tag": "footer", "id": "site-footer", "classes": [], "dataTest": "", "style": {"display": "block", "margin": "0px"}},
+            ],
+        }
+        recon_rec = {
+            "profile": "tablet-webkit",
+            "state": "article",
+            "computedStyles": {"footer": {"display": "block", "margin": "400px 0px 0px"}},
+            "domTree": [
+                {"nodeId": "r1", "parentId": None, "tag": "div", "id": "app-shell", "classes": ["flex-shell"], "dataTest": "", "style": {"display": "flex", "height": "1180px", "margin": "0px"}},
+                {"nodeId": "r2", "parentId": "r1", "tag": "footer", "id": "site-footer", "classes": [], "dataTest": "", "style": {"display": "block", "margin": "400px 0px 0px"}},
+            ],
+        }
+        diff_report = {
+            "screens": [{
+                "profile": "tablet-webkit",
+                "state": "article",
+                "status": "FAIL",
+                "meanNormalizedDiff": 0.18,
+                "pixelMismatchRatio": 0.21,
+                "ssim": 0.82,
+                "components": {"footer": {"meanNormalizedDiff": 0.85, "pixelMismatchRatio": 0.95, "ssim": 0.21}},
+            }]
+        }
+        plan = visual_repair_loop.generate_repair_plan({"records": [orig_rec]}, {"records": [recon_rec]}, diff_report)
+        shell_task = next(t for t in plan["tasks"] if t["component"] == "div#app-shell")
+        props = {d["property"] for d in shell_task["styleDeltas"]}
+        self.assertIn("display", props)
+        self.assertIn("height", props)
+
+    def test_runtime_i18n_locale_selection_persistence_and_fallback(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except Exception as exc:
+            if os.environ.get("REQUIRE_PLAYWRIGHT") == "1":
+                self.fail(f"playwright must be installed when REQUIRE_PLAYWRIGHT=1: {exc}")
+            self.skipTest("playwright not installed in current Python environment")
+
+        app_dir = ROOT / "examples" / "02-independent-website" / "reconstructed-app"
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(app_dir))
+        with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
+            port = httpd.server_address[1]
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with sync_playwright() as p:
+                    browser = p.chromium.launch(headless=True)
+                    page = browser.new_page(viewport={"width": 1280, "height": 800})
+                    # 1. Explicit ?lang=vi loads Vietnamese catalog and sets html[lang]
+                    page.goto(f"http://127.0.0.1:{port}/?lang=vi", wait_until="networkidle")
+                    self.assertEqual(page.evaluate("document.documentElement.lang"), "vi")
+                    self.assertIn("NordicOps", page.title())
+
+                    # 2. Reload without ?lang= preserves persisted locale from localStorage
+                    page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
+                    self.assertEqual(page.evaluate("document.documentElement.lang"), "vi")
+
+                    # 3. Unknown locale ?lang=zz falls back cleanly to 'en'
+                    page.goto(f"http://127.0.0.1:{port}/?lang=zz", wait_until="networkidle")
+                    self.assertEqual(page.evaluate("document.documentElement.lang"), "en")
+                    browser.close()
+            finally:
+                httpd.shutdown()
+
+    def test_make_blueprint_direct_module_invocation(self):
+        script_path = ROOT / "examples" / "01-saucedemo-regen" / "scripts" / "make_blueprint.py"
+        src = script_path.read_text(encoding="utf-8")
+        self.assertNotIn("subprocess.run", src)
+        self.assertIn("import blueprint", src)
+        self.assertIn("blueprint.main(", src)
+
     def test_capture_and_screenshot_stability(self):
         try:
             from playwright.sync_api import sync_playwright

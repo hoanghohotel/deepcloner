@@ -4,15 +4,38 @@
     messages: {}
   };
 
+  const STORAGE_KEY = 'deepcloner_locale';
+  const RTL_LOCALES = new Set(['ar', 'he', 'fa', 'ur']);
+
+  function resolveLocale(explicit) {
+    if (explicit) return explicit;
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('lang');
+    if (q && /^[a-z]{2}(-[A-Z]{2})?$/.test(q)) return q;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved && /^[a-z]{2}(-[A-Z]{2})?$/.test(saved)) return saved;
+    } catch (_) {}
+    return 'en';
+  }
+
   async function loadLocale(locale) {
-    const target = locale || 'en';
-    const resp = await fetch(`./src/locales/${target}.json`);
+    let target = resolveLocale(locale);
+    let resp = await fetch(`./src/locales/${target}.json`);
+    if (!resp.ok && target !== 'en') {
+      target = 'en';
+      resp = await fetch('./src/locales/en.json');
+    }
     if (!resp.ok) {
       throw new Error(`Failed to load locale ${target}`);
     }
     state.locale = target;
     state.messages = await resp.json();
     document.documentElement.lang = target;
+    document.documentElement.dir = RTL_LOCALES.has(target.split('-')[0]) ? 'rtl' : 'ltr';
+    try {
+      window.localStorage.setItem(STORAGE_KEY, target);
+    } catch (_) {}
     applyTranslations();
     return state.messages;
   }

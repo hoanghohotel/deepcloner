@@ -8,7 +8,12 @@ from typing import Any
 
 COMPARED_STYLE_KEYS = (
     "display",
+    "position",
+    "height",
+    "minHeight",
     "flexDirection",
+    "alignItems",
+    "justifyContent",
     "gridTemplateColumns",
     "padding",
     "margin",
@@ -21,6 +26,7 @@ COMPARED_STYLE_KEYS = (
     "fontWeight",
     "lineHeight",
     "letterSpacing",
+    "textAlign",
 )
 
 

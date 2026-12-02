@@ -282,6 +282,9 @@ def run_benchmark(
             e2e_results={k: ("PASS" if v else "FAIL") for k, v in all_e2e.items()},
             i18n_status="PASS" if i18n_ok else "FAIL",
         )
+        commit_sha = os.environ.get("GITHUB_SHA")
+        if commit_sha:
+            vf_gate["commit"] = commit_sha
         vf_gate_path.write_text(json.dumps(vf_gate, indent=2), encoding="utf-8")
 
         final_gate = component_visual_diff.aggregate_final_gate(
@@ -291,6 +294,10 @@ def run_benchmark(
             axe_report_path=axe_report,
             lighthouse_manifest_path=lhci_report,
             security_gate_path=security_report,
+            required_a11y_keys=["default:desktop", "default:mobile"] if axe_report else None,
+            required_lhci_urls=["127.0.0.1"] if lhci_report else None,
+            required_devices=["desktop-chromium", "android-phone", "ipad-portrait", "iphone"],
+            expected_commit=commit_sha,
         )
         (BENCH_DIR / "quality-gate.json").write_text(json.dumps(final_gate, indent=2), encoding="utf-8")
         return {

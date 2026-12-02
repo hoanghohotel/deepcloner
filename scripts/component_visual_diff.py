@@ -256,8 +256,31 @@ def aggregate_final_gate(
     axe_report_path: Path | None,
     lighthouse_manifest_path: Path | None,
     security_gate_path: Path | None,
+    required_a11y_keys: list[str] | None = None,
+    required_lhci_urls: list[str] | None = None,
+    required_devices: list[str] | None = None,
+    expected_commit: str | None = None,
+    require_provenance: bool = False,
+    min_lhci_score: float = 0.9,
 ) -> dict[str, Any]:
-    """Aggregate actual result files into final benchmark Quality Gate. Missing files FAIL/BLOCK."""
+    """Aggregate actual result files into final benchmark Quality Gate. Missing/empty/stale files FAIL/BLOCK."""
+    provenance_errors: list[str] = []
+
+    def _check_provenance(data: Any, label: str) -> bool:
+        if not expected_commit:
+            return True
+        if isinstance(data, dict):
+            commit = data.get("commit") or (data.get("provenance") or {}).get("commit")
+            if commit is None:
+                if require_provenance:
+                    provenance_errors.append(f"{label}:missing_commit")
+                    return False
+                return True
+            if commit != expected_commit:
+                provenance_errors.append(f"{label}:commit_mismatch({commit}!={expected_commit})")
+                return False
+        return True
+
     def _read_status(path: Path | None, key: str = "overallStatus", pass_val: str = "PASS") -> str:
         if path is None or not path.is_file():
             return "BLOCKED"
@@ -265,18 +288,77 @@ def aggregate_final_gate(
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             return "FAIL"
-        if key == "axe":
-            total_v = sum(int(v) if isinstance(v, int) else int(v.get("violations", 0)) for v in data.values())
-            return "PASS" if total_v == 0 else "FAIL"
-        if key == "lhci":
-            if isinstance(data, list) and data and all(isinstance(r, dict) for r in data):
-                return "PASS"
+        if not _check_provenance(data, key):
             return "FAIL"
+
+        if key == "axe":
+            if not isinstance(data, dict) or not data:
+                return "FAIL"
+            if required_a11y_keys:
+                if any(k not in data for k in required_a11y_keys):
+                    return "FAIL"
+            entries = {k: v for k, v in data.items() if k not in ("commit", "provenance")}
+            if not entries:
+                return "FAIL"
+            for entry in entries.values():
+                if isinstance(entry, int):
+                    if entry != 0:
+                        return "FAIL"
+                elif isinstance(entry, dict) and "violations" in entry:
+                    if int(entry["violations"]) != 0:
+                        return "FAIL"
+                else:
+                    return "FAIL"
+            return "PASS"
+
+        if key == "lhci":
+            if not isinstance(data, list) or not data:
+                return "FAIL"
+            urls_seen: list[str] = []
+            for run in data:
+                if not isinstance(run, dict):
+                    return "FAIL"
+                summary = run.get("summary")
+                if not isinstance(summary, dict):
+                    return "FAIL"
+                a11y = summary.get("accessibility")
+                bp = summary.get("best-practices")
+                if not isinstance(a11y, (int, float)) or not isinstance(bp, (int, float)):
+                    return "FAIL"
+                if a11y < min_lhci_score or bp < min_lhci_score:
+                    return "FAIL"
+                if isinstance(run.get("url"), str):
+                    urls_seen.append(run["url"])
+            if required_lhci_urls:
+                for req in required_lhci_urls:
+                    if not any(req in u for u in urls_seen):
+                        return "FAIL"
+            return "PASS"
+
+        if not isinstance(data, dict):
+            return "FAIL"
+        if key == "overallStatus" and required_devices and path == visual_functional_gate_path:
+            # Verify expected devices appear in visual-functional gate or aren't missing
+            failed_or_missing = set(data.get("missingPairs") or [])
+            if failed_or_missing:
+                return "FAIL"
+            total = int(data.get("totalScreens") or 0)
+            if total < len(required_devices):
+                return "FAIL"
         val = data.get(key) or data.get("status")
         return "PASS" if val == pass_val else "FAIL"
 
     vf_status = _read_status(visual_functional_gate_path, "overallStatus", "PASS")
     comp_status = _read_status(completeness_path, "status", "PASS")
+    if comp_status == "PASS" and required_devices and completeness_path and completeness_path.is_file():
+        comp_data = json.loads(completeness_path.read_text(encoding="utf-8"))
+        seen_devices = {
+            r.get("device") or r.get("profile")
+            for r in (comp_data.get("records") or [])
+            if isinstance(r, dict)
+        }
+        if seen_devices and not set(required_devices).issubset(seen_devices):
+            comp_status = "FAIL"
     asset_status = _read_status(asset_manifest_path, "status", "PASS")
     a11y_status = _read_status(axe_report_path, "axe")
     perf_status = _read_status(lighthouse_manifest_path, "lhci")
@@ -297,6 +379,7 @@ def aggregate_final_gate(
         "overallStatus": overall,
         "checks": checks,
         "blockingChecks": blocking,
+        "provenanceErrors": provenance_errors,
     }
 
 

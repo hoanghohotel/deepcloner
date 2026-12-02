@@ -275,7 +275,7 @@ function renderItemDetail(itemId) {
   const btnText = inCart ? t("inventory.remove") : t("inventory.addToCart");
 
   return `
-    <div id="page_wrapper" class="page_wrapper">
+    <div id="page_wrapper">
       <div id="contents_wrapper">
         ${renderHeader({ showBack: true })}
         <div id="inventory_item_container" class="inventory_item_container" data-test="inventory-item-container" role="main">
@@ -642,6 +642,6 @@ function render() {
 
 window.addEventListener("popstate", render);
 
-initI18n("en").then(() => {
+initI18n().then(() => {
   render();
 });
