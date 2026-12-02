@@ -143,3 +143,19 @@ python scripts/check_i18n.py --dir my-i18n/locales --source-locale vi
 ```
 
 仅在审查证据的隐私与使用权限后使用 `--reviewed-text`。未翻译的值为 `null`，检查将失败，直到人工确认翻译。详见 `references/i18n.md`（复数、回退、RTL、SEO、API、移动应用）。
+
+## v1.6.0 — 多设备智能分析与可配置国际化层
+
+DeepCloner v1.6.0 独立评估各浏览器与设备配置文件，绝不假设缩放桌面窗口即可还原移动端界面：
+
+- **设备配置管理 (`scripts/device_profiles.py`)**：支持 `desktop-chromium`、`desktop-firefox`、`desktop-webkit`、`iphone`、`android-phone`、`ipad-portrait`、`ipad-landscape`、`android-tablet`，支持合并人工审查的真机证据，并严格区分 `emulated` 与 `physical`（`captureSource`）。
+- **自适应 UI 检测 (`scripts/adaptive_ui.py`)**：识别 `RESPONSIVE_WEB_DESIGN`、`ADAPTIVE_DESIGN`、`DYNAMIC_SERVING`、`MOBILE_URLS`、`DEVICE_SPECIFIC_SPA`、`HYBRID` 或 `UNKNOWN`，并输出全部 7 个 JSON 工件（`device-profiles.json`、`device-feature-matrix.json`、`route-variants.json`、`layout-strategy.json`、`responsive-breakpoints.json`、`interaction-states.json`、`cross-device-quality.json`）。
+- **跨设备视觉 QA (`scripts/cross_device_visual_qa.py`)**：仅当 `browserProfile`、`viewport`、`locale`、`theme` 和 `interactionState` 完全匹配时才执行像素对比；支持 `ignoreRegions` 遮罩、`maxDiffRatio` / `maxMeanDiff` 阈值，并明确输出 `functionalE2ERequired: true` 与 `visualPassIsNotFunctionalPass: true`。
+- **可配置 i18n 脚手架 (`scripts/i18n_scaffold.py`) 与 Free-first 边界 (`scripts/edition_boundaries.py`)**：为任意配置的 `sourceLocale`、`defaultLocale`、`targetLocales`（如 `fr`、`ja`、`ar`）生成 `src/i18n/` 运行时与 `src/locales/<locale>.json`，支持 RTL、复数规则、`Intl` 格式化、`hreflang`、校验消息及长译文膨胀检测。
+
+```bash
+python scripts/device_profiles.py --locale fr --theme dark --out out/device-profiles.json
+python scripts/adaptive_ui.py snapshots.json --out out/multi-device
+python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale fr --target-locales ja,ar
+```
+
