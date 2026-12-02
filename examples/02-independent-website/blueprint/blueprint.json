@@ -1,0 +1,1272 @@
+{
+  "metadata": {
+    "schema": "deepcloner-blueprint/v1",
+    "generatedAt": "2026-12-02T04:38:14.017196+00:00",
+    "sourceSha256": "0eeb6330e7f13952e8bda305822379fe4050ef6f2ee1769b5a24663171eafc32",
+    "i18n": {
+      "observedLocales": [
+        "en"
+      ],
+      "localeEvidence": [
+        {
+          "evidenceId": "e_118517c133a9",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_7d4bbb49dfd3",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_a04f12fc9945",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_dffaae5f360d",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        },
+        {
+          "evidenceId": "e_dcfb61dd4897",
+          "routeId": "route_c9dd5cd9f6d0",
+          "locale": "en",
+          "direction": "ltr",
+          "source": "html[lang]"
+        }
+      ],
+      "defaultLocale": "UNDECIDED_REQUIRES_OWNER_APPROVAL",
+      "localizationStatus": "NOT_IMPLEMENTED_IN_TARGET"
+    },
+    "scope": {
+      "captures": 5,
+      "routes": 1,
+      "states": 5,
+      "controls": 48
+    },
+    "limitations": [
+      "This is a deterministic inventory, NOT an AI business analysis or reverse-engineered backend.",
+      "State snapshots alone do not prove interaction transitions.",
+      "Entity/database/API designs require proposal and owner review.",
+      "Labels can expose sensitive information; default export omits them.",
+      "Source evidence should be reviewed and kept private."
+    ]
+  },
+  "routes": [
+    {
+      "id": "route_c9dd5cd9f6d0",
+      "host": "127.0.0.1",
+      "pathPattern": "/",
+      "status": "OBSERVED_ROUTE",
+      "evidenceIds": [
+        "e_118517c133a9",
+        "e_7d4bbb49dfd3",
+        "e_a04f12fc9945",
+        "e_dffaae5f360d",
+        "e_dcfb61dd4897"
+      ],
+      "stateIds": [
+        "s_238b9e32a704",
+        "s_1a2652ff4a40",
+        "s_c6cdb7d20359",
+        "s_ea4a6f5d5eee",
+        "s_a5482f20e020"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "s_238b9e32a704",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "desktop-chromium:default",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_118517c133a9",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 10
+    },
+    {
+      "id": "s_1a2652ff4a40",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "desktop-chromium:filter-degraded",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 8
+    },
+    {
+      "id": "s_c6cdb7d20359",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "desktop-chromium:modal-open",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_a04f12fc9945",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "observedControls": 10
+    },
+    {
+      "id": "s_ea4a6f5d5eee",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "mobile-chromium:default",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_dffaae5f360d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 10
+    },
+    {
+      "id": "s_a5482f20e020",
+      "routeId": "route_c9dd5cd9f6d0",
+      "label": "mobile-chromium:drawer-open",
+      "classification": "OBSERVED_SNAPSHOT",
+      "evidenceId": "e_dcfb61dd4897",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "observedControls": 10
+    }
+  ],
+  "controls": [
+    {
+      "id": "c_fc87bc24e536",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "menu-toggle"
+    },
+    {
+      "id": "c_94515d5def85",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "node-search"
+    },
+    {
+      "id": "c_2e86c3147f55",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item is-active"
+    },
+    {
+      "id": "c_1fb9ad52649c",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_0ca4c29b9d63",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_4f8d7077dc09",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_81a0838bb500",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_78bda43ca104",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_437f99493829",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_b817788506a4",
+      "stateId": "s_238b9e32a704",
+      "evidenceId": "e_118517c133a9",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "modal-close"
+    },
+    {
+      "id": "c_3a91b1328f61",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "menu-toggle"
+    },
+    {
+      "id": "c_96ea9bbf5a60",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "node-search"
+    },
+    {
+      "id": "c_e19816820adb",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_9fa2b775b046",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_9093a1c13669",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item is-active"
+    },
+    {
+      "id": "c_f814cb5abd61",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_6a5c1235de36",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_ccac29666cb3",
+      "stateId": "s_1a2652ff4a40",
+      "evidenceId": "e_7d4bbb49dfd3",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "modal-close"
+    },
+    {
+      "id": "c_a93ca93a867f",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "menu-toggle"
+    },
+    {
+      "id": "c_9c57052875da",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "node-search"
+    },
+    {
+      "id": "c_b8402ea7af84",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item is-active"
+    },
+    {
+      "id": "c_0d59b8dc2c5a",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_ff3f941606c6",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_6aea7f6c8fd5",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_537373a0d23d",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_748d9543d1d2",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_81b5bb515326",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_0b1cf267660c",
+      "stateId": "s_c6cdb7d20359",
+      "evidenceId": "e_a04f12fc9945",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "modal-close"
+    },
+    {
+      "id": "c_4258cf319f14",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "menu-toggle"
+    },
+    {
+      "id": "c_8dd25e90a0d8",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "node-search"
+    },
+    {
+      "id": "c_51a05fbc1f94",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item is-active"
+    },
+    {
+      "id": "c_f91ce44e8b3d",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_4d72155a7fd6",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_daab2ee551cd",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_fa574e5a31be",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_961da976abcc",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_a9f80a8922ab",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_2e34e011197c",
+      "stateId": "s_ea4a6f5d5eee",
+      "evidenceId": "e_dffaae5f360d",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "modal-close"
+    },
+    {
+      "id": "c_d8a20679053c",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "menu-toggle"
+    },
+    {
+      "id": "c_eb04820e9889",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "input",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "node-search"
+    },
+    {
+      "id": "c_c75a03fcbbed",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item is-active"
+    },
+    {
+      "id": "c_34c92e1c5299",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_bd31c189ae1d",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "nav-item"
+    },
+    {
+      "id": "c_a3d2af9b9792",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_0dfa4d6391db",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_b1aba2371ee8",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_028fab7f23c2",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "inspect-btn"
+    },
+    {
+      "id": "c_0148d84d651b",
+      "stateId": "s_a5482f20e020",
+      "evidenceId": "e_dcfb61dd4897",
+      "elementType": "button",
+      "role": "",
+      "classification": "OBSERVED_CONTROL",
+      "behavior": "UNKNOWN_NOT_TESTED",
+      "reviewedLabel": "modal-close"
+    }
+  ],
+  "featureCandidates": [
+    {
+      "id": "f_ba8d252edbbc",
+      "title": "Control: menu-toggle",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_fc87bc24e536"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0c148c0e9f4a",
+      "title": "Control: node-search",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_94515d5def85"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_32a58e283422",
+      "title": "Control: nav-item is-active",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_2e86c3147f55"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_bbf8f2e41dac",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_1fb9ad52649c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_216cea7c6799",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_0ca4c29b9d63"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fef1a98e13ae",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_4f8d7077dc09"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1a648a2d5d25",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_81a0838bb500"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_80b3eda3308d",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_78bda43ca104"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c905a5ddccdc",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_437f99493829"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_fca5e64750da",
+      "title": "Control: modal-close",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_118517c133a9"
+      ],
+      "controlIds": [
+        "c_b817788506a4"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5127ebf7b3ae",
+      "title": "Control: menu-toggle",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_3a91b1328f61"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_750d1ae717cc",
+      "title": "Control: node-search",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_96ea9bbf5a60"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_32f8c01b8c4d",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_e19816820adb"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a6d0488604f5",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_9fa2b775b046"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_711abb63d0ae",
+      "title": "Control: nav-item is-active",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_9093a1c13669"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_5a615223adea",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_f814cb5abd61"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_30a525724ff0",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_6a5c1235de36"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_144d64a38767",
+      "title": "Control: modal-close",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_7d4bbb49dfd3"
+      ],
+      "controlIds": [
+        "c_ccac29666cb3"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_077f205183cb",
+      "title": "Control: menu-toggle",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_a93ca93a867f"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_daa90ca018af",
+      "title": "Control: node-search",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_9c57052875da"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4731efe6bcca",
+      "title": "Control: nav-item is-active",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_b8402ea7af84"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_232deeb0bb3b",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_0d59b8dc2c5a"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_151c5a0c67d4",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_ff3f941606c6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_a8e476cd4367",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_6aea7f6c8fd5"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_8ab698f6cea2",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_537373a0d23d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_16d212a90cf7",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_748d9543d1d2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1013e3528865",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_81b5bb515326"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_6717115aa54f",
+      "title": "Control: modal-close",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_a04f12fc9945"
+      ],
+      "controlIds": [
+        "c_0b1cf267660c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_abc949118a9f",
+      "title": "Control: menu-toggle",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_4258cf319f14"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_07fdf8c6590d",
+      "title": "Control: node-search",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_8dd25e90a0d8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_7956b20fdc83",
+      "title": "Control: nav-item is-active",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_51a05fbc1f94"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_c363d86e8efd",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_f91ce44e8b3d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1a88f8bd5321",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_4d72155a7fd6"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_799e06c06de0",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_daab2ee551cd"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4d06db4876c5",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_fa574e5a31be"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_1467c85f2d51",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_961da976abcc"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_291723177327",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_a9f80a8922ab"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_7d633f653bd1",
+      "title": "Control: modal-close",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dffaae5f360d"
+      ],
+      "controlIds": [
+        "c_2e34e011197c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4f75f4de3e62",
+      "title": "Control: menu-toggle",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_d8a20679053c"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_95e7cda497d5",
+      "title": "Control: node-search",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_eb04820e9889"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_724ab82004c2",
+      "title": "Control: nav-item is-active",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_c75a03fcbbed"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_770fdb5c6d86",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_34c92e1c5299"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_29eb2295804b",
+      "title": "Control: nav-item",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_bd31c189ae1d"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_4dcd090a3178",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_a3d2af9b9792"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0d98b54e8a66",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_0dfa4d6391db"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_0b829521541c",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_b1aba2371ee8"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_07cf04fb4ac6",
+      "title": "Control: inspect-btn",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_028fab7f23c2"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    },
+    {
+      "id": "f_aa44ca739ae8",
+      "title": "Control: modal-close",
+      "classification": "CANDIDATE_REQUIRES_REVIEW",
+      "evidenceIds": [
+        "e_dcfb61dd4897"
+      ],
+      "controlIds": [
+        "c_0148d84d651b"
+      ],
+      "behavior": "UNOBSERVED",
+      "approval": "PENDING"
+    }
+  ],
+  "workflows": [],
+  "domainEntities": [],
+  "apiContracts": [],
+  "openQuestions": [
+    "Which user roles and permissions exist? Browser observations do not establish server authorization.",
+    "What are the actual backend services, transactions, database tables and relations?",
+    "Which UI controls have confirmed side effects, error states and validation rules?",
+    "Which behaviors and assets may be reimplemented or reused under authorization?",
+    "Which responsive/mobile states and edge cases have not been observed?",
+    "Which source/default and target locales should the NEW app support? Are there observed translations for each key?"
+  ],
+  "problems": [],
+  "approvals": {
+    "businessBlueprint": "PENDING",
+    "architecture": "PENDING"
+  }
+}

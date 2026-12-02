@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="app.title"></title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" role="banner">
+      <div class="brand-row">
+        <button id="menu-toggle" class="icon-btn mobile-only" data-i18n="nav.toggleGlyph" data-i18n-aria-label="nav.toggleAria" aria-expanded="false"></button>
+        <img src="./logo.svg" data-i18n-alt="brand.logoAlt" alt="" class="brand-logo" width="28" height="28">
+        <span class="brand-title" data-i18n="brand.title"></span>
+      </div>
+      <div class="search-wrap">
+        <input id="node-search" type="search" data-i18n-placeholder="search.placeholder" data-i18n-aria-label="search.aria">
+      </div>
+    </header>
+
+    <aside id="nav-drawer" class="sidebar" data-i18n-aria-label="nav.primaryAria">
+      <nav>
+        <button class="nav-item is-active" data-filter="all" data-i18n="nav.all"></button>
+        <button class="nav-item" data-filter="healthy" data-i18n="nav.healthy"></button>
+        <button class="nav-item" data-filter="degraded" data-i18n="nav.degraded"></button>
+      </nav>
+      <div class="sidebar-footer" data-i18n="sidebar.footer"></div>
+    </aside>
+
+    <main class="content" role="main">
+      <section class="kpi-grid" data-i18n-aria-label="kpi.sectionAria">
+        <article class="kpi-card">
+          <span class="kpi-label" data-i18n="kpi.activeNodes"></span>
+          <strong class="kpi-value" id="kpi-nodes">42</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label" data-i18n="kpi.medianLatency"></span>
+          <strong class="kpi-value" id="kpi-latency" data-i18n="kpi.medianLatencyValue"></strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label" data-i18n="kpi.openAlerts"></span>
+          <strong class="kpi-value kpi-warn" id="kpi-alerts">2</strong>
+        </article>
+      </section>
+
+      <section class="panel" data-i18n-aria-label="panel.sectionAria">
+        <div class="panel-header">
+          <h1 data-i18n="panel.heading"></h1>
+          <span class="badge" id="visible-count"></span>
+        </div>
+        <div id="cluster-list" class="cluster-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title" data-i18n="modal.defaultTitle"></h2>
+        <button id="modal-close" class="icon-btn" data-i18n="modal.closeGlyph" data-i18n-aria-label="modal.closeAria"></button>
+      </div>
+      <p id="modal-body" class="modal-body"></p>
+    </div>
+  </div>
+
+  <script src="./src/i18n/i18n.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "schema": "deepcloner-benchmark-quality-gate/v2",
+  "overallStatus": "BLOCKED",
+  "checks": {
+    "visualAndFunctional": "PASS",
+    "evidenceCompleteness": "PASS",
+    "assetAuthorization": "PASS",
+    "accessibility": "BLOCKED",
+    "performance": "BLOCKED",
+    "security": "BLOCKED"
+  },
+  "blockingChecks": [
+    "accessibility",
+    "performance",
+    "security"
+  ],
+  "visualFunctionalGate": {
+    "schema": "deepcloner-visual-functional-gate/v1",
+    "overallStatus": "PASS",
+    "checks": {
+      "requiredPairsComplete": "PASS",
+      "visualFidelity": "PASS",
+      "functionalE2E": "PASS",
+      "i18n": "PASS"
+    },
+    "blockingChecks": [],
+    "missingPairs": [],
+    "failedScreens": [],
+    "failedE2E": [],
+    "totalScreens": 12,
+    "passedScreens": 12,
+    "e2eResults": {
+      "login_invalid_locked_out": "PASS",
+      "login_valid_standard": "PASS",
+      "inventory_sort_lohi": "PASS",
+      "add_to_cart_and_badge": "PASS",
+      "checkout_flow_e2e": "PASS",
+      "logout_flow": "PASS",
+      "strict_fidelity_html": "PASS"
+    }
+  }
+}

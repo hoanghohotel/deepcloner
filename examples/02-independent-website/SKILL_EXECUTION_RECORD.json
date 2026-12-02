@@ -1,0 +1,50 @@
+{
+  "schema": "deepcloner-skill-execution-record/v1",
+  "benchmarkId": "02-independent-website",
+  "targetUrl": "http://127.0.0.1:4180",
+  "sourceIsolation": {
+    "referenceSourceInspected": false,
+    "inspectionMethod": "Live HTTP + Python Playwright against http://127.0.0.1:4180 only"
+  },
+  "mode": "strict",
+  "stages": [
+    { "stage": 1, "name": "Authorization & Scope", "scripts": ["scripts/plan.py", "scripts/access_assess.mjs (node playwright missing; verified live reachability via Python Playwright)"], "outputs": ["plan/manifest.json", "benchmark.config.json"], "status": "PASS" },
+    { "stage": 2, "name": "Website Survey", "scripts": ["Python Playwright survey"], "outputs": ["NordicOps Telemetry Portal surveyed at http://127.0.0.1:4180/"], "status": "PASS" },
+    { "stage": 3, "name": "Route Discovery", "scripts": ["Python Playwright survey"], "outputs": ["Single route / with 4 interactive states"], "status": "PASS" },
+    { "stage": 4, "name": "Independent Device Capture", "scripts": ["scripts/device_profiles.py"], "outputs": ["desktop-chromium (1280x800, chromium)", "mobile-chromium (390x844, chromium, hasTouch=true)"], "status": "PASS" },
+    { "stage": 5, "name": "DOM Hierarchy Collection", "scripts": ["scripts/evidence_completeness.py (BROWSER_COLLECTOR_JS)"], "outputs": ["evidence/original-evidence.json"], "status": "PASS" },
+    { "stage": 6, "name": "CSS & Layout Evidence", "scripts": ["scripts/evidence_completeness.py (BROWSER_COLLECTOR_JS)"], "outputs": ["evidence/original-evidence.json"], "status": "PASS" },
+    { "stage": 7, "name": "Font, Icon & Asset Inventory", "scripts": ["scripts/asset_pipeline.py (copy_authorized_asset, build_asset_manifest)"], "outputs": ["ASSET_MANIFEST.json", "reconstructed-app/logo.svg"], "status": "PASS" },
+    { "stage": 8, "name": "Interaction-State Discovery", "scripts": ["Playwright state triggers"], "outputs": ["screenshots/original/*.png (5 states)"], "status": "PASS" },
+    { "stage": 9, "name": "Evidence Completeness Gate", "scripts": ["scripts/evidence_completeness.py (evaluate_completeness, write_completeness_report)"], "outputs": ["evidence/EVIDENCE_COMPLETENESS_REPORT.md", "evidence/evidence-completeness.json"], "status": "PASS" },
+    { "stage": 10, "name": "Blueprint & Free AI Bridge", "scripts": ["scripts/blueprint.py"], "outputs": ["blueprint/blueprint.json", "blueprint/routes.mmd"], "status": "PASS" },
+    { "stage": 11, "name": "Architecture Selection", "scripts": ["Responsive CSS + i18n architecture"], "outputs": ["reconstructed-app/src/i18n/i18n.js", "reconstructed-app/src/locales/en.json"], "status": "PASS" },
+    { "stage": 12, "name": "Evidence-Driven Reconstruction", "scripts": ["scripts/strict_fidelity.py"], "outputs": ["reconstructed-app/index.html", "reconstructed-app/styles.css", "reconstructed-app/app.js", "reconstructed-app/logo.svg"], "status": "PASS" },
+    { "stage": 13, "name": "Component-Level Verification", "scripts": ["scripts/component_visual_diff.py (compare_screen_pair, write_component_diff_report)"], "outputs": ["COMPONENT_DIFF_REPORT.json", "screenshots/reconstructed/*.png", "diffs/*.png"], "status": "PASS" },
+    { "stage": 14, "name": "Visual Repair Loop", "scripts": ["scripts/visual_repair_loop.py"], "outputs": ["REPAIR_TASKS.json", "REPAIR_HISTORY.json"], "status": "PASS" },
+    { "stage": 15, "name": "Functional Verification", "scripts": ["tests/run_benchmark_02.py", "scripts/check_i18n.py", "scripts/strict_fidelity.py"], "outputs": ["evidence/visual-functional-gate.json"], "status": "PASS" },
+    { "stage": 16, "name": "Independent Quality Gates", "scripts": ["scripts/component_visual_diff.py (evaluate_visual_functional_gate, aggregate_final_gate)"], "outputs": ["quality-gate.json"], "status": "BLOCKED (external axe/lhci/security reports not run; visualAndFunctional=PASS, evidenceCompleteness=PASS, assetAuthorization=PASS)" },
+    { "stage": 17, "name": "Documentation & Delivery", "scripts": ["Benchmark reporting"], "outputs": ["SKILL_EXECUTION_RECORD.json", "BENCHMARK_REPORT.md"], "status": "PASS" }
+  ],
+  "observedMetrics": {
+    "screens": [
+      { "profile": "desktop-chromium", "state": "default", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+      { "profile": "desktop-chromium", "state": "filter-degraded", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+      { "profile": "desktop-chromium", "state": "modal-open", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+      { "profile": "mobile-chromium", "state": "default", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" },
+      { "profile": "mobile-chromium", "state": "drawer-open", "meanNormalizedDiff": 0.0, "pixelMismatchRatio": 0.0, "ssim": 1.0, "status": "PASS" }
+    ],
+    "e2e": {
+      "filter_tabs": "PASS",
+      "search_filter": "PASS",
+      "modal_open_close": "PASS",
+      "mobile_drawer_toggle": "PASS"
+    },
+    "strictFidelity": "PASS",
+    "i18n": "PASS",
+    "evidenceCompleteness": "PASS",
+    "assetAuthorization": "PASS",
+    "visualFunctionalGate": "PASS",
+    "finalGate": "BLOCKED"
+  }
+}

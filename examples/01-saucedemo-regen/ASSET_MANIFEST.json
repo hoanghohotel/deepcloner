@@ -1,0 +1,132 @@
+{
+  "schema": "deepcloner-asset-manifest/v1",
+  "strictFidelity": true,
+  "status": "PASS",
+  "totalAssets": 8,
+  "authorizedCount": 8,
+  "blockedCount": 0,
+  "assets": [
+    {
+      "evidenceId": "ev-0001",
+      "sourceUrl": "data:image/svg+xml,%3csvg%20width='32'%20height='32'%20viewBox='0%200%2016%2016'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M0.666626%202.83333C0.666626%202.3731%201.00863%202%201.43051%202H14.5694C14.9913%202%2015.3333%202.3731%2015.3333%202.83333C15.3333%203.29357%2014.9913%203.66667%2014.5694%203.66667H1.43051C1.00863%203.66667%200.666626%203.29357%200.666626%202.83333ZM0.666626%207.5C0.666626%207.03976%201.00863%206.66667%201.43051%206.66667H14.5694C14.9913%206.66667%2015.3333%207.03976%2015.3333%207.5C15.3333%207.96024%2014.9913%208.33333%2014.5694%208.33333H1.43051C1.00863%208.33333%200.666626%207.96024%200.666626%207.5ZM1.43051%2011.3333C1.00863%2011.3333%200.666626%2011.7064%200.666626%2012.1667C0.666626%2012.6269%201.00863%2013%201.43051%2013H14.5694C14.9913%2013%2015.3333%2012.6269%2015.3333%2012.1667C15.3333%2011.7064%2014.9913%2011.3333%2014.5694%2011.3333H1.43051Z'%20fill='%23132322'%20/%3e%3c/svg%3e",
+      "assetType": "image",
+      "contentHash": "5dd86875df36cc2388ab6399150875ff95cfa70f3d13b37d394ffe6a2ac6c146",
+      "dimensions": null,
+      "mimeType": "image/svg+xml",
+      "usageLocation": "Open Menu",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/svg%3e",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0002",
+      "sourceUrl": "data:image/svg+xml,%3csvg%20width='32'%20height='32'%20viewBox='0%200%2016%2016'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M2.22528%202.22552C2.55072%201.90009%203.07835%201.90009%203.40379%202.22552L7.99998%206.82172L12.5962%202.22552C12.9216%201.90009%2013.4493%201.90009%2013.7747%202.22552C14.1001%202.55096%2014.1001%203.0786%2013.7747%203.40403L9.1785%208.00023L13.7747%2012.5964C14.1001%2012.9219%2014.1001%2013.4495%2013.7747%2013.7749C13.4493%2014.1004%2012.9216%2014.1004%2012.5962%2013.7749L7.99998%209.17874L3.40379%2013.7749C3.07835%2014.1004%202.55072%2014.1004%202.22528%2013.7749C1.89984%2013.4495%201.89984%2012.9219%202.22528%2012.5964L6.82147%208.00023L2.22528%203.40403C1.89984%203.0786%201.89984%202.55096%202.22528%202.22552Z'%20fill='%23132322'%20/%3e%3c/svg%3e",
+      "assetType": "image",
+      "contentHash": "5dd86875df36cc2388ab6399150875ff95cfa70f3d13b37d394ffe6a2ac6c146",
+      "dimensions": null,
+      "mimeType": "image/svg+xml",
+      "usageLocation": "Close Menu",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/svg%3e",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0003",
+      "sourceUrl": "http://127.0.0.1:4182/assets/sauce-backpack-1200x1500-CjRW-Djj.jpg",
+      "assetType": "image",
+      "contentHash": "c69aa2c855808de7f7bed5932a703cd0a437b5665e351876e1bde05ffe6c67ab",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Backpack",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/sauce-backpack-1200x1500-CjRW-Djj.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0004",
+      "sourceUrl": "http://127.0.0.1:4182/assets/bike-light-1200x1500-DxcZRFOA.jpg",
+      "assetType": "image",
+      "contentHash": "3501fbf253392f66ffafb41c2cc10186a5c4ff844eb4f3ac7873f4ee3ea4fba7",
+      "dimensions": [
+        320,
+        480
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Bike Light",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/bike-light-1200x1500-DxcZRFOA.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0005",
+      "sourceUrl": "http://127.0.0.1:4182/assets/bolt-shirt-1200x1500-mR0ldpVS.jpg",
+      "assetType": "image",
+      "contentHash": "fc4ddd06519afdb286e1642ba071da3495841c75908e78230084d442df8adbeb",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Bolt T-Shirt",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/bolt-shirt-1200x1500-mR0ldpVS.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0006",
+      "sourceUrl": "http://127.0.0.1:4182/assets/sauce-pullover-1200x1500-BfbI-PSd.jpg",
+      "assetType": "image",
+      "contentHash": "dd8951ec56bdb79d850941466bbf3d5804ba38426934592dfd4c77052ef1216d",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Fleece Jacket",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/sauce-pullover-1200x1500-BfbI-PSd.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0007",
+      "sourceUrl": "http://127.0.0.1:4182/assets/red-onesie-1200x1500-BrSuq0ic.jpg",
+      "assetType": "image",
+      "contentHash": "1ce6da9368f6fb809a3e1488df6a6e3c290a3e8710ec6e0dc651bbe4de9279ba",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Sauce Labs Onesie",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/red-onesie-1200x1500-BrSuq0ic.jpg",
+      "status": "AUTHORIZED_REUSED"
+    },
+    {
+      "evidenceId": "ev-0008",
+      "sourceUrl": "http://127.0.0.1:4182/assets/red-tatt-1200x1500-E-qp6aYf.jpg",
+      "assetType": "image",
+      "contentHash": "c59c0e29b97b39ab838d4857ce8c25207d84fcd16fb537b9290e6bc699cae42a",
+      "dimensions": [
+        640,
+        960
+      ],
+      "mimeType": "image/jpeg",
+      "usageLocation": "Test.allTheThings() T-Shirt (Red)",
+      "licenseStatus": "AUTHORIZED_OWNER",
+      "downloadStatus": "REUSED_EXACT",
+      "localPath": "public/assets/red-tatt-1200x1500-E-qp6aYf.jpg",
+      "status": "AUTHORIZED_REUSED"
+    }
+  ]
+}

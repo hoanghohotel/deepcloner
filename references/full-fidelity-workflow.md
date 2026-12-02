@@ -23,8 +23,8 @@ Core `scripts/evidence_completeness.py` discovers components using semantic HTML
 ## 4. Generic Visual Repair Loop (`scripts/visual_repair_loop.py`)
 1. Capture original and reconstructed applications simultaneously in the same environment.
 2. Run `scripts/component_visual_diff.py` (DPR-scaled bounding boxes + windowed SSIM).
-3. Use `visual_repair_loop.generate_repair_tasks(...)` to map largest differing regions and computed-style deltas (`fontFamily`, `fontSize`, `padding`, `margin`, `backgroundColor`, `border`, `box`) into targeted AI repair tasks.
-4. Apply minimal targeted edits, recapture, and verify functional + i18n + accessibility regressions within the iteration budget.
+3. Run `python scripts/visual_repair_loop.py --orig-evidence <orig.json> --recon-evidence <recon.json> --diff-report <COMPONENT_DIFF_REPORT.json> --out <REPAIR_TASKS.json>` (or `generate_repair_tasks(...)`) to match full `domTree` nodes, detect missing/extra elements, diff per-element computed styles (`fontFamily`, `fontSize`, `padding`, `margin`, `backgroundColor`, `border`, `box`), and diff image/SVG asset references with `evidenceId` / `nodeId`.
+4. Apply minimal targeted edits, recapture, record `REPAIR_HISTORY.json`, and verify functional + i18n + accessibility regressions within the iteration budget.
 
 ## 5. Fail-Closed Quality Gates
 - Separate `evaluate_visual_functional_gate(...)` from `aggregate_final_gate(...)`.

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import functools
 import http.server
+import json
+import os
 import socketserver
 import sys
 import tempfile
@@ -110,10 +112,76 @@ class SkillGeneralizationTests(unittest.TestCase):
         self.assertIn("fontFamily", props)
         self.assertIn("box", props)
 
-    def test_independent_controlled_site_capture_and_visual_diff(self):
+    def test_full_dom_matching_assets_and_cli(self):
+        orig_rec = {
+            "profile": "desktop-chromium",
+            "state": "portal",
+            "computedStyles": {"body": {"fontSize": "16px"}},
+            "domTree": [
+                {"nodeId": "n1", "parentId": None, "tag": "body", "id": "", "classes": [], "dataTest": "", "style": {"fontSize": "16px"}},
+                {"nodeId": "n2", "parentId": "n1", "tag": "nav", "id": "main-nav", "classes": ["top-bar"], "dataTest": "", "style": {"padding": "12px", "backgroundColor": "rgb(15, 23, 42)"}},
+                {"nodeId": "n3", "parentId": "n1", "tag": "aside", "id": "sidebar", "classes": ["panel"], "dataTest": "", "style": {"display": "block"}},
+            ],
+            "images": [{"src": "/hero.png", "naturalWidth": 800, "naturalHeight": 400}],
+            "svgs": [{"viewBox": "0 0 24 24"}],
+        }
+        recon_rec = {
+            "profile": "desktop-chromium",
+            "state": "portal",
+            "computedStyles": {"body": {"fontSize": "16px"}},
+            "domTree": [
+                {"nodeId": "r1", "parentId": None, "tag": "body", "id": "", "classes": [], "dataTest": "", "style": {"fontSize": "16px"}},
+                {"nodeId": "r2", "parentId": "r1", "tag": "nav", "id": "main-nav", "classes": ["top-bar"], "dataTest": "", "style": {"padding": "20px", "backgroundColor": "rgb(15, 23, 42)"}},
+                {"nodeId": "r3", "parentId": "r1", "tag": "div", "id": "extra-banner", "classes": ["promo"], "dataTest": "", "style": {"display": "block"}},
+            ],
+            "images": [{"src": "/hero.png", "naturalWidth": 400, "naturalHeight": 200}],
+            "svgs": [],
+        }
+        diff_report = {
+            "screens": [{
+                "profile": "desktop-chromium",
+                "state": "portal",
+                "status": "FAIL",
+                "meanNormalizedDiff": 0.14,
+                "pixelMismatchRatio": 0.22,
+                "ssim": 0.81,
+                "components": {},
+            }]
+        }
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            orig_p = td_path / "orig.json"
+            recon_p = td_path / "recon.json"
+            diff_p = td_path / "diff.json"
+            out_p = td_path / "repair-tasks.json"
+            orig_p.write_text(json.dumps({"records": [orig_rec]}), encoding="utf-8")
+            recon_p.write_text(json.dumps({"records": [recon_rec]}), encoding="utf-8")
+            diff_p.write_text(json.dumps(diff_report), encoding="utf-8")
+
+            rc = visual_repair_loop.main([
+                "--orig-evidence", str(orig_p),
+                "--recon-evidence", str(recon_p),
+                "--diff-report", str(diff_p),
+                "--out", str(out_p),
+            ])
+            self.assertEqual(rc, 0)
+            plan = json.loads(out_p.read_text(encoding="utf-8"))
+            self.assertEqual(plan["schema"], "deepcloner-repair-tasks/v1")
+            comps = {t["component"] for t in plan["tasks"]}
+            self.assertIn("missing_dom_node", comps)
+            self.assertIn("extra_dom_node", comps)
+            self.assertIn("nav#main-nav", comps)
+            self.assertIn("assets", comps)
+            nav_task = next(t for t in plan["tasks"] if t["component"] == "nav#main-nav")
+            self.assertEqual(nav_task["nodeId"], "n2")
+            self.assertEqual(nav_task["evidenceId"], "desktop-chromium:portal")
+
+    def test_capture_and_screenshot_stability(self):
         try:
             from playwright.sync_api import sync_playwright
-        except Exception:
+        except Exception as exc:
+            if os.environ.get("REQUIRE_PLAYWRIGHT") == "1":
+                self.fail(f"playwright must be installed when REQUIRE_PLAYWRIGHT=1: {exc}")
             self.skipTest("playwright not installed in current Python environment")
 
         fixtures_dir = ROOT / "tests" / "fixtures"

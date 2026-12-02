@@ -1,0 +1,643 @@
+{
+  "schema": "deepcloner-component-diff/v1",
+  "screens": [
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "login",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 108,
+            "width": 1280,
+            "height": 543
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "form": {
+          "screenshotBox": {
+            "x": 494,
+            "y": 154,
+            "width": 292,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "inventory",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 40,
+            "width": 252,
+            "height": 760
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 114,
+            "width": 1280,
+            "height": 686
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "menu-open",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0002,
+      "pixelMismatchRatio": 0.0023,
+      "ssim": 0.9998,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0006,
+          "pixelMismatchRatio": 0.0076,
+          "ssim": 0.9995
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 24,
+            "y": 40,
+            "width": 252,
+            "height": 760
+          },
+          "meanNormalizedDiff": 0.0009,
+          "pixelMismatchRatio": 0.0118,
+          "ssim": 0.9992
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 114,
+            "width": 1280,
+            "height": 686
+          },
+          "meanNormalizedDiff": 0.0001,
+          "pixelMismatchRatio": 0.0014,
+          "ssim": 0.9999
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "cart",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0003,
+      "pixelMismatchRatio": 0.0008,
+      "ssim": 0.9982,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 114,
+            "width": 1280,
+            "height": 238
+          },
+          "meanNormalizedDiff": 0.0009,
+          "pixelMismatchRatio": 0.0027,
+          "ssim": 0.9937
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 660,
+            "width": 1280,
+            "height": 140
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0001,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "checkout-step-one",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 114
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 114,
+            "width": 1280,
+            "height": 566
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "form": {
+          "screenshotBox": {
+            "x": 15,
+            "y": 214,
+            "width": 1250,
+            "height": 466
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 710,
+            "width": 1280,
+            "height": 90
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0001,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "logged-out",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 108,
+            "width": 1280,
+            "height": 543
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "form": {
+          "screenshotBox": {
+            "x": 494,
+            "y": 154,
+            "width": 292,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "mobile-chromium",
+      "browserEngine": "chromium",
+      "state": "login",
+      "dimensions": [
+        390,
+        844
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 108,
+            "width": 390,
+            "height": 595
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "form": {
+          "screenshotBox": {
+            "x": 59,
+            "y": 124,
+            "width": 273,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "mobile-chromium",
+      "browserEngine": "chromium",
+      "state": "inventory",
+      "dimensions": [
+        390,
+        844
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 118
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 40,
+            "width": 342,
+            "height": 804
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 118,
+            "width": 390,
+            "height": 726
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "mobile-chromium",
+      "browserEngine": "chromium",
+      "state": "menu-open",
+      "dimensions": [
+        390,
+        844
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0007,
+      "pixelMismatchRatio": 0.0076,
+      "ssim": 0.999,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 118
+          },
+          "meanNormalizedDiff": 0.0026,
+          "pixelMismatchRatio": 0.0271,
+          "ssim": 0.9967
+        },
+        "navigation": {
+          "screenshotBox": {
+            "x": 24,
+            "y": 40,
+            "width": 342,
+            "height": 804
+          },
+          "meanNormalizedDiff": 0.0008,
+          "pixelMismatchRatio": 0.0089,
+          "ssim": 0.9991
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 118,
+            "width": 390,
+            "height": 726
+          },
+          "meanNormalizedDiff": 0.0004,
+          "pixelMismatchRatio": 0.0045,
+          "ssim": 0.9994
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "mobile-chromium",
+      "browserEngine": "chromium",
+      "state": "cart",
+      "dimensions": [
+        390,
+        844
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.002,
+      "pixelMismatchRatio": 0.0063,
+      "ssim": 0.9848,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 118
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 118,
+            "width": 390,
+            "height": 260
+          },
+          "meanNormalizedDiff": 0.0026,
+          "pixelMismatchRatio": 0.0081,
+          "ssim": 0.9815
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 675,
+            "width": 390,
+            "height": 169
+          },
+          "meanNormalizedDiff": 0.0059,
+          "pixelMismatchRatio": 0.0191,
+          "ssim": 0.948
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "mobile-chromium",
+      "browserEngine": "chromium",
+      "state": "checkout-step-one",
+      "dimensions": [
+        390,
+        844
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0012,
+      "pixelMismatchRatio": 0.0038,
+      "ssim": 0.9902,
+      "components": {
+        "header": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 118
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 118,
+            "width": 390,
+            "height": 448
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "form": {
+          "screenshotBox": {
+            "x": 15,
+            "y": 148,
+            "width": 360,
+            "height": 418
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "footer": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 675,
+            "width": 390,
+            "height": 169
+          },
+          "meanNormalizedDiff": 0.0059,
+          "pixelMismatchRatio": 0.0191,
+          "ssim": 0.948
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    },
+    {
+      "profile": "mobile-chromium",
+      "browserEngine": "chromium",
+      "state": "logged-out",
+      "dimensions": [
+        390,
+        844
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0,
+      "pixelMismatchRatio": 0.0,
+      "ssim": 1.0,
+      "components": {
+        "main": {
+          "screenshotBox": {
+            "x": 0,
+            "y": 108,
+            "width": 390,
+            "height": 595
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        },
+        "form": {
+          "screenshotBox": {
+            "x": 59,
+            "y": 124,
+            "width": 273,
+            "height": 212
+          },
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0
+        }
+      },
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "PASS",
+      "reason": null
+    }
+  ]
+}

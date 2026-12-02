@@ -1,0 +1,35 @@
+{
+  "schema": "deepcloner-skill-execution-record/v1",
+  "skillName": "deepcloner",
+  "skillPath": "C:\\Users\\Administrator\\Downloads\\deepcloner-isolated-run\\.agent\\skills\\deepcloner\\SKILL.md",
+  "targetUrl": "http://127.0.0.1:4182",
+  "reconstructedUrl": "http://127.0.0.1:4183",
+  "mode": "strict",
+  "sourceIsolation": {
+    "enforced": true,
+    "forbiddenPaths": [
+      "C:\\Users\\Administrator\\Downloads\\saucedemo-upstream-ref",
+      "C:\\Users\\Administrator\\Downloads\\deepcloner-bench\\examples\\01-saucedemo"
+    ],
+    "inspectionMethod": "Live Playwright Chromium inspection of http://127.0.0.1:4182 only"
+  },
+  "stagesExecuted": [
+    { "stage": 1, "name": "Authorization & Scope", "status": "PASS", "artifact": "benchmark.config.json" },
+    { "stage": 2, "name": "Website Survey", "status": "PASS", "artifact": "evidence/observed-details.json" },
+    { "stage": 3, "name": "Route Discovery", "status": "PASS", "artifact": "blueprint/routes.mmd" },
+    { "stage": 4, "name": "Independent Device Capture", "status": "PASS", "profiles": ["desktop-chromium", "mobile-chromium"] },
+    { "stage": 5, "name": "DOM Hierarchy Collection", "status": "PASS", "artifact": "evidence/original-evidence.json" },
+    { "stage": 6, "name": "CSS & Layout Evidence", "status": "PASS", "artifact": "reconstructed-app/src/styles/observed.css" },
+    { "stage": 7, "name": "Font, Icon & Asset Inventory", "status": "PASS", "artifact": "ASSET_MANIFEST.json" },
+    { "stage": 8, "name": "Interaction-State Discovery", "status": "PASS", "states": ["login", "inventory", "menu-open", "cart", "checkout-step-one", "logged-out"] },
+    { "stage": 9, "name": "Evidence Completeness Gate", "status": "PASS", "artifact": "evidence/EVIDENCE_COMPLETENESS_REPORT.md" },
+    { "stage": 10, "name": "Blueprint & Free AI Bridge", "status": "PASS", "artifact": "blueprint/blueprint.json" },
+    { "stage": 11, "name": "Architecture Selection", "status": "PASS", "architecture": "RESPONSIVE_WEB_DESIGN + src/i18n + src/locales/en.json" },
+    { "stage": 12, "name": "Evidence-Driven Reconstruction", "status": "PASS", "artifact": "reconstructed-app/" },
+    { "stage": 13, "name": "Component-Level Verification", "status": "PASS", "artifact": "COMPONENT_DIFF_REPORT.json" },
+    { "stage": 14, "name": "Visual Repair Loop", "status": "PASS", "iterations": 1, "artifacts": ["REPAIR_TASKS.json", "REPAIR_HISTORY.json"] },
+    { "stage": 15, "name": "Functional Verification", "status": "PASS", "e2ePassed": 7, "e2eTotal": 7 },
+    { "stage": 16, "name": "Independent Quality Gates", "status": "BLOCKED", "visualFunctionalGate": "PASS", "finalAggregateGate": "BLOCKED", "blockingChecks": ["accessibility", "performance", "security"] },
+    { "stage": 17, "name": "Documentation & Delivery", "status": "PASS", "artifact": "BENCHMARK_REPORT.md" }
+  ]
+}
