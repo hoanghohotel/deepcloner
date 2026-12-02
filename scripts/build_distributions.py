@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build all DeepCloner v1.5.5 distribution archives into dist/."""
+"""Build all DeepCloner distribution archives into dist/ using adapters/registry.json."""
 from __future__ import annotations
 
 import argparse

@@ -15,8 +15,21 @@ import sys
 import tempfile
 import uuid
 
-VERSION = '1.5.5'
-SKILL_VERSION = '1.5.5'
+def _canonical_version(default: str = '1.6.0') -> str:
+    """Resolve canonical package version from adapters/registry.json when present."""
+    reg_path = Path(__file__).resolve().parent / 'adapters' / 'registry.json'
+    if reg_path.is_file():
+        try:
+            ver = json.loads(reg_path.read_text(encoding='utf-8')).get('version')
+            if isinstance(ver, str) and ver.strip():
+                return ver.strip()
+        except Exception:
+            pass
+    return default
+
+
+VERSION = _canonical_version()
+SKILL_VERSION = VERSION
 MARKER = '.deepcloner-install.json'
 # Shared paths intentionally duplicate for codex and amp: plan deduplicates targets.
 TARGETS = {

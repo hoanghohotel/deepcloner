@@ -1,4 +1,4 @@
-"""Tests for v1.5.5 distribution pipeline, registry, and package validation."""
+"""Tests for v1.6.0 distribution pipeline, registry, and package validation."""
 import importlib.util
 import json
 from pathlib import Path
@@ -106,6 +106,49 @@ class DistributionPipelineTests(unittest.TestCase):
             errs = validator._validate_archive_paths_and_secrets(zf, 'bad.zip')
         self.assertTrue(any('path traversal' in e for e in errs))
         self.assertTrue(any('aws_access_key' in e for e in errs))
+
+    def test_version_consistency_rejects_mismatched_metadata(self):
+        self.assertEqual(validator._validate_version_consistency(ROOT, '1.6.0'), [])
+        fake_root = self.out / 'fake_repo'
+        fake_root.mkdir(parents=True)
+        (fake_root / 'extension').mkdir()
+        (fake_root / 'universal_installer.py').write_text("VERSION = '1.6.0'\nSKILL_VERSION = '1.5.5'\n", encoding='utf-8')
+        (fake_root / 'extension' / 'manifest.json').write_text(json.dumps({'version': '1.5.5'}), encoding='utf-8')
+        (fake_root / 'CHANGELOG.md').write_text('## [1.5.5]\n', encoding='utf-8')
+        (fake_root / 'COMPATIBILITY_MATRIX.md').write_text('# DeepCloner v1.5.5 Compatibility Matrix\n', encoding='utf-8')
+
+        errs = validator._validate_version_consistency(fake_root, '1.6.0')
+        joined = '\n'.join(errs)
+        self.assertIn('SKILL_VERSION', joined)
+        self.assertIn('extension/manifest.json', joined)
+        self.assertIn('CHANGELOG.md', joined)
+        self.assertIn('COMPATIBILITY_MATRIX.md', joined)
+
+    def test_installer_upgrade_from_155_to_160_preserves_backup(self):
+        import shutil
+        import subprocess
+        import sys
+        proj = self.out / 'upgrade_proj'
+        old_skill = proj / '.agents' / 'skills' / 'deepcloner'
+        old_skill.mkdir(parents=True)
+        (old_skill / 'SKILL.md').write_text('---\nname: deepcloner\n---\nold\n', encoding='utf-8')
+        (old_skill / '.deepcloner-install.json').write_text(
+            json.dumps({'tool': 'deepcloner-universal-installer', 'installer_version': '1.5.5', 'skill_version': '1.5.5'}),
+            encoding='utf-8',
+        )
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / 'universal_installer.py'), 'install', '--platform', 'codex', '--scope', 'project', '--project', str(proj), '--force'],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertIn('BACKUP retained', proc.stdout)
+        marker = json.loads((old_skill / '.deepcloner-install.json').read_text(encoding='utf-8'))
+        self.assertEqual(marker['installer_version'], '1.6.0')
+        self.assertEqual(marker['skill_version'], '1.6.0')
+        doc = subprocess.run(
+            [sys.executable, str(ROOT / 'universal_installer.py'), 'doctor', '--platform', 'codex', '--scope', 'project', '--project', str(proj)],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertIn('v1.6.0', doc.stdout)
 
 
 if __name__ == '__main__':

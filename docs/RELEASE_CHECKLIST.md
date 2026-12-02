@@ -66,9 +66,15 @@ python scripts/validate_packages.py --dir dist/ --generate-checksums --verify-ch
 4. `node scripts/access_assess.mjs` uses Python Playwright as a fallback when Node-side `playwright` is not installed.
 
 ## 5. Release Sign-Off Checklist
-- [x] `DeepCloner CI` (`core`, `browser-fixture`, `skill-generalization`, `fixture-accessibility`, `fixture-lighthouse`, `installer-platforms`, `native-extension`, `quality-gate`)
+- [x] `DeepCloner CI` (`core`, `browser-fixture`, `skill-generalization`, `fixture-accessibility`, `fixture-lighthouse`, `installer-platforms`, `native-extension`, `distribution-packages`, `quality-gate`)
 - [x] `DeepCloner Security QA` (Gitleaks, Semgrep CE, Trivy, CodeQL, `pip-audit`, Dependency Review)
 - [x] Active Benchmark 01 Regen (`25/25` screens + final gate)
 - [x] Active Benchmark 02 NordicOps (`9/9` screens + final gate)
-- [x] Distribution build + `validate_packages.py` + `SHA256SUMS.txt`
-- [ ] Owner approval to merge PR #9 and tag/publish release
+- [x] Distribution build (`v1.6.0`, 18 archives) + `validate_packages.py` + `SHA256SUMS.txt`
+- [ ] Owner approval to execute sequential PR merges (`#6` -> `#7` -> `#8` -> `#9`) and tag/publish `v1.6.0`
+
+## 6. Sequential Merge Plan (Owner Approval Required)
+1. **PR #6** (`feature/v1.5.4-independent-qa` -> `master`, commit `2debdab29b905cb75dc0b7588f4da91703b543f6`)
+2. **PR #7** (`feature/v1.5.5-universal-distribution` -> `feature/v1.5.4-independent-qa`, commit `3612453829bb618a511fb0eb3163993b3ecb58b0`; retarget to `master` after PR #6 merges if needed)
+3. **PR #8** (`feature/v1.6.0-multi-device-intelligence` -> `feature/v1.5.5-universal-distribution`, commit `1a7130cef8aeb9da5583c5208fadb2d531ecef06`)
+4. **PR #9** (`benchmark/v1.6.0-saucedemo` -> `feature/v1.6.0-multi-device-intelligence`)

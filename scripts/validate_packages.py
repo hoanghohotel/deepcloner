@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -131,15 +132,35 @@ def _validate_skill_frontmatter(text: str, context: str) -> list[str]:
 
 def _validate_version_consistency(root: Path, expected_version: str) -> list[str]:
     errors = []
-    inst = (root / 'universal_installer.py').read_text(encoding='utf-8')
-    if f"VERSION = '{expected_version}'" not in inst:
-        errors.append(f'universal_installer.py VERSION does not match {expected_version}')
+    inst_path = root / 'universal_installer.py'
+    inst = inst_path.read_text(encoding='utf-8')
+    try:
+        spec = importlib.util.spec_from_file_location('deepcloner_installer_check', inst_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        inst_ver = getattr(mod, 'VERSION', None)
+        skill_ver = getattr(mod, 'SKILL_VERSION', None)
+        fallback_ver = mod._canonical_version() if hasattr(mod, '_canonical_version') else inst_ver
+        if inst_ver != expected_version:
+            errors.append(f'universal_installer.py VERSION ({inst_ver}) != {expected_version}')
+        if skill_ver != expected_version:
+            errors.append(f'universal_installer.py SKILL_VERSION ({skill_ver}) != {expected_version}')
+        if fallback_ver != expected_version or f"'{expected_version}'" not in inst:
+            errors.append(f'universal_installer.py default canonical version does not match {expected_version}')
+    except Exception as exc:
+        errors.append(f'Failed to inspect universal_installer.py versions: {exc}')
+
     ext_manifest = json.loads((root / 'extension' / 'manifest.json').read_text(encoding='utf-8'))
     if ext_manifest.get('version') != expected_version:
         errors.append(f'extension/manifest.json version {ext_manifest.get("version")} != {expected_version}')
     changelog = (root / 'CHANGELOG.md').read_text(encoding='utf-8')
     if f'## [{expected_version}]' not in changelog:
         errors.append(f'CHANGELOG.md missing section for [{expected_version}]')
+    compat_path = root / 'COMPATIBILITY_MATRIX.md'
+    if compat_path.is_file():
+        compat = compat_path.read_text(encoding='utf-8')
+        if f'v{expected_version}' not in compat:
+            errors.append(f'COMPATIBILITY_MATRIX.md missing reference to v{expected_version}')
     return errors
 
 
