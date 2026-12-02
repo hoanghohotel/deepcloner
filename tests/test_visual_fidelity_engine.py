@@ -270,6 +270,32 @@ class VisualFidelityEngineTests(unittest.TestCase):
         )
         self.assertEqual(r_wrong_eng["checks"]["evidenceCompleteness"], "FAIL")
 
+        # 7. Missing or mismatched provenance on Lighthouse report must FAIL when provenance required
+        comp.write_text(json.dumps({"status": "PASS", "commit": "abc123", "records": [{"device": "desktop-chromium", "browserEngine": "chromium"}]}), encoding="utf-8")
+        asset.write_text(json.dumps({"status": "PASS", "commit": "abc123"}), encoding="utf-8")
+        axe.write_text(json.dumps({"commit": "abc123", "home": {"violations": 0}}), encoding="utf-8")
+        sec.write_text(json.dumps({"overallStatus": "PASS", "commit": "abc123"}), encoding="utf-8")
+
+        lhci.write_text(json.dumps([{"url": "http://127.0.0.1/", "summary": {"performance": 0.98, "accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
+        r_lhci_missing_prov = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
+            axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
+            expected_commit="abc123",
+            require_provenance=True,
+        )
+        self.assertEqual(r_lhci_missing_prov["checks"]["performance"], "FAIL")
+        self.assertIn("performance:missing_commit", r_lhci_missing_prov["provenanceErrors"])
+
+        lhci.write_text(json.dumps([{"commit": "deadbeef", "url": "http://127.0.0.1/", "summary": {"performance": 0.98, "accessibility": 0.95, "best-practices": 0.95}}]), encoding="utf-8")
+        r_lhci_bad_prov = component_visual_diff.aggregate_final_gate(
+            visual_functional_gate_path=vf, completeness_path=comp, asset_manifest_path=asset,
+            axe_report_path=axe, lighthouse_manifest_path=lhci, security_gate_path=sec,
+            expected_commit="abc123",
+            require_provenance=True,
+        )
+        self.assertEqual(r_lhci_bad_prov["checks"]["performance"], "FAIL")
+        self.assertTrue(any(e.startswith("performance:commit_mismatch") for e in r_lhci_bad_prov["provenanceErrors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,28 @@
   - `examples/02-independent-website/` ([benchmark-nordicops.yml](../.github/workflows/benchmark-nordicops.yml)): 9-screen adaptive multi-device benchmark against isolated [fixtures/nordicops-reference/](../fixtures/nordicops-reference/), plus `axe-core`, Lighthouse CI, i18n, and `--require-final-gate`.
 - **Frozen Historical Baseline (`examples/01-saucedemo/`):**
   - Preserved intact (`2/25` visual screens passing, `23/25` failing) for auditability. Do **not** manually patch or delete this historical evidence.
-  - **Proposal (Owner Approval Required):** Move `.github/workflows/benchmark-saucedemo.yml` from automatic PR triggers to `workflow_dispatch` (manual execution only) once the repository owner approves updating branch-protection required checks to target `benchmark-saucedemo-regen.yml` and `benchmark-nordicops.yml`.
+  - **Proposal (Owner Approval Required):** Move `.github/workflows/benchmark-saucedemo.yml` from automatic PR triggers to `workflow_dispatch` (manual execution only) once the repository owner approves updating branch-protection required checks to target `benchmark-saucedemo-regen.yml` and `benchmark-nordicops.yml`:
+
+```diff
+--- a/.github/workflows/benchmark-saucedemo.yml
++++ b/.github/workflows/benchmark-saucedemo.yml
+@@ -1,16 +1,5 @@
+ name: DeepCloner Benchmark 01 (SauceDemo)
+ 
+ on:
+-  push:
+-    branches: ['benchmark/**']
+-    paths:
+-      - 'examples/01-saucedemo/**'
+-      - 'scripts/**'
+-      - '.github/workflows/benchmark-saucedemo.yml'
+-  pull_request:
+-    paths:
+-      - 'examples/01-saucedemo/**'
+-      - 'scripts/**'
+-      - '.github/workflows/benchmark-saucedemo.yml'
+   workflow_dispatch:
+```
 
 ## 2. Host Compatibility Matrix (Tested vs `NOT_TESTED`)
 
