@@ -102,6 +102,8 @@ def _plugin_manifest(platform: str, meta: dict, version: str) -> dict:
                     'Localization scaffolding and component-level visual repair',
                 ],
                 'websiteURL': 'https://github.com/invisioncode/deepcloner',
+                'composerIcon': './assets/deepcloner.svg',
+                'logo': './assets/deepcloner.svg',
             },
         }
 
@@ -143,6 +145,8 @@ def build_agent_archive(
                 meta['manifest_path'],
                 json.dumps(manifest_data, ensure_ascii=False, indent=2) + '\n',
             )
+            if platform == 'codex':
+                zf.write(root / 'adapters' / 'codex-branding.svg', 'assets/deepcloner.svg')
             cmd_file = meta.get('command_file')
             cmd_src = meta.get('command_source')
             if cmd_file and cmd_src and (root / cmd_src).is_file():

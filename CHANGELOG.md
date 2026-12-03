@@ -5,6 +5,8 @@
 - `scripts/validate_packages.py`: Added `validate_codex_plugin_manifest()` enforcing the `interface` object, mandatory fields, types, category allowlist, `author.name`, OpenAI character limits (`displayName <= 30`, `shortDescription <= 30`, `longDescription <= 4000`, `developerName <= 80`, single-line capabilities `<= 120`), valid relative `./skills/` path present in the ZIP, and rejection of unrecognized root properties.
 - `tests/test_distribution_pipeline.py`: Added positive ZIP inspection and negative Codex manifest regression tests.
 
+- Codex packaging: add a self-contained square SVG asset for the required composer icon and logo, validate actual ZIP image files, and add negative regression tests. Actual OpenAI upload validation remains required.
+
 ## [1.6.0] — Multi-Device Intelligence — 2026-12-01
 
 ### Added
