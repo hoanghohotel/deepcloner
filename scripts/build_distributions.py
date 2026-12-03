@@ -70,6 +70,41 @@ def _write_skill_payload(zf: zipfile.ZipFile, root: Path, skill_prefix: PurePosi
 
 
 def _plugin_manifest(platform: str, meta: dict, version: str) -> dict:
+    if platform == 'codex':
+        return {
+            'name': 'deepcloner',
+            'version': version,
+            'description': 'Evidence-first authorized website inspection, DOM/CSS capture, Blueprint generation, and i18n scaffolding.',
+            'author': {
+                'name': 'InvisionCode',
+                'url': 'https://github.com/invisioncode/deepcloner',
+            },
+            'homepage': 'https://github.com/invisioncode/deepcloner',
+            'repository': 'https://github.com/invisioncode/deepcloner',
+            'keywords': ['deepcloner', 'web-cloning', 'playwright', 'blueprint', 'i18n'],
+            'skills': './skills/',
+            'interface': {
+                'displayName': 'DeepCloner',
+                'shortDescription': 'Evidence-first website cloning',
+                'longDescription': (
+                    'DeepCloner is an evidence-first reusable AI Skill for authorized website inspection, '
+                    'DOM and CSS telemetry capture, architecture Blueprint extraction, multi-device visual comparison, '
+                    'localization scaffolding, and automated visual repair guidance. Intended only for authorized '
+                    'surfaces; never bypasses authentication, CAPTCHA, WAF, or access controls and does not guarantee '
+                    'universal parity across arbitrary third-party sites.'
+                ),
+                'developerName': 'InvisionCode',
+                'category': 'Developer Tools',
+                'capabilities': [
+                    'Authorized DOM, CSS, font, and interaction-state capture',
+                    'Architecture Blueprint and observed route diagram generation',
+                    'Multi-device responsive and adaptive layout verification',
+                    'Localization scaffolding and component-level visual repair',
+                ],
+                'websiteURL': 'https://github.com/invisioncode/deepcloner',
+            },
+        }
+
     base = {
         'name': 'deepcloner',
         'version': version,

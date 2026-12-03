@@ -1,6 +1,6 @@
-# DeepCloner v1.6.0 Compatibility Matrix
+# DeepCloner v1.6.1 Compatibility Matrix
 
-This matrix documents all **12 AI agent platforms**, **4 browser extensions**, and **OS support** for DeepCloner `1.6.0`.
+This matrix documents all **12 AI agent platforms**, **4 browser extensions**, and **OS support** for DeepCloner `1.6.1`.
 
 > **Live Discovery Status**: In live runtime tests on commit PR #9, OpenAI Codex (`codex-cli 0.172.0` / `gpt-6.2-astra`) and isolated Antigravity subagent sessions passed live execution (`examples/02-independent-website/CODEX_EXECUTION_SUMMARY.json`). All other 10 agent hosts and 4 browser extension targets remain `NOT_TESTED` for live host runtime discovery; offline archive structure, manifests, `SKILL.md` frontmatter, secret scanning, and SHA256 checksums are validated by `scripts/validate_packages.py`.
 

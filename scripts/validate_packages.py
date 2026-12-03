@@ -94,6 +94,115 @@ def verify_checksums(dist_dir: Path) -> list[str]:
     return errors
 
 
+SUPPORTED_CODEX_CATEGORIES = {
+    'Developer Tools',
+    'Productivity',
+    'Coding',
+    'Design',
+    'Writing',
+    'Research',
+    'Business',
+    'Utilities',
+    'Data',
+    'Engineering & IT',
+    'Creativity',
+}
+
+CODEX_ALLOWED_ROOT_KEYS = {
+    'name',
+    'version',
+    'description',
+    'author',
+    'homepage',
+    'repository',
+    'license',
+    'keywords',
+    'skills',
+    'interface',
+    'mcpServers',
+}
+
+
+def validate_codex_plugin_manifest(pm: Any, expected_version: str, archive_names: set[str] | None = None, context: str = '.codex-plugin/plugin.json') -> list[str]:
+    """Validate OpenAI Codex .codex-plugin/plugin.json against submission schema & limits."""
+    errors: list[str] = []
+    if not isinstance(pm, dict):
+        return [f'{context}: manifest must be a JSON object']
+
+    extra_keys = sorted(set(pm.keys()) - CODEX_ALLOWED_ROOT_KEYS)
+    if extra_keys:
+        errors.append(f'{context}: unrecognized root properties: {", ".join(extra_keys)}')
+
+    if not isinstance(pm.get('name'), str) or not re.match(r'^[a-z0-9][a-z0-9-]*$', pm['name']):
+        errors.append(f'{context}: invalid or missing root name')
+    if pm.get('version') != expected_version:
+        errors.append(f'{context}: manifest version {pm.get("version")} != {expected_version}')
+    if not isinstance(pm.get('description'), str) or not pm['description'].strip():
+        errors.append(f'{context}: missing root description')
+
+    author = pm.get('author')
+    if not isinstance(author, dict) or not isinstance(author.get('name'), str) or not author['name'].strip():
+        errors.append(f'{context}: author must be an object with non-empty author.name')
+
+    skills_path = pm.get('skills')
+    if (
+        not isinstance(skills_path, str)
+        or not skills_path.startswith('./')
+        or '..' in PurePosixPath(skills_path).parts
+        or '\\' in skills_path
+    ):
+        errors.append(f'{context}: skills must be a valid relative path starting with "./" (got {skills_path!r})')
+    elif archive_names is not None:
+        norm = skills_path[2:].strip('/')
+        prefix = f'{norm}/' if norm else ''
+        if not any(n.startswith(prefix) and n.endswith('/SKILL.md') for n in archive_names):
+            errors.append(f'{context}: skills path {skills_path!r} does not contain any */SKILL.md in archive')
+
+    iface = pm.get('interface')
+    if not isinstance(iface, dict):
+        errors.append(f'{context}: interface object is required')
+        return errors
+
+    def _check_str(field: str, max_len: int, *, single_line: bool = True) -> None:
+        val = iface.get(field)
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f'{context}: interface.{field} is required and must be a non-empty string')
+            return
+        if single_line and ('\n' in val or '\r' in val):
+            errors.append(f'{context}: interface.{field} must be single-line')
+        if len(val) > max_len:
+            errors.append(f'{context}: interface.{field} exceeds {max_len} chars (got {len(val)})')
+
+    _check_str('displayName', 30, single_line=True)
+    _check_str('shortDescription', 30, single_line=True)
+    _check_str('longDescription', 4000, single_line=False)
+    _check_str('developerName', 80, single_line=True)
+
+    cat = iface.get('category')
+    if not isinstance(cat, str) or cat not in SUPPORTED_CODEX_CATEGORIES:
+        errors.append(f'{context}: interface.category {cat!r} is not a supported category')
+
+    caps = iface.get('capabilities')
+    if not isinstance(caps, list) or not caps:
+        errors.append(f'{context}: interface.capabilities must be a non-empty array of strings')
+    else:
+        if len(caps) > 20:
+            errors.append(f'{context}: interface.capabilities exceeds max 20 items (got {len(caps)})')
+        for idx, cap in enumerate(caps):
+            if not isinstance(cap, str) or not cap.strip():
+                errors.append(f'{context}: interface.capabilities[{idx}] must be a non-empty string')
+            elif '\n' in cap or '\r' in cap:
+                errors.append(f'{context}: interface.capabilities[{idx}] must be single-line')
+            elif len(cap) > 120:
+                errors.append(f'{context}: interface.capabilities[{idx}] exceeds 120 chars')
+
+    wurl = iface.get('websiteURL')
+    if not isinstance(wurl, str) or not wurl.startswith('https://'):
+        errors.append(f'{context}: interface.websiteURL must be a valid https:// URL')
+
+    return errors
+
+
 def _validate_archive_paths_and_secrets(zf: zipfile.ZipFile, archive_name: str) -> list[str]:
     errors = []
     bad_entry = zf.testzip()
@@ -259,6 +368,9 @@ def validate_all(
                         errors.append(f'{arch_name}: missing {prefix}')
                 if meta['manifest_path'] not in names:
                     errors.append(f'{arch_name}: missing manifest {meta["manifest_path"]}')
+                elif plat_name == 'codex':
+                    pm = json.loads(zf.read(meta['manifest_path']).decode('utf-8'))
+                    errors.extend(validate_codex_plugin_manifest(pm, expected_version, names, f'{arch_name}:{meta["manifest_path"]}'))
                 elif meta['classification'] in ('native_plugin', 'extension'):
                     pm = json.loads(zf.read(meta['manifest_path']).decode('utf-8'))
                     if pm.get('version') != expected_version:

@@ -1,3 +1,10 @@
+## [1.6.1] — Codex Plugin Manifest Hotfix — 2026-12-03
+
+### Fixed
+- `scripts/build_distributions.py` (`_plugin_manifest`): Updated `.codex-plugin/plugin.json` generation to satisfy OpenAI Codex plugin submission requirements — added `author` (`InvisionCode`), required `interface` metadata (`displayName`, `shortDescription`, `longDescription`, `developerName`, `category`, `capabilities`, `websiteURL`), and removed non-standard root properties (`classification`, `live_discovery`) from `.codex-plugin/plugin.json` while preserving `./skills/` and canonical `skills/deepcloner/SKILL.md`.
+- `scripts/validate_packages.py`: Added `validate_codex_plugin_manifest()` enforcing the `interface` object, mandatory fields, types, category allowlist, `author.name`, OpenAI character limits (`displayName <= 30`, `shortDescription <= 30`, `longDescription <= 4000`, `developerName <= 80`, single-line capabilities `<= 120`), valid relative `./skills/` path present in the ZIP, and rejection of unrecognized root properties.
+- `tests/test_distribution_pipeline.py`: Added positive ZIP inspection and negative Codex manifest regression tests.
+
 ## [1.6.0] — Multi-Device Intelligence — 2026-12-01
 
 ### Added
