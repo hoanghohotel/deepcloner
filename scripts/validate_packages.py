@@ -6,6 +6,10 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import io
+import math
+import stat
+from xml.parsers import expat
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -91,6 +95,223 @@ def verify_checksums(dist_dir: Path) -> list[str]:
     for name in sorted(recorded):
         if name not in actual_zips:
             errors.append(f'Checksum listed for missing archive: {name}')
+    return errors
+
+
+SUPPORTED_CODEX_CATEGORIES = {
+    'Developer Tools',
+    'Productivity',
+    'Coding',
+    'Design',
+    'Writing',
+    'Research',
+    'Business',
+    'Utilities',
+    'Data',
+    'Engineering & IT',
+    'Creativity',
+}
+
+CODEX_ALLOWED_ROOT_KEYS = {
+    'name',
+    'version',
+    'description',
+    'author',
+    'homepage',
+    'repository',
+    'license',
+    'keywords',
+    'skills',
+    'interface',
+    'mcpServers',
+    'extensions',
+}
+
+
+CODEX_BRANDING_FIELDS = ('composerIcon', 'logo', 'composerIconDark', 'logoDark')
+CODEX_IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.svg'}
+CODEX_IMAGE_LIMIT = 5 * 1024 * 1024
+
+
+def _branding_path(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.startswith('./') or value != value.strip():
+        return None
+    rel = value[2:]
+    if (
+        not rel or '\\' in rel or ':' in rel
+        or any(ord(c) < 32 or ord(c) == 127 for c in rel)
+        or any(part in ('', '.', '..') for part in rel.split('/'))
+    ):
+        return None
+    return rel
+
+
+def _svg_dimensions(data: bytes) -> tuple[float, float]:
+    """Read bounded UTF-8 SVG; prohibit DTDs and entities."""
+    data.decode('utf-8', errors='strict')
+    parser = expat.ParserCreate(encoding='UTF-8', namespace_separator=' ')
+    root = []
+
+    def reject_declaration(*args):
+        raise ValueError('SVG DTD/entity declarations are forbidden')
+
+    def record_root(name, attrs):
+        if not root:
+            root.append((name, attrs))
+
+    parser.StartDoctypeDeclHandler = reject_declaration
+    parser.EntityDeclHandler = reject_declaration
+    parser.ExternalEntityRefHandler = reject_declaration
+    parser.StartElementHandler = record_root
+    parser.Parse(data, True)
+    if not root or root[0][0] not in ('svg', 'http://www.w3.org/2000/svg svg'):
+        raise ValueError('SVG root must be svg')
+    attrs = root[0][1]
+    if 'viewBox' in attrs:
+        vals = [float(x) for x in re.split(r'[\s,]+', attrs['viewBox'].strip())]
+        if len(vals) != 4 or not all(math.isfinite(x) for x in vals):
+            raise ValueError('SVG viewBox must have four finite numeric values')
+        return vals[2], vals[3]
+    return float(attrs['width']), float(attrs['height'])
+
+
+def _validate_branding_image(data: bytes, ext: str) -> None:
+    if len(data) > CODEX_IMAGE_LIMIT:
+        raise ValueError('image exceeds 5 MiB')
+    if ext == '.svg':
+        width, height = _svg_dimensions(data)
+    else:
+        try:
+            from PIL import Image
+        except ImportError as exc:
+            raise ValueError('Pillow is required to validate raster branding images') from exc
+        expected = {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.webp': 'WEBP'}[ext]
+        with Image.open(io.BytesIO(data)) as im:
+            if im.format != expected:
+                raise ValueError('image extension does not match decoded format')
+            width, height = im.size
+            if width > 4096 or height > 4096:
+                raise ValueError('raster dimensions exceed 4096 pixels')
+            im.verify()
+        with Image.open(io.BytesIO(data)) as im:
+            im.load()
+    if not all(math.isfinite(x) and x >= 48 for x in (width, height)) or width != height:
+        raise ValueError('image must be square and at least 48x48')
+
+
+def validate_codex_branding_assets(pm: Any, zf: zipfile.ZipFile, context: str) -> list[str]:
+    """Validate actual regular image files in the ZIP, not just their names."""
+    iface = pm.get('interface') if isinstance(pm, dict) else None
+    if not isinstance(iface, dict):
+        return []  # Reported by manifest validator.
+    errors = []
+    for field in CODEX_BRANDING_FIELDS:
+        path = _branding_path(iface.get(field))
+        if path is None or PurePosixPath(path).suffix.lower() not in CODEX_IMAGE_EXTENSIONS:
+            continue  # Reported by manifest validator.
+        try:
+            info = zf.getinfo(path)
+            if info.is_dir() or stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):
+                raise ValueError('branding asset must be a regular file')
+            if info.file_size > CODEX_IMAGE_LIMIT:
+                raise ValueError('image exceeds 5 MiB')
+            with zf.open(info) as stream:
+                data = stream.read(CODEX_IMAGE_LIMIT + 1)
+            _validate_branding_image(data, PurePosixPath(path).suffix.lower())
+        except Exception as exc:
+            errors.append(f'{context}: interface.{field}: invalid branding image: {exc}')
+    return errors
+
+
+def validate_codex_plugin_manifest(pm: Any, expected_version: str, archive_names: set[str] | None = None, context: str = '.codex-plugin/plugin.json') -> list[str]:
+    """Validate OpenAI Codex .codex-plugin/plugin.json against submission schema & limits."""
+    errors: list[str] = []
+    if not isinstance(pm, dict):
+        return [f'{context}: manifest must be a JSON object']
+
+    extra_keys = sorted(set(pm.keys()) - CODEX_ALLOWED_ROOT_KEYS)
+    if extra_keys:
+        errors.append(f'{context}: unrecognized root properties: {", ".join(extra_keys)}')
+
+    if not isinstance(pm.get('name'), str) or not re.match(r'^[a-z0-9][a-z0-9-]*$', pm['name']):
+        errors.append(f'{context}: invalid or missing root name')
+    if pm.get('version') != expected_version:
+        errors.append(f'{context}: manifest version {pm.get("version")} != {expected_version}')
+    if not isinstance(pm.get('description'), str) or not pm['description'].strip():
+        errors.append(f'{context}: missing root description')
+
+    author = pm.get('author')
+    if not isinstance(author, dict) or not isinstance(author.get('name'), str) or not author['name'].strip():
+        errors.append(f'{context}: author must be an object with non-empty author.name')
+
+    skills_path = pm.get('skills')
+    if (
+        not isinstance(skills_path, str)
+        or not skills_path.startswith('./')
+        or '..' in PurePosixPath(skills_path).parts
+        or '\\' in skills_path
+    ):
+        errors.append(f'{context}: skills must be a valid relative path starting with "./" (got {skills_path!r})')
+    elif archive_names is not None:
+        norm = skills_path[2:].strip('/')
+        prefix = f'{norm}/' if norm else ''
+        if not any(n.startswith(prefix) and n.endswith('/SKILL.md') for n in archive_names):
+            errors.append(f'{context}: skills path {skills_path!r} does not contain any */SKILL.md in archive')
+
+    iface = pm.get('interface')
+    if not isinstance(iface, dict):
+        errors.append(f'{context}: interface object is required')
+        return errors
+
+    def _check_str(field: str, max_len: int, *, single_line: bool = True) -> None:
+        val = iface.get(field)
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f'{context}: interface.{field} is required and must be a non-empty string')
+            return
+        if single_line and ('\n' in val or '\r' in val):
+            errors.append(f'{context}: interface.{field} must be single-line')
+        if len(val) > max_len:
+            errors.append(f'{context}: interface.{field} exceeds {max_len} chars (got {len(val)})')
+
+    _check_str('displayName', 30, single_line=True)
+    _check_str('shortDescription', 30, single_line=True)
+    _check_str('longDescription', 4000, single_line=False)
+    _check_str('developerName', 80, single_line=True)
+
+    cat = iface.get('category')
+    if not isinstance(cat, str) or cat not in SUPPORTED_CODEX_CATEGORIES:
+        errors.append(f'{context}: interface.category {cat!r} is not a supported category')
+
+    caps = iface.get('capabilities')
+    if not isinstance(caps, list) or not caps:
+        errors.append(f'{context}: interface.capabilities must be a non-empty array of strings')
+    else:
+        if len(caps) > 20:
+            errors.append(f'{context}: interface.capabilities exceeds max 20 items (got {len(caps)})')
+        for idx, cap in enumerate(caps):
+            if not isinstance(cap, str) or not cap.strip():
+                errors.append(f'{context}: interface.capabilities[{idx}] must be a non-empty string')
+            elif '\n' in cap or '\r' in cap:
+                errors.append(f'{context}: interface.capabilities[{idx}] must be single-line')
+            elif len(cap) > 120:
+                errors.append(f'{context}: interface.capabilities[{idx}] exceeds 120 chars')
+
+    for field in CODEX_BRANDING_FIELDS:
+        required = field in ('composerIcon', 'logo')
+        if not required and field not in iface:
+            continue
+        path = _branding_path(iface.get(field))
+        if path is None:
+            errors.append(f'{context}: interface.{field} requires a safe ./-prefixed image path')
+        elif PurePosixPath(path).suffix.lower() not in CODEX_IMAGE_EXTENSIONS:
+            errors.append(f'{context}: interface.{field} has an unsupported image format')
+        elif archive_names is not None and path not in archive_names:
+            errors.append(f'{context}: interface.{field} references a missing image file: {path}')
+
+    wurl = iface.get('websiteURL')
+    if not isinstance(wurl, str) or not wurl.startswith('https://'):
+        errors.append(f'{context}: interface.websiteURL must be a valid https:// URL')
+
     return errors
 
 
@@ -259,6 +480,10 @@ def validate_all(
                         errors.append(f'{arch_name}: missing {prefix}')
                 if meta['manifest_path'] not in names:
                     errors.append(f'{arch_name}: missing manifest {meta["manifest_path"]}')
+                elif plat_name == 'codex':
+                    pm = json.loads(zf.read(meta['manifest_path']).decode('utf-8'))
+                    errors.extend(validate_codex_plugin_manifest(pm, expected_version, names, f'{arch_name}:{meta["manifest_path"]}'))
+                    errors.extend(validate_codex_branding_assets(pm, zf, f'{arch_name}:{meta["manifest_path"]}'))
                 elif meta['classification'] in ('native_plugin', 'extension'):
                     pm = json.loads(zf.read(meta['manifest_path']).decode('utf-8'))
                     if pm.get('version') != expected_version:

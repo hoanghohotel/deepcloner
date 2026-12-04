@@ -15,7 +15,7 @@ import sys
 import tempfile
 import uuid
 
-def _canonical_version(default: str = '1.6.0') -> str:
+def _canonical_version(default: str = '1.6.1') -> str:
     """Resolve canonical package version from adapters/registry.json when present."""
     reg_path = Path(__file__).resolve().parent / 'adapters' / 'registry.json'
     if reg_path.is_file():

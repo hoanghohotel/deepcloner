@@ -77,8 +77,24 @@ class DistributionPipelineTests(unittest.TestCase):
         self.assertEqual(sum(rel_manifest['classifications'].values()), 18)
 
         with zipfile.ZipFile(self.out / 'deepcloner-codex-plugin.zip', 'r') as zf:
+            names = set(zf.namelist())
             pm = json.loads(zf.read('.codex-plugin/plugin.json').decode('utf-8'))
-            self.assertEqual(pm['classification'], 'native_plugin')
+            self.assertEqual(pm['author']['name'], 'InvisionCode')
+            self.assertEqual(pm['skills'], './skills/')
+            self.assertNotIn('classification', pm)
+            self.assertNotIn('live_discovery', pm)
+            iface = pm['interface']
+            self.assertEqual(iface['displayName'], 'DeepCloner')
+            self.assertLessEqual(len(iface['shortDescription']), 30)
+            self.assertEqual(iface['developerName'], 'InvisionCode')
+            self.assertEqual(iface['category'], 'Developer Tools')
+            self.assertTrue(len(iface['capabilities']) > 0)
+            self.assertEqual(iface['websiteURL'], 'https://github.com/invisioncode/deepcloner')
+            self.assertIn('skills/deepcloner/SKILL.md', names)
+            for field in ('composerIcon', 'logo'):
+                self.assertIn(iface[field][2:], names)
+            self.assertEqual(validator.validate_codex_branding_assets(pm, zf, 'test ZIP'), [])
+            self.assertEqual(validator.validate_codex_plugin_manifest(pm, manifest['version'], names), [])
 
         with zipfile.ZipFile(self.out / 'deepcloner-grok-adapter.zip', 'r') as zf:
             self.assertIn('.grok/skills/deepcloner/SKILL.md', zf.namelist())
@@ -108,24 +124,92 @@ class DistributionPipelineTests(unittest.TestCase):
         self.assertTrue(any('aws_access_key' in e for e in errs))
 
     def test_version_consistency_rejects_mismatched_metadata(self):
-        self.assertEqual(validator._validate_version_consistency(ROOT, '1.6.0'), [])
+        expected = builder.load_registry(ROOT / 'adapters' / 'registry.json')['version']
+        self.assertEqual(expected, '1.6.1')
+        self.assertEqual(validator._validate_version_consistency(ROOT, expected), [])
         fake_root = self.out / 'fake_repo'
         fake_root.mkdir(parents=True)
         (fake_root / 'extension').mkdir()
-        (fake_root / 'universal_installer.py').write_text("VERSION = '1.6.0'\nSKILL_VERSION = '1.5.5'\n", encoding='utf-8')
-        (fake_root / 'extension' / 'manifest.json').write_text(json.dumps({'version': '1.5.5'}), encoding='utf-8')
-        (fake_root / 'CHANGELOG.md').write_text('## [1.5.5]\n', encoding='utf-8')
-        (fake_root / 'COMPATIBILITY_MATRIX.md').write_text('# DeepCloner v1.5.5 Compatibility Matrix\n', encoding='utf-8')
+        (fake_root / 'universal_installer.py').write_text("VERSION = '1.6.1'\nSKILL_VERSION = '1.6.0'\n", encoding='utf-8')
+        (fake_root / 'extension' / 'manifest.json').write_text(json.dumps({'version': '1.6.0'}), encoding='utf-8')
+        (fake_root / 'CHANGELOG.md').write_text('## [1.6.0]\n', encoding='utf-8')
+        (fake_root / 'COMPATIBILITY_MATRIX.md').write_text('# DeepCloner v1.6.0 Compatibility Matrix\n', encoding='utf-8')
 
-        errs = validator._validate_version_consistency(fake_root, '1.6.0')
+        errs = validator._validate_version_consistency(fake_root, expected)
         joined = '\n'.join(errs)
         self.assertIn('SKILL_VERSION', joined)
         self.assertIn('extension/manifest.json', joined)
         self.assertIn('CHANGELOG.md', joined)
         self.assertIn('COMPATIBILITY_MATRIX.md', joined)
 
-    def test_installer_upgrade_from_155_to_160_preserves_backup(self):
-        import shutil
+    def test_codex_manifest_validation_rejects_invalid_interface_author_category_lengths_and_paths(self):
+        valid = builder._plugin_manifest('codex', {'classification': 'native_plugin'}, '1.6.1')
+        names = {'skills/deepcloner/SKILL.md', 'assets/deepcloner.svg'}
+        self.assertEqual(validator.validate_codex_plugin_manifest(valid, '1.6.1', names), [])
+
+        # Missing interface object
+        no_iface = {k: v for k, v in valid.items() if k != 'interface'}
+        self.assertTrue(any('interface object is required' in e for e in validator.validate_codex_plugin_manifest(no_iface, '1.6.1', names)))
+
+        # Unrecognized root field, wrong author type, bad skills path
+        bad_root = {**valid, 'classification': 'native_plugin', 'author': 'InvisionCode', 'skills': '../skills'}
+        errs_root = '\n'.join(validator.validate_codex_plugin_manifest(bad_root, '1.6.1', names))
+        self.assertIn('unrecognized root properties', errs_root)
+        self.assertIn('author must be an object', errs_root)
+        self.assertIn('skills must be a valid relative path', errs_root)
+
+        # Unsupported category, oversized displayName/shortDescription, empty capability
+        bad_iface = json.loads(json.dumps(valid))
+        bad_iface['interface']['displayName'] = 'X' * 31
+        bad_iface['interface']['shortDescription'] = 'Y' * 31
+        bad_iface['interface']['category'] = 'Unsupported Category'
+        bad_iface['interface']['capabilities'] = ['']
+        errs_iface = '\n'.join(validator.validate_codex_plugin_manifest(bad_iface, '1.6.1', names))
+        self.assertIn('displayName exceeds 30 chars', errs_iface)
+        self.assertIn('shortDescription exceeds 30 chars', errs_iface)
+        self.assertIn('not a supported category', errs_iface)
+        self.assertIn('capabilities[0] must be a non-empty string', errs_iface)
+
+    def test_codex_branding_paths_and_actual_image_content(self):
+        valid = builder._plugin_manifest('codex', {'classification': 'native_plugin'}, '1.6.1')
+        names = {'skills/deepcloner/SKILL.md', 'assets/deepcloner.svg'}
+        for field in ('composerIcon', 'logo'):
+            for value in (None, '', '../logo.svg', './assets/../logo.svg', './C:/logo.svg',
+                          './assets/missing.svg', './assets/logo.gif', './assets/logo.svg '):
+                with self.subTest(field=field, value=value):
+                    bad = json.loads(json.dumps(valid))
+                    if value is None:
+                        del bad['interface'][field]
+                    else:
+                        bad['interface'][field] = value
+                    self.assertTrue(any(field in e for e in
+                                        validator.validate_codex_plugin_manifest(bad, '1.6.1', names)))
+
+        def check_image(payload, filename='assets/deepcloner.svg'):
+            pm = json.loads(json.dumps(valid))
+            for field in ('composerIcon', 'logo'):
+                pm['interface'][field] = './' + filename
+            path = self.out / 'branding-test.zip'
+            with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr(filename, payload)
+            with zipfile.ZipFile(path) as zf:
+                return validator.validate_codex_branding_assets(pm, zf, 'test ZIP')
+
+        good = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64"/></svg>'
+        self.assertEqual(check_image(good), [])
+        for payload in (
+            b'not an image',
+            b'<svg viewBox="0 0 64 32"/>',
+            b'<svg width="24" height="24"/>',
+            b'<svg viewBox="0 0 inf inf"/>',
+            b'<svg width="64px" height="64px"/>',
+            b'<!DOCTYPE svg [<!ENTITY x "bad">]><svg viewBox="0 0 64 64">&x;</svg>',
+            b' ' * (5 * 1024 * 1024 + 1),
+        ):
+            self.assertTrue(check_image(payload))
+        self.assertTrue(check_image(good, 'assets/deepcloner.png'))
+
+    def test_installer_upgrade_to_latest_preserves_backup(self):
         import subprocess
         import sys
         proj = self.out / 'upgrade_proj'
@@ -133,7 +217,7 @@ class DistributionPipelineTests(unittest.TestCase):
         old_skill.mkdir(parents=True)
         (old_skill / 'SKILL.md').write_text('---\nname: deepcloner\n---\nold\n', encoding='utf-8')
         (old_skill / '.deepcloner-install.json').write_text(
-            json.dumps({'tool': 'deepcloner-universal-installer', 'installer_version': '1.5.5', 'skill_version': '1.5.5'}),
+            json.dumps({'tool': 'deepcloner-universal-installer', 'installer_version': '1.6.0', 'skill_version': '1.6.0'}),
             encoding='utf-8',
         )
         proc = subprocess.run(
@@ -142,13 +226,13 @@ class DistributionPipelineTests(unittest.TestCase):
         )
         self.assertIn('BACKUP retained', proc.stdout)
         marker = json.loads((old_skill / '.deepcloner-install.json').read_text(encoding='utf-8'))
-        self.assertEqual(marker['installer_version'], '1.6.0')
-        self.assertEqual(marker['skill_version'], '1.6.0')
+        self.assertEqual(marker['installer_version'], '1.6.1')
+        self.assertEqual(marker['skill_version'], '1.6.1')
         doc = subprocess.run(
             [sys.executable, str(ROOT / 'universal_installer.py'), 'doctor', '--platform', 'codex', '--scope', 'project', '--project', str(proj)],
             capture_output=True, text=True, check=True,
         )
-        self.assertIn('v1.6.0', doc.stdout)
+        self.assertIn('v1.6.1', doc.stdout)
 
 
 if __name__ == '__main__':
