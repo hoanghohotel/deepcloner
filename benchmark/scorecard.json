@@ -1,6 +1,6 @@
 {
   "schema": "deepcloner-benchmark-scorecard/v2",
-  "generatedAt": "2026-12-05T03:08:00.539423+00:00",
+  "generatedAt": "2026-12-05T03:21:46.499152+00:00",
   "overallStatus": "PASS",
   "archetypeStatuses": {
     "01-landing": "PASS",
@@ -62,8 +62,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 28,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -71,7 +71,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.031
+        "executionTimeSec": 4.45
       },
       "summaryDetails": {
         "visitedRoutes": 2,
@@ -103,8 +103,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 28,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -112,7 +112,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.462
+        "executionTimeSec": 4.251
       },
       "summaryDetails": {
         "visitedRoutes": 5,
@@ -146,8 +146,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 28,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -155,7 +155,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.197
+        "executionTimeSec": 4.304
       },
       "summaryDetails": {
         "visitedRoutes": 6,
@@ -188,8 +188,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 24,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -197,7 +197,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.403
+        "executionTimeSec": 4.202
       },
       "summaryDetails": {
         "visitedRoutes": 2,
@@ -228,8 +228,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 24,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -237,7 +237,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.101
+        "executionTimeSec": 4.189
       },
       "summaryDetails": {
         "visitedRoutes": 3,
@@ -270,8 +270,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 24,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -279,7 +279,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.017
+        "executionTimeSec": 4.273
       },
       "summaryDetails": {
         "visitedRoutes": 3,
@@ -312,8 +312,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 24,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -321,7 +321,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 4.54
+        "executionTimeSec": 4.401
       },
       "summaryDetails": {
         "visitedRoutes": 3,
@@ -353,8 +353,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 28,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -362,7 +362,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.677
+        "executionTimeSec": 4.169
       },
       "summaryDetails": {
         "visitedRoutes": 2,
@@ -383,8 +383,8 @@
         "pageTemplateCoverage": 1.0,
         "interactionCoverage": 1.0,
         "visualSimilarity": {
-          "ssim": 0.9907,
-          "perceptualSimilarity": 0.9531,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
           "status": "PASS"
         },
         "layoutAccuracy": 1.0,
@@ -394,8 +394,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 28,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -403,7 +403,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.3
+        "executionTimeSec": 4.303
       },
       "summaryDetails": {
         "visitedRoutes": 2,
@@ -435,8 +435,8 @@
         "accessibility": "PASS",
         "performance": {
           "status": "PASS",
-          "lcpMs": 40.0,
-          "cls": 0.0
+          "lcpMs": 28,
+          "cls": 0
         },
         "repairSuccessRate": 1.0,
         "outputContractValid": true,
@@ -444,7 +444,7 @@
           "paidApiCalls": 0,
           "localOnly": true
         },
-        "executionTimeSec": 3.276
+        "executionTimeSec": 4.645
       },
       "summaryDetails": {
         "visitedRoutes": 6,

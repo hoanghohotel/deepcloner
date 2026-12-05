@@ -53,7 +53,11 @@ def _schema_shape(value: Any, depth: int = 0) -> Any:
         return [_schema_shape(value[0], depth + 1)]
     if isinstance(value, dict):
         return {
-            str(k): ("[REDACTED_FIELD]" if evidence_engine.SENSITIVE_PARAM_RE.match(str(k)) else _schema_shape(v, depth + 1))
+            evidence_engine.redact_sensitive_text(str(k)): (
+                "[REDACTED_FIELD]"
+                if (evidence_engine.SENSITIVE_PARAM_RE.match(str(k)) or str(k).lower() in evidence_engine.SENSITIVE_KEY_NAMES)
+                else _schema_shape(v, depth + 1)
+            )
             for k, v in list(value.items())[:40]
         }
     return type(value).__name__

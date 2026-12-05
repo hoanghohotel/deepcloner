@@ -157,6 +157,28 @@ class DiscoveryInteractionAuthNetworkTests(unittest.TestCase):
         unverified_notes = " ".join(i["note"] for i in st["unverifiedInteractions"])
         self.assertIn("destructive", unverified_notes.lower())
 
+        # Unobserved transitions and password input values must never crash or leak credentials
+        pw_res = interaction_engine.analyze_interactions(
+            route="/login",
+            url="https://example.com/login",
+            observed_transitions=[
+                {
+                    "selector": "input[type='password']",
+                    "kind": "form",
+                    "trigger": "type",
+                    "inputValue": "SuperSecretPass!99",
+                    "observed": True,
+                },
+                {
+                    "selector": "button#maybe",
+                    "kind": "click",
+                    "observed": False,
+                },
+            ],
+        )
+        self.assertNotIn("SuperSecretPass!99", json.dumps(pw_res))
+        self.assertEqual(pw_res["interactionStates"]["observedInteractions"][1]["classification"], "UNVERIFIED")
+
         with tempfile.TemporaryDirectory() as td:
             interaction_engine.write_interaction_artifacts(res, Path(td))
             for fname in ("interaction-map.md", "interaction-states.json", "user-flows.md", "interaction-test-cases.json"):
@@ -195,17 +217,45 @@ class DiscoveryInteractionAuthNetworkTests(unittest.TestCase):
         self.assertEqual(by_route["/mfa-check"]["verificationStatus"], "UNKNOWN")
         self.assertFalse(evidence_engine.contains_sensitive_leak(res))
 
+        # 404 / 429 / 500 / absent probe must NOT become PUBLIC_ROUTE / VERIFIED
+        err_res = auth_session_engine.analyze_authenticated_app(
+            base_url="https://app.example.com",
+            routes=[
+                {"route": "/missing", "guest": {"httpStatus": 404, "finalPath": "/missing"}},
+                {"route": "/rate-limited", "guest": {"httpStatus": 429, "finalPath": "/rate-limited"}},
+                {"route": "/server-err", "guest": {"httpStatus": 500, "finalPath": "/server-err"}},
+                {"route": "/absent"},
+            ],
+        )
+        for r in err_res["authAnalysis"]["routes"]:
+            self.assertEqual(r["verificationStatus"], "UNKNOWN")
+            self.assertNotEqual(r["classification"], "PUBLIC_ROUTE")
+
+    def test_discovery_blocks_cross_origin_redirect_and_marks_non_2xx_unknown(self):
+        def fake_fetch(url: str):
+            if url.endswith("/redir"):
+                return {"status": 200, "finalUrl": "https://evil.other.example/steal", "body": "<a href='/secret'>S</a>"}
+            if url.endswith("/missing"):
+                return {"status": 404, "finalUrl": url, "body": "<h1>404</h1>"}
+            return {"status": 200, "finalUrl": url, "body": "<a href='/redir'>R</a><a href='/missing'>M</a>"}
+
+        disc = discovery_engine.discover_website("https://allowed.example/", fetcher=fake_fetch)
+        self.assertTrue(any(b["reason"] == "cross_origin_redirect" for b in disc["routeGraph"]["blockedOrSkipped"]))
+        ev_by_route = {e["route"]: e for e in disc["evidenceRecords"]}
+        self.assertEqual(ev_by_route["/"]["verificationStatus"], "VERIFIED")
+        self.assertEqual(ev_by_route["/missing"]["verificationStatus"], "UNKNOWN")
+
     def test_network_intel_rest_graphql_ws_and_secret_stripping(self):
         events = [
             {
-                "url": "https://api.example.com/v1/orders/12345?page=2&sort=desc&token=topsecret999",
+                "url": "https://api.example.com/v1/orders/12345?page=2&sort=desc&token=topsecret999&who=bob%40example.com",
                 "method": "GET",
                 "status": 200,
                 "route": "/orders",
                 "componentRef": "OrdersTable",
                 "loadingObserved": True,
                 "requestBody": {"authorization": "Bearer abcdefg123456"},
-                "responseBody": {"items": [{"id": 1, "total": 49.5}], "nextCursor": "c2", "email": "user@example.com"},
+                "responseBody": {"items": [{"id": 1, "total": 49.5}], "nextCursor": "c2", "email": "user@example.com", "alice@example.com": "role"},
             },
             {
                 "url": "https://api.example.com/graphql",
@@ -232,6 +282,9 @@ class DiscoveryInteractionAuthNetworkTests(unittest.TestCase):
         self.assertNotIn("topsecret999", serialized)
         self.assertNotIn("abcdefg123456", serialized)
         self.assertNotIn("user@example.com", serialized)
+        self.assertNotIn("alice@example.com", serialized)
+        self.assertNotIn("bob@example.com", serialized)
+        self.assertNotIn("bob%40example.com", serialized)
 
         with tempfile.TemporaryDirectory() as td:
             network_intel.write_network_artifacts(res, Path(td))

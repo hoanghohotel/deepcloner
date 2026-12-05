@@ -92,6 +92,14 @@ class VisualA11yArchTests(unittest.TestCase):
             self.assertTrue((Path(td) / "accessibility-report.md").is_file())
             self.assertTrue((Path(td) / "performance-report.md").is_file())
 
+        perf_null = a11y_perf_intel.analyze_performance(html="<main></main>", web_vitals={"lcpMs": None, "unrelated": 1})
+        self.assertEqual(perf_null["webVitalsStatus"], "NOT_TESTED")
+        self.assertEqual(perf_null["status"], "NOT_TESTED")
+
+        arch_empty = architecture_intel.build_architecture_blueprint()
+        self.assertEqual(arch_empty["componentTree"]["observedRegions"], [])
+        self.assertEqual(arch_empty["componentTree"]["templateModules"], [])
+
     def test_architecture_intel_detects_nextjs_tailwind_and_preserves_stack(self):
         with tempfile.TemporaryDirectory() as td:
             proj = Path(td)

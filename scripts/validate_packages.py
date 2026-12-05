@@ -479,6 +479,7 @@ def validate_all(
                     if not any(n.startswith(prefix) for n in names):
                         errors.append(f'{arch_name}: missing {prefix}')
                 required_skill_entries = (
+                    'adapters/registry.json',
                     'adapters/shared-protocol.md',
                     'adapters/design-profiles/registry.json',
                     'scripts/evidence_engine.py',

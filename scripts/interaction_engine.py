@@ -157,9 +157,17 @@ def analyze_interactions(
         seen_selectors.add(selector)
         kind = str(tr.get("kind") or infer_control_interaction_kind(tr))
         comp_id = str(tr.get("componentId") or f"comp-{hashlib.sha256(selector.encode()).hexdigest()[:8]}")
-        classification = "OBSERVED" if tr.get("observed", True) else "UNVERIFIED"
+        is_obs = bool(tr.get("observed", True))
+        classification = "OBSERVED" if is_obs else "UNVERIFIED"
         from_state = str(tr.get("fromState") or "default")
         to_state = str(tr.get("toState") or f"{kind}-active")
+
+        safe_input_val = tr.get("inputValue")
+        if safe_input_val is not None:
+            is_pwd = bool(
+                re.search(r"(?i)(?:password|passwd|secret|token|otp|auth|pin|cvv)", f"{selector} {tr.get('label', '')} {tr.get('attributes', '')}")
+            )
+            safe_input_val = "[REDACTED]" if is_pwd else evidence_engine.redact_sensitive_data(safe_input_val)
 
         ev = evidence_engine.create_evidence_record(
             url=url,
@@ -174,13 +182,12 @@ def analyze_interactions(
                 "toState": to_state,
                 "domDelta": tr.get("domDelta") or {},
                 "asyncState": to_state if to_state in ASYNC_UI_STATES else None,
-            },
+            } if is_obs else {},
             css_properties=tr.get("cssProperties") or {},
             interaction_state=to_state,
             screenshot_ref=str(tr.get("screenshotRef") or ""),
-            source="playwright_runtime" if classification == "OBSERVED" else "inferred",
-            verification_status="VERIFIED" if classification == "OBSERVED" else "UNKNOWN",
-            inference_explanation="Transition inferred rather than runtime triggered." if classification == "INFERRED" else "",
+            source="playwright_runtime" if is_obs else "dom_inspector",
+            verification_status="VERIFIED" if is_obs else "UNKNOWN",
         )
         evidence_records.append(ev)
 
@@ -212,7 +219,7 @@ def analyze_interactions(
                 "action": {
                     "type": tr.get("trigger") or kind,
                     "selector": selector,
-                    "inputValue": tr.get("inputValue"),
+                    "inputValue": safe_input_val,
                 },
                 "expectedState": to_state,
                 "assertions": list(tr.get("assertions") or [f"State changes from {from_state} to {to_state}"]),

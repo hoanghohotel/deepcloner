@@ -124,6 +124,57 @@ class EvidenceEngineTests(unittest.TestCase):
         errs2 = evidence_engine.validate_evidence_map(emap2)
         self.assertTrue(any("unredacted" in e for e in errs2))
 
+        # Coordinated tampering of BOTH confidenceScore and breakdown.finalScore must fail
+        emap3 = evidence_engine.build_evidence_map([rec])
+        emap3["records"][0]["confidenceScore"] = 1.0
+        emap3["records"][0]["confidenceBreakdown"]["finalScore"] = 1.0
+        errs3 = evidence_engine.validate_evidence_map(emap3)
+        self.assertTrue(any("rubric calculation" in e for e in errs3))
+
+        # Plaintext password dict key must fail leak check
+        emap4 = evidence_engine.build_evidence_map([rec])
+        emap4["records"][0]["observedData"] = {"password": "hunter2_value"}
+        errs4 = evidence_engine.validate_evidence_map(emap4)
+        self.assertTrue(any("unredacted" in e for e in errs4))
+
+    def test_inferred_fallback_from_dom_inspector_never_exceeds_cap_and_observed_data_conflicts(self):
+        # dom_inspector without viewport/context falls back to INFERRED and MUST stay <= 0.65
+        inf_rec = evidence_engine.create_evidence_record(
+            url="https://example.com/",
+            route="/",
+            viewport=None,
+            device_profile="",
+            observed_data={"title": "Home"},
+            screenshot_ref="shots/home.png",
+            source="dom_inspector",
+            corroborating_sources=["playwright_runtime"],
+            inference_explanation="Missing viewport context; inferred structure only.",
+        )
+        self.assertEqual(inf_rec["verificationStatus"], "INFERRED")
+        self.assertLessEqual(inf_rec["confidenceScore"], evidence_engine.INFERRED_CONFIDENCE_CAP)
+
+        # Contradicting observedData across two sources must mark CONFLICTED
+        a = evidence_engine.create_evidence_record(
+            url="https://example.com/",
+            route="/",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            selector="button#buy",
+            observed_data={"disabled": True},
+            source="dom_inspector",
+        )
+        b = evidence_engine.create_evidence_record(
+            url="https://example.com/",
+            route="/",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            selector="button#buy",
+            observed_data={"disabled": False},
+            source="playwright_runtime",
+        )
+        emap = evidence_engine.build_evidence_map([a, b])
+        self.assertEqual(emap["statusCounts"]["CONFLICTED"], 2)
+
     def test_legacy_bundle_and_completeness_adaptation(self):
         legacy = {
             "schema": "deepcloner-browser-evidence/v1",

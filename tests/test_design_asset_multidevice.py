@@ -64,6 +64,26 @@ class DesignAssetMultiDeviceTests(unittest.TestCase):
         self.assertEqual(empty_res["tokens"]["colors"]["light"]["background"], "UNKNOWN")
         self.assertIsNone(empty_res["previewHtml"])
 
+        # Dark-only capture produces dark preview ONLY, and dual light+dark avoids duplicate evidenceIds
+        dark_only = design_intel.build_design_intelligence(mode=design_intel.MODE_FAITHFUL, records=[_sample_record(theme="dark")])
+        self.assertIsNone(dark_only["previewHtml"])
+        self.assertIsNotNone(dark_only["previewDarkHtml"])
+        self.assertEqual(dark_only["tokens"]["responsive"]["themesObserved"], ["dark"])
+
+        both = design_intel.build_design_intelligence(
+            mode=design_intel.MODE_FAITHFUL,
+            records=[_sample_record(theme="light"), _sample_record(theme="dark")],
+        )
+        self.assertEqual(evidence_engine.validate_evidence_map(both["evidenceMap"]), [])
+
+        # Re-writing light-only into the same dir must remove stale preview-dark.html
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            design_intel.write_design_artifacts(both, out)
+            self.assertTrue((out / "preview-dark.html").is_file())
+            design_intel.write_design_artifacts(res, out)
+            self.assertFalse((out / "preview-dark.html").exists())
+
     def test_design_mode_b_inspired_profiles_and_attribution(self):
         res = design_intel.build_design_intelligence(
             mode=design_intel.MODE_INSPIRED,

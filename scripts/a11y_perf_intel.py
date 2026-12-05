@@ -263,18 +263,21 @@ def analyze_performance(
 
     wv = web_vitals or {}
     vitals_status = "NOT_TESTED"
-    if wv:
-        lcp = wv.get("lcpMs")
-        inp = wv.get("inpMs")
-        cls = wv.get("cls")
+    lcp = wv.get("lcpMs") if isinstance(wv, dict) else None
+    inp = wv.get("inpMs") if isinstance(wv, dict) else None
+    cls = wv.get("cls") if isinstance(wv, dict) else None
+    has_lcp = isinstance(lcp, (int, float)) and not isinstance(lcp, bool)
+    has_inp = isinstance(inp, (int, float)) and not isinstance(inp, bool)
+    has_cls = isinstance(cls, (int, float)) and not isinstance(cls, bool)
+    if has_lcp or has_inp or has_cls:
         vitals_fail = False
-        if isinstance(lcp, (int, float)) and lcp > 2500:
+        if has_lcp and float(lcp) > 2500:
             findings.append({"category": "lcp_slow", "severity": "HIGH", "detail": f"LCP {lcp}ms > 2500ms budget."})
             vitals_fail = True
-        if isinstance(inp, (int, float)) and inp > 200:
+        if has_inp and float(inp) > 200:
             findings.append({"category": "inp_slow", "severity": "HIGH", "detail": f"INP {inp}ms > 200ms budget."})
             vitals_fail = True
-        if isinstance(cls, (int, float)) and cls > 0.1:
+        if has_cls and float(cls) > 0.1:
             findings.append({"category": "cls_high", "severity": "HIGH", "detail": f"CLS {cls} > 0.10 budget."})
             vitals_fail = True
         vitals_status = "FAIL" if vitals_fail else "PASS"

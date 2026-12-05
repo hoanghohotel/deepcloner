@@ -146,6 +146,18 @@ def classify_guest_vs_auth_route(
             },
         )
 
+    if g_status is None or (isinstance(g_status, int) and g_status >= 400):
+        return (
+            "UNAVAILABLE_OR_ERROR",
+            "UNKNOWN",
+            {
+                "access": "NOT_ACCESSIBLE",
+                "guestStatus": g_status,
+                "authStatus": a_status,
+                "reason": "Route could not be loaded (missing probe, 404, 429, or 5xx error); content remains UNKNOWN.",
+            },
+        )
+
     return (
         "PUBLIC_ROUTE",
         "VERIFIED",

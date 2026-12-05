@@ -241,14 +241,36 @@ def parse_sitemap_xml(xml_text: str, allowed_origins: set[str], base_url: str) -
     return urls
 
 
-def _default_http_fetcher(url: str, timeout: float = 8.0) -> dict[str, Any]:
+def _origin_of(raw_url: str) -> str:
+    p = urlsplit(str(raw_url).strip())
+    if not p.scheme or not p.hostname:
+        return ""
+    port = f":{p.port}" if p.port else ""
+    return f"{p.scheme.lower()}://{p.hostname.lower()}{port}"
+
+
+def _default_http_fetcher(url: str, timeout: float = 8.0, allowed_origins: set[str] | None = None) -> dict[str, Any]:
+    from urllib.request import HTTPRedirectHandler, build_opener
+
+    origins = allowed_origins or {_origin_of(url)}
+
+    class _ScopeRedirectHandler(HTTPRedirectHandler):
+        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
+            target = urljoin(req.full_url, newurl)
+            if _origin_of(target) not in origins:
+                raise PermissionError(f"blocked_cross_origin_redirect:{_origin_of(target)}")
+            return super().redirect_request(req, fp, code, msg, headers, target)
+
+    opener = build_opener(_ScopeRedirectHandler)
     req = Request(url, headers={"User-Agent": "DeepCloner-Discovery/1.0"})
     try:
-        with urlopen(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             ctype = resp.headers.get("Content-Type", "")
             raw = resp.read(512 * 1024)
             body = raw.decode("utf-8", errors="replace") if ("html" in ctype or "xml" in ctype or "text" in ctype or not ctype) else ""
             return {"status": resp.status, "finalUrl": resp.geturl(), "contentType": ctype, "body": body}
+    except PermissionError as exc:
+        return {"status": 302, "finalUrl": url, "contentType": "", "body": "", "blockedReason": str(exc)}
     except URLError as exc:
         code = getattr(exc, "code", None)
         return {"status": int(code) if isinstance(code, int) else None, "finalUrl": url, "contentType": "", "body": "", "error": str(exc)}
@@ -270,7 +292,7 @@ def discover_website(
     port_part = f":{start_parts.port}" if start_parts.port else ""
     default_origin = f"{start_parts.scheme.lower()}://{start_parts.hostname.lower()}{port_part}"
     origins = set(allowed_origins or {default_origin})
-    fetch = fetcher or _default_http_fetcher
+    fetch = fetcher or (lambda u: _default_http_fetcher(u, allowed_origins=origins))
 
     norm_start = normalize_in_scope_url(start_url, start_url, origins)
     assert norm_start is not None
@@ -329,15 +351,24 @@ def discover_website(
         visited.add(cur_url)
         resp = fetch(cur_url)
         status = resp.get("status")
+        raw_final = resp.get("finalUrl") or cur_url
+        norm_final = normalize_in_scope_url(raw_final, cur_url, origins)
+        if resp.get("blockedReason") or norm_final is None:
+            blocked_or_skipped.append({
+                "url": evidence_engine.redact_url(cur_url),
+                "reason": resp.get("blockedReason") or "cross_origin_redirect",
+            })
+            continue
         body = resp.get("body") or ""
-        final_url = normalize_in_scope_url(resp.get("finalUrl") or cur_url, cur_url, origins) or cur_url
+        final_url = norm_final
         final_path = urlsplit(final_url).path or "/"
 
         parser = _HtmlLinkStructureParser()
-        if body:
+        is_http_ok = isinstance(status, int) and 200 <= status < 300
+        if body and is_http_ok:
             parser.feed(body)
 
-        is_blocked = status in (401, 403, 429) or parser.auth_form_detected and "/login" in final_path.lower()
+        is_blocked = (not is_http_ok) or (parser.auth_form_detected and "/login" in final_path.lower())
         body_sig = hashlib.sha256(body.strip().encode("utf-8")).hexdigest()[:12] if body.strip() else ""
         duplicate_of = None
         if body_sig and body_sig in body_hashes and body_hashes[body_sig] != final_url:
@@ -373,22 +404,26 @@ def discover_website(
             device_profile="discovery-crawler",
             selector="document",
             component_ref=f"template:{template}",
-            observed_data={
-                "httpStatus": status,
-                "title": parser.title,
-                "template": template,
-                "skeletonHash": parser.skeleton_hash,
-                "linksFound": len(child_urls),
-                "paginationDetected": parser.pagination_detected,
-                "tabsDetected": parser.tabs_detected,
-                "nestedNavDetected": parser.nested_nav,
-                "formsCount": parser.forms_count,
-                "searchDetected": parser.search_detected,
-            },
+            observed_data=(
+                {
+                    "httpStatus": status,
+                    "title": parser.title,
+                    "template": template,
+                    "skeletonHash": parser.skeleton_hash,
+                    "linksFound": len(child_urls),
+                    "paginationDetected": parser.pagination_detected,
+                    "tabsDetected": parser.tabs_detected,
+                    "nestedNavDetected": parser.nested_nav,
+                    "formsCount": parser.forms_count,
+                    "searchDetected": parser.search_detected,
+                }
+                if is_http_ok
+                else {}
+            ),
             css_properties={},
             interaction_state="default",
             source="dom_inspector",
-            verification_status="UNKNOWN" if status in (401, 403) else "VERIFIED",
+            verification_status="VERIFIED" if is_http_ok else "UNKNOWN",
         )
         evidence_records.append(ev)
 

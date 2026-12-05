@@ -219,8 +219,8 @@ def build_design_intelligence(
             route=route,
             viewport=vp,
             device_profile=device,
-            selector="document",
-            component_ref="design-tokens",
+            selector=f"document[theme={theme}]",
+            component_ref=f"design-tokens:{theme}",
             observed_data={
                 "cssVarCount": len(rec.get("cssVariables") or {}),
                 "loadedFonts": rec.get("loadedFonts") or [],
@@ -270,11 +270,12 @@ def build_design_intelligence(
 
     if mode == MODE_FAITHFUL:
         primary_font = _top_or_unknown(font_families, 1)
-        light_surface = themes_seen.get("light", {}).get("background") or _top_or_unknown(bg_colors, 1)
-        light_text = themes_seen.get("light", {}).get("text") or _top_or_unknown(text_colors, 1)
         accent = (comp_styles.get("button") or {}).get("backgroundColor") or "UNKNOWN"
-        colors_section = {
-            "light": {
+        colors_section: dict[str, Any] = {}
+        if "light" in themes_seen or not themes_seen:
+            light_surface = themes_seen.get("light", {}).get("background") or _top_or_unknown(bg_colors, 1)
+            light_text = themes_seen.get("light", {}).get("text") or _top_or_unknown(text_colors, 1)
+            colors_section["light"] = {
                 "background": light_surface,
                 "surface": _top_or_unknown(bg_colors, 3)[1] if len(bg_colors) > 1 else "UNKNOWN",
                 "text": light_text,
@@ -282,11 +283,13 @@ def build_design_intelligence(
                 "paletteObserved": _top_or_unknown(bg_colors, 8),
                 "textPaletteObserved": _top_or_unknown(text_colors, 6),
             }
-        }
         if "dark" in themes_seen:
             colors_section["dark"] = {
                 "background": themes_seen["dark"].get("background") or "UNKNOWN",
                 "text": themes_seen["dark"].get("text") or "UNKNOWN",
+                "primaryAccent": accent,
+                "paletteObserved": _top_or_unknown(bg_colors, 8),
+                "textPaletteObserved": _top_or_unknown(text_colors, 6),
             }
         typography_section = {
             "primaryFontFamily": primary_font,
@@ -489,10 +492,17 @@ def write_design_artifacts(design: dict[str, Any], out_dir: Path) -> None:
     (out_dir / "typography.md").write_text(design["typographyMd"], encoding="utf-8")
     (out_dir / "theme-spec.md").write_text(design["themeSpecMd"], encoding="utf-8")
     (out_dir / "evidence-map.json").write_text(json.dumps(design["evidenceMap"], indent=2) + "\n", encoding="utf-8")
+    preview_path = out_dir / "preview.html"
     if design["previewHtml"]:
-        (out_dir / "preview.html").write_text(design["previewHtml"], encoding="utf-8")
+        preview_path.write_text(design["previewHtml"], encoding="utf-8")
+    elif preview_path.exists():
+        preview_path.unlink()
+
+    preview_dark_path = out_dir / "preview-dark.html"
     if design["previewDarkHtml"]:
-        (out_dir / "preview-dark.html").write_text(design["previewDarkHtml"], encoding="utf-8")
+        preview_dark_path.write_text(design["previewDarkHtml"], encoding="utf-8")
+    elif preview_dark_path.exists():
+        preview_dark_path.unlink()
 
 
 def main(argv: list[str] | None = None) -> int:

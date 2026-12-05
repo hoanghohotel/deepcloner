@@ -134,8 +134,8 @@ def build_architecture_blueprint(
         "root": "AppShell",
         "layoutStrategy": strategy,
         "reusableExistingComponents": detected["existingComponents"],
-        "observedRegions": sorted((design_tokens or {}).get("components", {}).keys()) or ["header", "navigation", "main", "footer"],
-        "templateModules": sorted({t for p in patterns for t in p.get("templates", [])}) or ["landing"],
+        "observedRegions": sorted((design_tokens or {}).get("components", {}).keys()),
+        "templateModules": sorted({t for p in patterns for t in p.get("templates", [])}),
     }
 
     reuse_recommendations = []

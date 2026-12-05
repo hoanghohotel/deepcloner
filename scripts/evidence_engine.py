@@ -51,7 +51,7 @@ SENSITIVE_TEXT_PATTERNS = (
 
 
 def redact_url(raw_url: str) -> str:
-    """Strip URL userinfo and mask values of sensitive query parameters while preserving route structure."""
+    """Strip URL userinfo and mask sensitive query params/values while preserving route structure."""
     if not raw_url:
         return ""
     try:
@@ -65,7 +65,7 @@ def redact_url(raw_url: str) -> str:
         netloc = f"{netloc}:{parsed.port}"
     query_pairs = parse_qsl(parsed.query, keep_blank_values=True)
     safe_pairs = [
-        (k, "[REDACTED]" if SENSITIVE_PARAM_RE.match(k) else v)
+        (k, "[REDACTED]" if SENSITIVE_PARAM_RE.match(k) else redact_sensitive_text(v))
         for k, v in query_pairs
     ]
     safe_query = urlencode(safe_pairs)
@@ -104,13 +104,32 @@ def redact_sensitive_data(obj: Any, _depth: int = 0) -> Any:
     return obj
 
 
+SENSITIVE_KEY_NAMES = {
+    "cookie", "cookies", "set-cookie", "authorization", "x-api-key", "passwd", "secretkey",
+    "password", "secret", "token", "access_token", "refresh_token", "id_token", "api_key", "apikey",
+}
+
+
 def contains_sensitive_leak(obj: Any) -> bool:
-    """Return True if raw unredacted credential/token/email patterns appear in serialized output."""
+    """Return True if unredacted secrets, tokens, emails, or plaintext sensitive dict fields appear."""
     text = json.dumps(obj, ensure_ascii=False)
     for pat in SENSITIVE_TEXT_PATTERNS:
         if pat.search(text):
             return True
-    return False
+
+    def _walk(node: Any) -> bool:
+        if isinstance(node, dict):
+            for k, v in node.items():
+                ks = str(k).lower()
+                if (ks in SENSITIVE_KEY_NAMES or SENSITIVE_PARAM_RE.match(ks)) and isinstance(v, str) and v.strip() and v not in ("[REDACTED]", "[REDACTED_FIELD]"):
+                    return True
+                if _walk(v):
+                    return True
+        elif isinstance(node, list):
+            return any(_walk(item) for item in node)
+        return False
+
+    return _walk(obj)
 
 
 def stable_evidence_id(
@@ -205,24 +224,27 @@ def compute_confidence(
     partial_pen = RUBRIC_WEIGHTS["partialCapturePenalty"] if truncated else 0.0
     conflict_pen = RUBRIC_WEIGHTS["conflictPenalty"] if conflict_list else 0.0
 
-    raw = direct + corrob + ctx + prov + partial_pen + conflict_pen
-    capped = False
-    if is_inferred and raw > INFERRED_CONFIDENCE_CAP:
-        raw = INFERRED_CONFIDENCE_CAP
-        capped = True
-
-    final_score = round(max(0.0, min(1.0, raw)), 4)
-
+    # Determine verificationStatus before applying INFERRED cap so no INFERRED record exceeds 0.65.
     if conflict_list or requested_status == "CONFLICTED":
         status = "CONFLICTED"
     elif is_inferred:
         status = "INFERRED"
-    elif direct > 0 and ctx > 0:
+    elif direct > 0 and ctx > 0 and requested_status != "UNKNOWN":
         status = "VERIFIED"
+    elif requested_status == "UNKNOWN":
+        status = "UNKNOWN"
     elif has_obs:
         status = requested_status if requested_status in {"VERIFIED", "INFERRED"} else "INFERRED"
     else:
         status = "UNKNOWN"
+
+    raw = direct + corrob + ctx + prov + partial_pen + conflict_pen
+    capped = False
+    if (is_inferred or status == "INFERRED") and raw > INFERRED_CONFIDENCE_CAP:
+        raw = INFERRED_CONFIDENCE_CAP
+        capped = True
+
+    final_score = round(max(0.0, min(1.0, raw)), 4)
 
     breakdown = {
         "directObservation": round(direct, 4),
@@ -343,14 +365,25 @@ def merge_evidence_records(records: list[dict[str, Any]]) -> list[dict[str, Any]
         if len(items) == 1:
             out.append(items[0])
             continue
-        # Compare key CSS props & scalar observedData keys for contradictions
+        # Compare both cssProperties and observedData keys for contradictions
         css_values: dict[str, set[str]] = {}
+        obs_values: dict[str, set[str]] = {}
         for item in items:
             for k, v in (item.get("cssProperties") or {}).items():
                 css_values.setdefault(k, set()).add(json.dumps(v, sort_keys=True))
+            obs = item.get("observedData")
+            if isinstance(obs, dict):
+                for k, v in obs.items():
+                    if k in ("timestamp",):
+                        continue
+                    obs_values.setdefault(k, set()).add(json.dumps(v, sort_keys=True))
         contradictions = [
-            {"property": k, "values": sorted(vs)}
+            {"property": f"css.{k}", "values": sorted(vs)}
             for k, vs in css_values.items()
+            if len(vs) > 1
+        ] + [
+            {"property": f"observedData.{k}", "values": sorted(vs)}
+            for k, vs in obs_values.items()
             if len(vs) > 1
         ]
         for item in items:
@@ -443,6 +476,29 @@ def validate_evidence_map(evidence_map: dict[str, Any]) -> list[str]:
         breakdown = rec.get("confidenceBreakdown")
         if not isinstance(breakdown, dict) or abs(float(breakdown.get("finalScore", -1)) - float(score or 0)) > 1e-4:
             errors.append(f"{eid}: confidenceScore mismatch with confidenceBreakdown")
+
+        if status == "INFERRED" and isinstance(score, (int, float)) and float(score) > INFERRED_CONFIDENCE_CAP + 1e-9:
+            errors.append(f"{eid}: INFERRED confidenceScore {score} exceeds cap {INFERRED_CONFIDENCE_CAP}")
+
+        # Recompute expected confidenceScore from record fields so coordinated tampering fails
+        if status in VERIFICATION_STATUSES and src in EVIDENCE_SOURCES:
+            expected_score, _, _ = compute_confidence(
+                observed_data=rec.get("observedData"),
+                css_properties=rec.get("cssProperties"),
+                source=src,
+                corroborating_sources=rec.get("corroboratingSources"),
+                viewport=rec.get("viewport"),
+                device_profile=str(rec.get("deviceProfile") or ""),
+                interaction_state=str(rec.get("interactionState") or ""),
+                screenshot_ref=str(rec.get("screenshotRef") or ""),
+                artifact_ref=str(rec.get("artifactRef") or ""),
+                timestamp=str(rec.get("timestamp") or ""),
+                truncated=bool(rec.get("truncated", False)),
+                conflicts=rec.get("conflicts"),
+                requested_status=status,
+            )
+            if isinstance(score, (int, float)) and abs(expected_score - float(score)) > 1e-4:
+                errors.append(f"{eid}: confidenceScore {score} does not match rubric calculation {expected_score}")
 
         if status == "INFERRED" and not str(rec.get("inferenceExplanation") or "").strip():
             errors.append(f"{eid}: INFERRED record missing inferenceExplanation")
