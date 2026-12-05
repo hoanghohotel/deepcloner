@@ -478,6 +478,30 @@ def validate_all(
                     prefix = f"{meta['archive_skill_dir']}/{req_dir}"
                     if not any(n.startswith(prefix) for n in names):
                         errors.append(f'{arch_name}: missing {prefix}')
+                required_skill_entries = (
+                    'adapters/shared-protocol.md',
+                    'adapters/design-profiles/registry.json',
+                    'scripts/evidence_engine.py',
+                    'scripts/discovery_engine.py',
+                    'scripts/interaction_engine.py',
+                    'scripts/auth_session_engine.py',
+                    'scripts/network_intel.py',
+                    'scripts/design_intel.py',
+                    'scripts/a11y_perf_intel.py',
+                    'scripts/architecture_intel.py',
+                    'scripts/autonomous_qa.py',
+                    'scripts/agent_runtime.py',
+                    'scripts/output_contract.py',
+                    'references/evidence-confidence.md',
+                    'references/discovery-interaction-auth.md',
+                    'references/design-intelligence.md',
+                    'references/architecture-autonomous-qa.md',
+                    'references/output-contract.md',
+                )
+                for req_entry in required_skill_entries:
+                    full_req = f"{meta['archive_skill_dir']}/{req_entry}"
+                    if full_req not in names:
+                        errors.append(f'{arch_name}: missing required intelligence payload {full_req}')
                 if meta['manifest_path'] not in names:
                     errors.append(f'{arch_name}: missing manifest {meta["manifest_path"]}')
                 elif plat_name == 'codex':

@@ -67,6 +67,11 @@ def _write_skill_payload(zf: zipfile.ZipFile, root: Path, skill_prefix: PurePosi
             zf.write(src, (skill_prefix / fname).as_posix())
     for dname in SKILL_FOLDERS:
         _write_dir_to_zip(zf, root / dname, skill_prefix / dname)
+    # Bundle shared cross-agent protocol and on-demand design profile registry inside skill payload
+    shared_proto = root / 'adapters' / 'shared-protocol.md'
+    if shared_proto.is_file():
+        zf.write(shared_proto, (skill_prefix / 'adapters' / 'shared-protocol.md').as_posix())
+    _write_dir_to_zip(zf, root / 'adapters' / 'design-profiles', skill_prefix / 'adapters' / 'design-profiles')
 
 
 def _plugin_manifest(platform: str, meta: dict, version: str) -> dict:

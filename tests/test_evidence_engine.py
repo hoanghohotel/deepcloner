@@ -1,0 +1,144 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import evidence_engine  # noqa: E402
+
+
+class EvidenceEngineTests(unittest.TestCase):
+    def test_verified_record_rubric_math_and_artifacts(self):
+        rec = evidence_engine.create_evidence_record(
+            url="https://user:pass@example.com/products?token=secret123&page=2#top",
+            route="/products",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            selector="main.catalog",
+            component_ref="catalog-grid",
+            observed_data={"itemCount": 12},
+            css_properties={"display": "grid", "gap": "16px"},
+            interaction_state="default",
+            screenshot_ref="screenshots/products.png",
+            source="playwright_runtime",
+            corroborating_sources=["dom_inspector"],
+        )
+        self.assertEqual(rec["verificationStatus"], "VERIFIED")
+        self.assertEqual(rec["confidenceScore"], 1.0)
+        self.assertNotIn("user:pass", rec["url"])
+        self.assertNotIn("secret123", rec["url"])
+        self.assertIn("token=%5BREDACTED%5D", rec["url"])
+        self.assertIn("page=2", rec["url"])
+
+        emap = evidence_engine.build_evidence_map([rec])
+        self.assertEqual(evidence_engine.validate_evidence_map(emap), [])
+
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            evidence_engine.write_evidence_artifacts(emap, out_dir)
+            self.assertTrue((out_dir / "evidence-map.json").is_file())
+            self.assertTrue((out_dir / "evidence-report.md").is_file())
+            self.assertTrue((out_dir / "confidence-report.md").is_file())
+
+    def test_inferred_record_capped_and_requires_explanation(self):
+        with self.assertRaises(ValueError):
+            evidence_engine.create_evidence_record(
+                url="https://example.com/api",
+                route="/api",
+                viewport={"width": 1440, "height": 900},
+                device_profile="desktop-chromium",
+                observed_data={"pagination": True},
+                source="inferred",
+                verification_status="INFERRED",
+                inference_explanation="",
+            )
+
+        rec = evidence_engine.create_evidence_record(
+            url="https://example.com/items",
+            route="/items",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            observed_data={"pagination": True},
+            source="inferred",
+            screenshot_ref="shots/items.png",
+            corroborating_sources=["dom_inspector", "network_observer"],
+            inference_explanation="Inferred cursor pagination from observed ?cursor= query changes.",
+        )
+        self.assertEqual(rec["verificationStatus"], "INFERRED")
+        self.assertLessEqual(rec["confidenceScore"], evidence_engine.INFERRED_CONFIDENCE_CAP)
+
+    def test_unknown_and_conflicted_detection(self):
+        unk = evidence_engine.create_evidence_record(
+            url="https://example.com/admin",
+            route="/admin",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            source="dom_inspector",
+        )
+        self.assertEqual(unk["verificationStatus"], "UNKNOWN")
+        self.assertEqual(unk["confidenceScore"], 0.0)
+
+        r1 = evidence_engine.create_evidence_record(
+            url="https://example.com/",
+            route="/",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            selector="header",
+            css_properties={"height": "64px"},
+            source="dom_inspector",
+        )
+        r2 = evidence_engine.create_evidence_record(
+            url="https://example.com/",
+            route="/",
+            viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium",
+            selector="header",
+            css_properties={"height": "88px"},
+            source="visual_diff",
+        )
+        emap = evidence_engine.build_evidence_map([r1, r2])
+        self.assertEqual(emap["statusCounts"]["CONFLICTED"], 2)
+        for rec in emap["records"]:
+            self.assertEqual(rec["verificationStatus"], "CONFLICTED")
+            self.assertLess(rec["confidenceScore"], 0.4)
+
+    def test_validator_rejects_unredacted_secrets_and_tampered_scores(self):
+        rec = evidence_engine.create_evidence_record(
+            url="https://example.com/",
+            route="/",
+            viewport={"width": 1280, "height": 720},
+            device_profile="desktop-chromium",
+            observed_data={"title": "Home"},
+            source="dom_inspector",
+        )
+        emap = evidence_engine.build_evidence_map([rec])
+        emap["records"][0]["confidenceScore"] = 0.99
+        errs = evidence_engine.validate_evidence_map(emap)
+        self.assertTrue(any("mismatch" in e for e in errs))
+
+        emap2 = evidence_engine.build_evidence_map([rec])
+        emap2["records"][0]["observedData"] = {"leak": "Bearer supersecretvalue12345"}
+        errs2 = evidence_engine.validate_evidence_map(emap2)
+        self.assertTrue(any("unredacted" in e for e in errs2))
+
+    def test_legacy_bundle_and_completeness_adaptation(self):
+        legacy = {
+            "schema": "deepcloner-browser-evidence/v1",
+            "url": "https://example.com/pricing?email=alice@example.com",
+            "stateLabel": "default",
+            "viewport": {"width": 1440, "height": 900},
+            "observedAt": "2026-12-05T00:00:00+00:00",
+            "observations": {"nodes": [{"tag": "h1", "role": "heading", "text": "Pricing"}]},
+        }
+        adapted = evidence_engine.adapt_legacy_browser_bundle(legacy)
+        self.assertEqual(len(adapted), 1)
+        self.assertNotIn("alice@example.com", json.dumps(adapted))
+        emap = evidence_engine.build_evidence_map(adapted)
+        self.assertEqual(evidence_engine.validate_evidence_map(emap), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
