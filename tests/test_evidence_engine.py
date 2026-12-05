@@ -114,28 +114,47 @@ class EvidenceEngineTests(unittest.TestCase):
             observed_data={"title": "Home"},
             source="dom_inspector",
         )
-        emap = evidence_engine.build_evidence_map([rec])
+        import copy
+        emap = evidence_engine.build_evidence_map([copy.deepcopy(rec)])
         emap["records"][0]["confidenceScore"] = 0.99
         errs = evidence_engine.validate_evidence_map(emap)
         self.assertTrue(any("mismatch" in e for e in errs))
 
-        emap2 = evidence_engine.build_evidence_map([rec])
+        emap2 = evidence_engine.build_evidence_map([copy.deepcopy(rec)])
         emap2["records"][0]["observedData"] = {"leak": "Bearer supersecretvalue12345"}
         errs2 = evidence_engine.validate_evidence_map(emap2)
         self.assertTrue(any("unredacted" in e for e in errs2))
 
         # Coordinated tampering of BOTH confidenceScore and breakdown.finalScore must fail
-        emap3 = evidence_engine.build_evidence_map([rec])
+        emap3 = evidence_engine.build_evidence_map([copy.deepcopy(rec)])
         emap3["records"][0]["confidenceScore"] = 1.0
         emap3["records"][0]["confidenceBreakdown"]["finalScore"] = 1.0
         errs3 = evidence_engine.validate_evidence_map(emap3)
         self.assertTrue(any("rubric calculation" in e for e in errs3))
 
         # Plaintext password dict key must fail leak check
-        emap4 = evidence_engine.build_evidence_map([rec])
+        emap4 = evidence_engine.build_evidence_map([copy.deepcopy(rec)])
         emap4["records"][0]["observedData"] = {"password": "hunter2_value"}
         errs4 = evidence_engine.validate_evidence_map(emap4)
         self.assertTrue(any("unredacted" in e for e in errs4))
+
+        # Tampering only breakdown component OR x-api-key query param must fail/redact
+        emap5 = evidence_engine.build_evidence_map([copy.deepcopy(rec)])
+        emap5["records"][0]["confidenceBreakdown"]["directObservation"] = 0.99
+        errs5 = evidence_engine.validate_evidence_map(emap5)
+        self.assertTrue(any("confidenceBreakdown" in e for e in errs5))
+
+        api_rec = evidence_engine.create_evidence_record(
+            url="https://example.com/v1?x-api-key=secret987654",
+            route="/v1",
+            viewport={"width": 1280, "height": 800},
+            device_profile="",
+            observed_data={"ok": True},
+            source="dom_inspector",
+            inference_explanation="Blank profile fallback test",
+        )
+        self.assertNotIn("secret987654", api_rec["url"])
+        self.assertEqual(evidence_engine.validate_evidence_map(evidence_engine.build_evidence_map([api_rec])), [])
 
     def test_inferred_fallback_from_dom_inspector_never_exceeds_cap_and_observed_data_conflicts(self):
         # dom_inspector without viewport/context falls back to INFERRED and MUST stay <= 0.65
@@ -174,6 +193,18 @@ class EvidenceEngineTests(unittest.TestCase):
         )
         emap = evidence_engine.build_evidence_map([a, b])
         self.assertEqual(emap["statusCounts"]["CONFLICTED"], 2)
+
+        # Contradictory top-level list observedData must also mark CONFLICTED
+        l1 = evidence_engine.create_evidence_record(
+            url="https://example.com/", route="/", viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium", selector="ul.items", observed_data=["a", "b"], source="dom_inspector",
+        )
+        l2 = evidence_engine.create_evidence_record(
+            url="https://example.com/", route="/", viewport={"width": 1440, "height": 900},
+            device_profile="desktop-chromium", selector="ul.items", observed_data=["a", "c"], source="playwright_runtime",
+        )
+        emap_list = evidence_engine.build_evidence_map([l1, l2])
+        self.assertEqual(emap_list["statusCounts"]["CONFLICTED"], 2)
 
     def test_legacy_bundle_and_completeness_adaptation(self):
         legacy = {

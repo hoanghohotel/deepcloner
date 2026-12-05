@@ -153,6 +153,8 @@ def build_design_intelligence(
     font_sizes_by_tag: dict[str, Counter[str]] = {"h1": Counter(), "h2": Counter(), "body": Counter(), "button": Counter()}
     bg_colors: Counter[str] = Counter()
     text_colors: Counter[str] = Counter()
+    bg_by_theme: dict[str, Counter[str]] = {}
+    text_by_theme: dict[str, Counter[str]] = {}
     radii: Counter[str] = Counter()
     shadows: Counter[str] = Counter()
     borders: Counter[str] = Counter()
@@ -167,6 +169,9 @@ def build_design_intelligence(
         vp = rec.get("viewport") or (rec.get("runtimeMetadata") and {"width": rec["runtimeMetadata"].get("innerWidth", 1440), "height": rec["runtimeMetadata"].get("innerHeight", 900)}) or {"width": 1440, "height": 900}
         theme = str(rec.get("theme") or "light").lower()
         body_style = (rec.get("computedStyles") or {}).get("body") or {}
+        themes_seen.setdefault(theme, {})
+        bg_t = bg_by_theme.setdefault(theme, Counter())
+        fg_t = text_by_theme.setdefault(theme, Counter())
 
         for k, v in (rec.get("cssVariables") or {}).items():
             css_vars[str(k)] = str(v)
@@ -176,18 +181,19 @@ def build_design_intelligence(
 
         if body_style:
             if not _is_transparent(body_style.get("backgroundColor")):
-                bg_colors[str(body_style["backgroundColor"])] += 5
+                c_bg = str(body_style["backgroundColor"])
+                bg_colors[c_bg] += 5
+                bg_t[c_bg] += 5
+                themes_seen[theme]["background"] = c_bg
             if not _is_transparent(body_style.get("color")):
-                text_colors[str(body_style["color"])] += 5
+                c_fg = str(body_style["color"])
+                text_colors[c_fg] += 5
+                fg_t[c_fg] += 5
+                themes_seen[theme]["text"] = c_fg
             if body_style.get("fontFamily"):
                 font_families[str(body_style["fontFamily"])] += 5
             if body_style.get("fontSize"):
                 font_sizes_by_tag["body"][str(body_style["fontSize"])] += 5
-            themes_seen.setdefault(theme, {})
-            if body_style.get("backgroundColor"):
-                themes_seen[theme]["background"] = str(body_style["backgroundColor"])
-            if body_style.get("color"):
-                themes_seen[theme]["text"] = str(body_style["color"])
 
         for n in rec.get("domTree") or []:
             tag = str(n.get("tag") or "").lower()
@@ -205,8 +211,12 @@ def build_design_intelligence(
                 font_sizes_by_tag[tag][str(fs)] += 1
             if not _is_transparent(bg):
                 bg_colors[str(bg)] += 1
+                bg_t[str(bg)] += 1
+                themes_seen[theme].setdefault("background", str(bg))
             if not _is_transparent(fg):
                 text_colors[str(fg)] += 1
+                fg_t[str(fg)] += 1
+                themes_seen[theme].setdefault("text", str(fg))
             if br and br not in ("0px", "normal"):
                 radii[str(br)] += 1
             if bs and bs != "none":
@@ -214,12 +224,14 @@ def build_design_intelligence(
             if bd and not str(bd).startswith("0px"):
                 borders[str(bd)] += 1
 
+        vp_w = vp.get("width", 0) if isinstance(vp, dict) else 0
+        vp_h = vp.get("height", 0) if isinstance(vp, dict) else 0
         ev = evidence_engine.create_evidence_record(
             url=url,
             route=route,
             viewport=vp,
             device_profile=device,
-            selector=f"document[theme={theme}]",
+            selector=f"document[theme={theme}][vp={vp_w}x{vp_h}]",
             component_ref=f"design-tokens:{theme}",
             observed_data={
                 "cssVarCount": len(rec.get("cssVariables") or {}),
@@ -273,23 +285,27 @@ def build_design_intelligence(
         accent = (comp_styles.get("button") or {}).get("backgroundColor") or "UNKNOWN"
         colors_section: dict[str, Any] = {}
         if "light" in themes_seen or not themes_seen:
-            light_surface = themes_seen.get("light", {}).get("background") or _top_or_unknown(bg_colors, 1)
-            light_text = themes_seen.get("light", {}).get("text") or _top_or_unknown(text_colors, 1)
+            l_bg_cnt = bg_by_theme.get("light", Counter())
+            l_fg_cnt = text_by_theme.get("light", Counter())
+            light_surface = themes_seen.get("light", {}).get("background") or _top_or_unknown(l_bg_cnt, 1)
+            light_text = themes_seen.get("light", {}).get("text") or _top_or_unknown(l_fg_cnt, 1)
             colors_section["light"] = {
                 "background": light_surface,
-                "surface": _top_or_unknown(bg_colors, 3)[1] if len(bg_colors) > 1 else "UNKNOWN",
+                "surface": _top_or_unknown(l_bg_cnt, 3)[1] if len(l_bg_cnt) > 1 else "UNKNOWN",
                 "text": light_text,
                 "primaryAccent": accent,
-                "paletteObserved": _top_or_unknown(bg_colors, 8),
-                "textPaletteObserved": _top_or_unknown(text_colors, 6),
+                "paletteObserved": _top_or_unknown(l_bg_cnt, 8),
+                "textPaletteObserved": _top_or_unknown(l_fg_cnt, 6),
             }
         if "dark" in themes_seen:
+            d_bg_cnt = bg_by_theme.get("dark", Counter())
+            d_fg_cnt = text_by_theme.get("dark", Counter())
             colors_section["dark"] = {
-                "background": themes_seen["dark"].get("background") or "UNKNOWN",
-                "text": themes_seen["dark"].get("text") or "UNKNOWN",
+                "background": themes_seen["dark"].get("background") or _top_or_unknown(d_bg_cnt, 1),
+                "text": themes_seen["dark"].get("text") or _top_or_unknown(d_fg_cnt, 1),
                 "primaryAccent": accent,
-                "paletteObserved": _top_or_unknown(bg_colors, 8),
-                "textPaletteObserved": _top_or_unknown(text_colors, 6),
+                "paletteObserved": _top_or_unknown(d_bg_cnt, 8),
+                "textPaletteObserved": _top_or_unknown(d_fg_cnt, 6),
             }
         typography_section = {
             "primaryFontFamily": primary_font,

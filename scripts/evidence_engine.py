@@ -39,7 +39,7 @@ RUBRIC_WEIGHTS = {
 INFERRED_CONFIDENCE_CAP = 0.65
 
 SENSITIVE_PARAM_RE = re.compile(
-    r"(?i)^(?:token|access_token|refresh_token|id_token|auth|authorization|secret|api[_-]?key|apikey|password|passwd|session|sid|cookie|jwt|sig|signature|ticket|code)$"
+    r"(?i)^(?:token|access_token|refresh_token|id_token|auth|authorization|secret|client_secret|private_key|api[_-]?key|apikey|x[-_]api[-_]key|password|passwd|session|sessionid|sid|cookie|csrf[_-]?token|jwt|sig|signature|ticket|code)$"
 )
 SENSITIVE_TEXT_PATTERNS = (
     re.compile(r"(?i)\bbearer\s+[a-z0-9\-._~+/]+=*"),
@@ -63,13 +63,14 @@ def redact_url(raw_url: str) -> str:
     netloc = parsed.hostname.lower()
     if parsed.port:
         netloc = f"{netloc}:{parsed.port}"
+    safe_path = redact_sensitive_text(parsed.path or "/")
     query_pairs = parse_qsl(parsed.query, keep_blank_values=True)
     safe_pairs = [
         (k, "[REDACTED]" if SENSITIVE_PARAM_RE.match(k) else redact_sensitive_text(v))
         for k, v in query_pairs
     ]
     safe_query = urlencode(safe_pairs)
-    return urlunsplit((parsed.scheme.lower(), netloc, parsed.path or "/", safe_query, ""))
+    return urlunsplit((parsed.scheme.lower(), netloc, safe_path, safe_query, ""))
 
 
 def redact_sensitive_text(text: str) -> str:
@@ -87,8 +88,8 @@ def redact_sensitive_data(obj: Any, _depth: int = 0) -> Any:
     if isinstance(obj, dict):
         sanitized: dict[str, Any] = {}
         for k, v in obj.items():
-            key_str = str(k)
-            if SENSITIVE_PARAM_RE.match(key_str) or key_str.lower() in {
+            key_str = redact_sensitive_text(str(k))
+            if SENSITIVE_PARAM_RE.match(str(k)) or str(k).lower() in {
                 "cookie", "cookies", "set-cookie", "authorization", "x-api-key", "passwd", "secretkey"
             }:
                 sanitized[key_str] = "[REDACTED]"
@@ -213,7 +214,7 @@ def compute_confidence(
     corrob = RUBRIC_WEIGHTS["multiSignalCorroboration"] if len(distinct_sources) >= 2 else 0.0
     ctx = (
         RUBRIC_WEIGHTS["contextMatch"]
-        if (_valid_viewport(viewport) and bool(str(device_profile).strip()) and bool(str(interaction_state).strip()))
+        if (_valid_viewport(viewport) and str(device_profile).strip().lower() not in ("", "unknown") and str(interaction_state).strip() != "")
         else 0.0
     )
     prov = (
@@ -365,9 +366,10 @@ def merge_evidence_records(records: list[dict[str, Any]]) -> list[dict[str, Any]
         if len(items) == 1:
             out.append(items[0])
             continue
-        # Compare both cssProperties and observedData keys for contradictions
+        # Compare cssProperties and both dict and top-level non-dict observedData for contradictions
         css_values: dict[str, set[str]] = {}
         obs_values: dict[str, set[str]] = {}
+        raw_obs_sigs: set[str] = set()
         for item in items:
             for k, v in (item.get("cssProperties") or {}).items():
                 css_values.setdefault(k, set()).add(json.dumps(v, sort_keys=True))
@@ -377,6 +379,8 @@ def merge_evidence_records(records: list[dict[str, Any]]) -> list[dict[str, Any]
                     if k in ("timestamp",):
                         continue
                     obs_values.setdefault(k, set()).add(json.dumps(v, sort_keys=True))
+            elif obs:
+                raw_obs_sigs.add(json.dumps(obs, sort_keys=True))
         contradictions = [
             {"property": f"css.{k}", "values": sorted(vs)}
             for k, vs in css_values.items()
@@ -386,6 +390,8 @@ def merge_evidence_records(records: list[dict[str, Any]]) -> list[dict[str, Any]
             for k, vs in obs_values.items()
             if len(vs) > 1
         ]
+        if len(raw_obs_sigs) > 1:
+            contradictions.append({"property": "observedData", "values": sorted(raw_obs_sigs)})
         for item in items:
             rec = dict(item)
             if contradictions and rec.get("verificationStatus") != "UNKNOWN":
@@ -480,9 +486,9 @@ def validate_evidence_map(evidence_map: dict[str, Any]) -> list[str]:
         if status == "INFERRED" and isinstance(score, (int, float)) and float(score) > INFERRED_CONFIDENCE_CAP + 1e-9:
             errors.append(f"{eid}: INFERRED confidenceScore {score} exceeds cap {INFERRED_CONFIDENCE_CAP}")
 
-        # Recompute expected confidenceScore from record fields so coordinated tampering fails
+        # Recompute FULL expected breakdown from record fields so tampering any component fails
         if status in VERIFICATION_STATUSES and src in EVIDENCE_SOURCES:
-            expected_score, _, _ = compute_confidence(
+            expected_score, expected_bd, _ = compute_confidence(
                 observed_data=rec.get("observedData"),
                 css_properties=rec.get("cssProperties"),
                 source=src,
@@ -499,6 +505,10 @@ def validate_evidence_map(evidence_map: dict[str, Any]) -> list[str]:
             )
             if isinstance(score, (int, float)) and abs(expected_score - float(score)) > 1e-4:
                 errors.append(f"{eid}: confidenceScore {score} does not match rubric calculation {expected_score}")
+            if isinstance(breakdown, dict):
+                for bk, bv in expected_bd.items():
+                    if breakdown.get(bk) != bv:
+                        errors.append(f"{eid}: confidenceBreakdown.{bk} ({breakdown.get(bk)}) does not match rubric calculation ({bv})")
 
         if status == "INFERRED" and not str(rec.get("inferenceExplanation") or "").strip():
             errors.append(f"{eid}: INFERRED record missing inferenceExplanation")

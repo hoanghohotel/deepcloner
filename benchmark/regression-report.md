@@ -10,13 +10,13 @@
 
 | Archetype | Route Cov | Template Cov | Interact Cov | SSIM | Layout | Resp | A11y | Perf (LCP ms) | Repair (Before->After) | Output Contract | Time (s) | Status |
 |---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---:|---|
-| `01-landing` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.45 | `PASS` |
-| `02-corporate` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.25 | `PASS` |
-| `03-ecommerce` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.30 | `PASS` |
-| `04-saas-dashboard` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (24) | 1.0 | `True` | 4.20 | `PASS` |
-| `05-authenticated-app` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (24) | 1.0 | `True` | 4.19 | `PASS` |
-| `06-content-heavy` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (24) | 1.0 | `True` | 4.27 | `PASS` |
-| `07-multilingual` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (24) | 1.0 | `True` | 4.40 | `PASS` |
-| `08-responsive-adaptive` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.17 | `PASS` |
-| `09-interactive-spa` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.30 | `PASS` |
-| `10-complex-multi-route` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.64 | `PASS` |
+| `01-landing` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (40) | 1.0 | `True` | 4.18 | `PASS` |
+| `02-corporate` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (32) | 1.0 | `True` | 4.14 | `PASS` |
+| `03-ecommerce` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (28) | 1.0 | `True` | 4.11 | `PASS` |
+| `04-saas-dashboard` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (36) | 1.0 | `True` | 4.14 | `PASS` |
+| `05-authenticated-app` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (32) | 1.0 | `True` | 4.16 | `PASS` |
+| `06-content-heavy` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (32) | 1.0 | `True` | 4.06 | `PASS` |
+| `07-multilingual` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (32) | 1.0 | `True` | 4.05 | `PASS` |
+| `08-responsive-adaptive` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (32) | 1.0 | `True` | 4.18 | `PASS` |
+| `09-interactive-spa` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (32) | 1.0 | `True` | 4.17 | `PASS` |
+| `10-complex-multi-route` | 1.00 | 1.00 | 1.00 | 1.00 | 1.0 | 1.0 | `PASS` | `PASS` (44) | 1.0 | `True` | 4.32 | `PASS` |

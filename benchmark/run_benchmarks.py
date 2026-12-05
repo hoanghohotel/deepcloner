@@ -23,6 +23,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from PIL import Image, ImageDraw
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -50,23 +52,25 @@ class _Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
 
-def _base_css(*, defective: bool = False) -> str:
-    bg = "#991b1b" if defective else "#ffffff"
-    header_bg = "#fca5a5" if defective else "#f3f4f6"
+def _base_css(*, bg: str = "#ffffff", header_bg: str = "#f3f4f6") -> str:
     return (
         f"body{{margin:0;font-family:system-ui,sans-serif;color:#111827;background:{bg};line-height:1.5;}}"
         f"header,footer{{padding:16px 24px;background:{header_bg};border-bottom:1px solid #e5e7eb;}}"
         "main{padding:24px;max-width:1100px;margin:0 auto;}"
         "nav a{margin-right:12px;color:#1d4ed8;} .btn{display:inline-block;padding:12px 18px;min-height:44px;background:#1d4ed8;color:#fff;border:0;border-radius:6px;}"
+        "img.brand-mark{width:32px;height:32px;vertical-align:middle;} svg.ui-icon{width:20px;height:20px;vertical-align:middle;}"
         "@media (max-width:768px){main{padding:14px;}.grid{grid-template-columns:1fr;}} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}"
     )
 
 
-def _render_html(title: str, body: str, *, css: str, lang: str = "en", dir_attr: str = "ltr") -> str:
+def _render_html(title: str, body: str, *, css_href: str = "/styles.css", lang: str = "en", dir_attr: str = "ltr") -> str:
     return (
         f'<!doctype html><html lang="{html_lib.escape(lang)}" dir="{html_lib.escape(dir_attr)}"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{html_lib.escape(title)}</title>'
-        f'<style>{css}</style></head><body>{body}</body></html>'
+        f'<link rel="stylesheet" href="{html_lib.escape(css_href)}"></head><body>'
+        f'<div class="brand-wrap"><img class="brand-mark" src="/logo.png" alt="Logo" width="32" height="32">'
+        f'<svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></div>'
+        f'{body}</body></html>'
     )
 
 
@@ -148,34 +152,62 @@ def _archetype_route_specs(archetype_id: str) -> dict[str, tuple[int, str, str, 
     }
 
 
-def _render_route_table(specs: dict[str, tuple[int, str, str, str, str]], *, css: str) -> dict[str, tuple[int, str, str]]:
-    out: dict[str, tuple[int, str, str]] = {}
+def _make_logo_png_bytes() -> bytes:
+    import io
+    im = Image.new("RGB", (32, 32), (29, 78, 216))
+    ImageDraw.Draw(im).rectangle([8, 8, 24, 24], fill=(255, 255, 255))
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _render_route_table(
+    specs: dict[str, tuple[int, str, str, str, str]],
+    *,
+    css: str,
+    logo_bytes: bytes,
+) -> dict[str, tuple[int, str, bytes]]:
+    out: dict[str, tuple[int, str, bytes]] = {
+        "/styles.css": (200, "text/css", css.encode("utf-8")),
+        "/logo.png": (200, "image/png", logo_bytes),
+    }
     for path, (status, ctype, title, body, lang_dir) in specs.items():
         if ctype != "text/html":
-            out[path] = (status, ctype, body)
+            out[path] = (status, ctype, body.encode("utf-8"))
         else:
             lang, _, dir_attr = lang_dir.partition(":")
-            out[path] = (status, ctype, _render_html(title, body, css=css, lang=lang, dir_attr=dir_attr or "ltr"))
+            out[path] = (status, ctype, _render_html(title, body, lang=lang, dir_attr=dir_attr or "ltr").encode("utf-8"))
     return out
 
 
-def _start_dict_server(routes_ref: dict[str, dict[str, tuple[int, str, str]]]) -> tuple[_Server, int]:
+def _start_dict_server(
+    routes_ref: dict[str, dict[str, tuple[int, str, bytes]]],
+    *,
+    css_file: Path | None = None,
+) -> tuple[_Server, int]:
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:
             pass
 
         def do_GET(self) -> None:
+            if self.path == "/styles.css" and css_file is not None and css_file.is_file():
+                self.send_response(200)
+                self.send_header("Content-Type", "text/css")
+                self.end_headers()
+                self.wfile.write(css_file.read_bytes())
+                return
             item = routes_ref["routes"].get(self.path)
             if item is None:
                 self.send_response(404)
                 self.end_headers()
                 return
-            status, ctype, body = item
-            body = body.replace("ORIGIN", f"http://127.0.0.1:{self.server.server_port}")
+            status, ctype, raw_body = item
+            if ctype in ("text/html", "application/xml", "text/css"):
+                raw_body = raw_body.decode("utf-8").replace("ORIGIN", f"http://127.0.0.1:{self.server.server_port}").encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", ctype)
             self.end_headers()
-            self.wfile.write(body.encode("utf-8"))
+            self.wfile.write(raw_body)
 
     srv = _Server(("127.0.0.1", 0), Handler)
     port = srv.server_address[1]
@@ -187,13 +219,31 @@ def _capture_with_metrics(browser: Any, url: str, vp: dict[str, int], shot_path:
     ctx = browser.new_context(viewport=vp, device_scale_factor=1.0, reduced_motion="reduce")
     page = ctx.new_page()
     page.add_init_script("""
-      window.__dcVitals = { lcpMs: null, cls: 0 };
+      window.__dcVitals = { lcpMs: null, cls: null, observerSupported: false };
       try {
+        let sessionValue = 0;
+        let sessionEntries = [];
+        let maxCls = 0;
         new PerformanceObserver((list) => {
+          window.__dcVitals.observerSupported = true;
           for (const e of list.getEntries()) { window.__dcVitals.lcpMs = Math.round(e.startTime); }
         }).observe({ type: 'largest-contentful-paint', buffered: true });
         new PerformanceObserver((list) => {
-          for (const e of list.getEntries()) { if (!e.hadRecentInput) window.__dcVitals.cls += e.value; }
+          window.__dcVitals.observerSupported = true;
+          for (const e of list.getEntries()) {
+            if (e.hadRecentInput) continue;
+            const first = sessionEntries[0];
+            const last = sessionEntries[sessionEntries.length - 1];
+            if (last && e.startTime - last.startTime < 1000 && e.startTime - first.startTime < 5000) {
+              sessionValue += e.value;
+              sessionEntries.push(e);
+            } else {
+              sessionValue = e.value;
+              sessionEntries = [e];
+            }
+            if (sessionValue > maxCls) maxCls = sessionValue;
+            window.__dcVitals.cls = Math.round(maxCls * 10000) / 10000;
+          }
         }).observe({ type: 'layout-shift', buffered: true });
       } catch {}
     """)
@@ -213,7 +263,7 @@ def _capture_with_metrics(browser: Any, url: str, vp: dict[str, int], shot_path:
         "screenshotRef": shot_path.name,
     })
 
-    vitals = page.evaluate("() => window.__dcVitals")
+    vitals = page.evaluate("() => { if (window.__dcVitals.observerSupported && window.__dcVitals.cls === null) window.__dcVitals.cls = 0; return window.__dcVitals; }")
     interactions: list[dict[str, Any]] = []
     func_ok = True
     if run_interactions:
@@ -230,9 +280,11 @@ def _capture_with_metrics(browser: Any, url: str, vp: dict[str, int], shot_path:
             nav_link = page.locator("nav a").first
             if nav_link.count() > 0:
                 href = nav_link.get_attribute("href") or "/"
-                nav_link.click()
+                with page.expect_response(lambda r: href in r.url and r.request.resource_type == "document") as resp_info:
+                    nav_link.click()
+                dest_resp = resp_info.value
                 page.wait_for_load_state("domcontentloaded")
-                nav_ok = href in page.url
+                nav_ok = (href in page.url) and (200 <= dest_resp.status < 400 or (aid == "05-authenticated-app" and dest_resp.status == 403))
                 func_ok = func_ok and nav_ok
                 interactions.append({"selector": "nav a", "kind": "navigation", "trigger": "click", "fromState": "default", "toState": f"nav:{href}", "observed": nav_ok})
     ctx.close()
@@ -242,17 +294,22 @@ def _capture_with_metrics(browser: Any, url: str, vp: dict[str, int], shot_path:
 def _evaluate_archetype(spec: dict[str, Any], playwright_inst: Any, work_root: Path) -> dict[str, Any]:
     aid = spec["id"]
     specs = _archetype_route_specs(aid)
+    logo_bytes = _make_logo_png_bytes()
     t0 = time.monotonic()
 
-    orig_routes = {"routes": _render_route_table(specs, css=_base_css(defective=False))}
-    recon_routes = {"routes": _render_route_table(specs, css=_base_css(defective=True))}
+    art_dir = work_root / aid
+    recon_site_dir = art_dir / "recon_site"
+    recon_site_dir.mkdir(parents=True, exist_ok=True)
+    recon_css_file = recon_site_dir / "styles.css"
+    recon_css_file.write_text(_base_css(bg="#991b1b", header_bg="#fca5a5"), encoding="utf-8")
+
+    orig_routes = {"routes": _render_route_table(specs, css=_base_css(), logo_bytes=logo_bytes)}
+    recon_routes = {"routes": _render_route_table(specs, css="", logo_bytes=logo_bytes)}
     orig_srv, orig_port = _start_dict_server(orig_routes)
-    recon_srv, recon_port = _start_dict_server(recon_routes)
+    recon_srv, recon_port = _start_dict_server(recon_routes, css_file=recon_css_file)
 
     orig_url = f"http://127.0.0.1:{orig_port}/"
     recon_url = f"http://127.0.0.1:{recon_port}/"
-    art_dir = work_root / aid
-    art_dir.mkdir(parents=True, exist_ok=True)
 
     try:
         # 1. Discovery against Original Server
@@ -284,22 +341,24 @@ def _evaluate_archetype(spec: dict[str, Any], playwright_inst: Any, work_root: P
             diag_sess = autonomous_qa.run_bounded_repair_cycle(
                 screen_results=[broken_diff],
                 layer_results={"unit": "PASS", "integration": "PASS", "e2e": "PASS", "responsive": "PASS", "visual": broken_diff["status"], "accessibility": "PASS", "performance": "PASS"},
-                proposed_edits=[{"file": "styles.css"}],
+                proposed_edits=[{"file": "recon_site/styles.css"}],
                 iteration=1,
                 max_iterations=3,
             )
 
-            # 4. Apply actual repair edit to Reconstructed Server CSS using Mode A design tokens -> Re-capture -> Re-verify PASS
+            # 4. Repair recon_site/styles.css on disk using extracted Mode A design tokens -> Re-capture
             design = design_intel.build_design_intelligence(mode=design_intel.MODE_FAITHFUL, records=[cap_orig_desk["evidence"], cap_orig_mob["evidence"]], site_name=aid)
             design_intel.write_design_artifacts(design, art_dir / "design-system")
-            recon_routes["routes"] = _render_route_table(specs, css=_base_css(defective=False))
+            light_tok = design["tokens"]["colors"]["light"]
+            extracted_bg = str(light_tok["background"])
+            extracted_hdr = str((design["tokens"].get("components") or {}).get("header", {}).get("backgroundColor") or "#f3f4f6")
+            recon_css_file.write_text(_base_css(bg=extracted_bg, header_bg=extracted_hdr), encoding="utf-8")
 
             cap_recon_desk = _capture_with_metrics(browser, recon_url, {"width": 1440, "height": 900}, art_dir / "recon_desk.png", "desktop-chromium", run_interactions=True, aid=aid)
             cap_recon_mob = _capture_with_metrics(browser, recon_url, {"width": 412, "height": 915}, art_dir / "recon_mob.png", "android-phone")
         finally:
             browser.close()
 
-        # Compare repaired reconstructed server vs original server on desktop & mobile
         desk_diff = component_visual_diff.compare_screen_pair(
             profile_id="desktop-chromium",
             actual_engine="chromium",
@@ -319,28 +378,34 @@ def _evaluate_archetype(spec: dict[str, Any], playwright_inst: Any, work_root: P
             dpr=1.0,
         )
 
-        # Genuine repair verification: required failure BEFORE edit, real diagnosis, AND PASS AFTER recapture!
         repair_ok = 1.0 if (broken_diff["status"] == "FAIL" and diag_sess["rootCauseCount"] >= 1 and desk_diff["status"] == "PASS" and mob_diff["status"] == "PASS") else 0.0
 
-        # Real asset count & dimension parity
+        # Real asset count, naturalWidth/Height & SVG viewBox parity (non-empty media)
         orig_imgs = cap_orig_desk["evidence"].get("images") or []
         recon_imgs = cap_recon_desk["evidence"].get("images") or []
         orig_svgs = cap_orig_desk["evidence"].get("svgs") or []
         recon_svgs = cap_recon_desk["evidence"].get("svgs") or []
         assets = asset_pipeline.analyze_media_assets(records=[cap_orig_desk["evidence"]])
-        asset_parity = 1.0 if (len(orig_imgs) == len(recon_imgs) and len(orig_svgs) == len(recon_svgs)) else 0.0
+        img_sizes_match = len(orig_imgs) >= 1 and len(orig_imgs) == len(recon_imgs) and all(
+            (o.get("naturalWidth"), o.get("naturalHeight")) == (r.get("naturalWidth"), r.get("naturalHeight")) and (o.get("naturalWidth") or 0) > 0
+            for o, r in zip(orig_imgs, recon_imgs)
+        )
+        svg_match = len(orig_svgs) >= 1 and len(orig_svgs) == len(recon_svgs) and all(
+            o.get("viewBox") == r.get("viewBox") for o, r in zip(orig_svgs, recon_svgs)
+        )
+        asset_parity = 1.0 if (img_sizes_match and svg_match) else 0.0
 
         layout_ok = (not cap_recon_desk["evidence"].get("horizontalOverflow")) and (not cap_recon_mob["evidence"].get("horizontalOverflow"))
         resp_ok = layout_ok and mob_diff["status"] == "PASS"
         func_ok = cap_orig_desk["functionalOk"] and cap_recon_desk["functionalOk"]
 
-        inter = interaction_engine.analyze_interactions(route="/", url=orig_url, observed_transitions=cap_orig_desk["interactions"])
+        inter = interaction_engine.analyze_interactions(route="/", url=orig_url, observed_transitions=cap_recon_desk["interactions"])
         adaptive_ui.generate_multi_device_artifacts(
             [{"device": r["device"], "browser": r["browserEngine"], "viewport": r["viewport"], "navigationItems": ["home"], "componentHierarchy": ["header", "main"], "cssBreakpoints": [768], "horizontalOverflow": r.get("horizontalOverflow", False)} for r in (cap_recon_desk["evidence"], cap_recon_mob["evidence"])],
             art_dir / "multi-device",
         )
         arch = architecture_intel.build_architecture_blueprint(route_graph=rg, design_tokens=design["tokens"], asset_inventory=assets["assetInventory"])
-        html_home = recon_routes["routes"]["/"][2]
+        html_home = recon_routes["routes"]["/"][2].decode("utf-8")
         a11y = a11y_perf_intel.analyze_accessibility(html=html_home, dom_record=cap_recon_desk["evidence"])
         perf = a11y_perf_intel.analyze_performance(html=html_home, dom_record=cap_recon_desk["evidence"], web_vitals=cap_recon_desk["vitals"])
         net = network_intel.analyze_network_traffic(events=[], page_route="/")
@@ -425,7 +490,7 @@ def run_benchmark_suite(out_dir: Path) -> dict[str, Any]:
     per_archetype_pass: dict[str, str] = {}
     for row in results:
         m = row["metrics"]
-        perf_ok = m["performance"]["status"] == "PASS" or m["performance"]["status"] == "NOT_TESTED"
+        perf_ok = m["performance"]["status"] == "PASS"
         ok = (
             m["routeCoverage"] >= thresholds["routeCoverageMin"]
             and m["pageTemplateCoverage"] >= thresholds["pageTemplateCoverageMin"]

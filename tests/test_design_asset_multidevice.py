@@ -75,6 +75,17 @@ class DesignAssetMultiDeviceTests(unittest.TestCase):
             records=[_sample_record(theme="light"), _sample_record(theme="dark")],
         )
         self.assertEqual(evidence_engine.validate_evidence_map(both["evidenceMap"]), [])
+        # Mixed captures must keep light background light and dark background dark
+        self.assertEqual(both["tokens"]["colors"]["light"]["background"], "rgb(255, 255, 255)")
+        self.assertEqual(both["tokens"]["colors"]["dark"]["background"], "rgb(20, 20, 22)")
+
+        # Two same-theme captures at different widths on same device produce unique evidenceIds
+        vp1 = _sample_record(theme="light")
+        vp1["viewport"] = {"width": 800, "height": 600}
+        vp2 = _sample_record(theme="light")
+        vp2["viewport"] = {"width": 1000, "height": 600}
+        multi_vp = design_intel.build_design_intelligence(mode=design_intel.MODE_FAITHFUL, records=[vp1, vp2])
+        self.assertEqual(evidence_engine.validate_evidence_map(multi_vp["evidenceMap"]), [])
 
         # Re-writing light-only into the same dir must remove stale preview-dark.html
         with tempfile.TemporaryDirectory() as td:

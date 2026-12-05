@@ -161,12 +161,15 @@ class DiscoveryInteractionAuthNetworkTests(unittest.TestCase):
         pw_res = interaction_engine.analyze_interactions(
             route="/login",
             url="https://example.com/login",
+            discovered_controls=[{"selector": "#cred", "tag": "input", "attributes": {"type": "password"}, "label": "Secret"}],
             observed_transitions=[
                 {
-                    "selector": "input[type='password']",
+                    "selector": "#cred",
                     "kind": "form",
                     "trigger": "type",
                     "inputValue": "SuperSecretPass!99",
+                    "domDelta": {"password": "SuperSecretPass!99"},
+                    "assertions": ["Confirm user@example.com sees next step"],
                     "observed": True,
                 },
                 {
@@ -176,8 +179,11 @@ class DiscoveryInteractionAuthNetworkTests(unittest.TestCase):
                 },
             ],
         )
-        self.assertNotIn("SuperSecretPass!99", json.dumps(pw_res))
-        self.assertEqual(pw_res["interactionStates"]["observedInteractions"][1]["classification"], "UNVERIFIED")
+        serialized_pw = json.dumps(pw_res)
+        self.assertNotIn("SuperSecretPass!99", serialized_pw)
+        self.assertNotIn("user@example.com", serialized_pw)
+        self.assertEqual(len(pw_res["interactionStates"]["observedInteractions"]), 1)
+        self.assertEqual(pw_res["interactionStates"]["unverifiedInteractions"][0]["classification"], "UNVERIFIED")
 
         with tempfile.TemporaryDirectory() as td:
             interaction_engine.write_interaction_artifacts(res, Path(td))
@@ -224,6 +230,7 @@ class DiscoveryInteractionAuthNetworkTests(unittest.TestCase):
                 {"route": "/missing", "guest": {"httpStatus": 404, "finalPath": "/missing"}},
                 {"route": "/rate-limited", "guest": {"httpStatus": 429, "finalPath": "/rate-limited"}},
                 {"route": "/server-err", "guest": {"httpStatus": 500, "finalPath": "/server-err"}},
+                {"route": "/auth-500-combo", "guest": {"httpStatus": 302, "finalPath": "/login", "visibleControls": ["Login"]}, "auth": {"httpStatus": 500, "finalPath": "/auth-500-combo", "visibleControls": ["Retry"]}},
                 {"route": "/absent"},
             ],
         )

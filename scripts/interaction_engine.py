@@ -152,10 +152,14 @@ def analyze_interactions(
     unverified_items: list[dict[str, Any]] = []
     seen_selectors: set[str] = set()
 
+    controls_by_sel = {str(c.get("selector") or ""): c for c in controls_in if c.get("selector")}
+
     for idx, tr in enumerate(transitions_in):
         selector = str(tr.get("selector") or f"control-{idx}")
         seen_selectors.add(selector)
-        kind = str(tr.get("kind") or infer_control_interaction_kind(tr))
+        ctrl_meta = controls_by_sel.get(selector) or {}
+        merged_meta = {**ctrl_meta, **tr}
+        kind = str(tr.get("kind") or infer_control_interaction_kind(merged_meta))
         comp_id = str(tr.get("componentId") or f"comp-{hashlib.sha256(selector.encode()).hexdigest()[:8]}")
         is_obs = bool(tr.get("observed", True))
         classification = "OBSERVED" if is_obs else "UNVERIFIED"
@@ -164,10 +168,20 @@ def analyze_interactions(
 
         safe_input_val = tr.get("inputValue")
         if safe_input_val is not None:
+            ctrl_attrs = ctrl_meta.get("attributes") or {}
             is_pwd = bool(
-                re.search(r"(?i)(?:password|passwd|secret|token|otp|auth|pin|cvv)", f"{selector} {tr.get('label', '')} {tr.get('attributes', '')}")
+                re.search(
+                    r"(?i)(?:password|passwd|secret|token|otp|auth|pin|cvv)",
+                    f"{selector} {merged_meta.get('label', '')} {ctrl_attrs} {tr.get('attributes', '')}",
+                )
             )
             safe_input_val = "[REDACTED]" if is_pwd else evidence_engine.redact_sensitive_data(safe_input_val)
+
+        safe_dom_delta = evidence_engine.redact_sensitive_data(tr.get("domDelta") or {})
+        safe_assertions = evidence_engine.redact_sensitive_data(
+            list(tr.get("assertions") or [f"State changes from {from_state} to {to_state}"])
+        )
+        safe_note = evidence_engine.redact_sensitive_text(str(tr.get("note") or ""))
 
         ev = evidence_engine.create_evidence_record(
             url=url,
@@ -180,7 +194,7 @@ def analyze_interactions(
                 "kind": kind,
                 "fromState": from_state,
                 "toState": to_state,
-                "domDelta": tr.get("domDelta") or {},
+                "domDelta": safe_dom_delta,
                 "asyncState": to_state if to_state in ASYNC_UI_STATES else None,
             } if is_obs else {},
             css_properties=tr.get("cssProperties") or {},
@@ -200,12 +214,15 @@ def analyze_interactions(
             "fromState": from_state,
             "toState": to_state,
             "classification": classification,
-            "domDelta": tr.get("domDelta") or {},
+            "domDelta": safe_dom_delta,
             "screenshotRef": str(tr.get("screenshotRef") or ""),
-            "note": str(tr.get("note") or ""),
+            "note": safe_note,
         }
         grouped_transitions.setdefault(comp_id, []).append(item)
-        interaction_records.append(item)
+        if classification == "OBSERVED":
+            interaction_records.append(item)
+        else:
+            unverified_items.append(item)
 
         if classification == "OBSERVED":
             tc_id = "itc-" + hashlib.sha256(f"{route}|{selector}|{from_state}|{to_state}".encode()).hexdigest()[:10]
@@ -222,7 +239,7 @@ def analyze_interactions(
                     "inputValue": safe_input_val,
                 },
                 "expectedState": to_state,
-                "assertions": list(tr.get("assertions") or [f"State changes from {from_state} to {to_state}"]),
+                "assertions": safe_assertions,
                 "provenance": "OBSERVED_TRANSITION",
             })
 

@@ -72,15 +72,15 @@ def classify_guest_vs_auth_route(
 
     # Check if authenticated probe also lost session or hit access control
     if auth_probe:
-        if a_status in (401, 403):
+        if a_status is None or (isinstance(a_status, int) and a_status >= 400):
             return (
-                "PERMISSION_RESTRICTED",
+                "UNAVAILABLE_OR_ERROR" if a_status not in (401, 403) else "PERMISSION_RESTRICTED",
                 "UNKNOWN",
                 {
                     "access": "NOT_ACCESSIBLE",
                     "guestStatus": g_status,
                     "authStatus": a_status,
-                    "reason": "Authenticated session lacks permission (HTTP 401/403); internal UI left UNKNOWN.",
+                    "reason": "Authenticated probe failed or lacked permission; internal UI left UNKNOWN.",
                 },
             )
         if g_status == 200 and not LOGIN_PATH_RE.search(g_final) and LOGIN_PATH_RE.search(a_final):
@@ -98,7 +98,7 @@ def classify_guest_vs_auth_route(
     guest_redirected_to_login = LOGIN_PATH_RE.search(g_final) and not LOGIN_PATH_RE.search(route)
     guest_denied = g_status in (401, 403) or guest_redirected_to_login
 
-    if guest_denied and (not auth_probe or a_status in (None, 401, 403) or LOGIN_PATH_RE.search(a_final)):
+    if guest_denied and (not auth_probe or a_status in (None, 401, 403) or (isinstance(a_status, int) and a_status >= 400) or LOGIN_PATH_RE.search(a_final)):
         return (
             "PROTECTED_NOT_ACCESSIBLE",
             "UNKNOWN",
@@ -109,6 +109,20 @@ def classify_guest_vs_auth_route(
                 "reason": "Protected route without valid accessible session; content marked UNKNOWN.",
             },
         )
+
+    if g_status is None or (isinstance(g_status, int) and g_status >= 400):
+        # Allow guest_denied 401/403 already handled above; all other 4xx/5xx/None guest probes cannot prove role/public state
+        if not guest_denied:
+            return (
+                "UNAVAILABLE_OR_ERROR",
+                "UNKNOWN",
+                {
+                    "access": "NOT_ACCESSIBLE",
+                    "guestStatus": g_status,
+                    "authStatus": a_status,
+                    "reason": "Route could not be loaded (missing probe, 404, 429, or 5xx error); content remains UNKNOWN.",
+                },
+            )
 
     g_controls = set(g.get("visibleControls") or [])
     a_controls = set(a.get("visibleControls") or [])

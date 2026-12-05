@@ -307,13 +307,17 @@ def discover_website(
     body_hashes: dict[str, str] = {}
     duplicates: list[dict[str, Any]] = []
 
-    # Probe sitemap.xml cleanly
+    # Probe sitemap.xml cleanly (blocking cross-origin finalUrl even from custom fetchers)
     if sitemap_urls is None:
-        sm_resp = fetch(f"{default_origin}/sitemap.xml")
-        if sm_resp.get("status") == 200 and sm_resp.get("body"):
+        sm_url_req = f"{default_origin}/sitemap.xml"
+        sm_resp = fetch(sm_url_req)
+        sm_final = normalize_in_scope_url(sm_resp.get("finalUrl") or sm_url_req, default_origin, origins)
+        if not sm_resp.get("blockedReason") and sm_final is not None and sm_resp.get("status") == 200 and sm_resp.get("body"):
             sitemap_urls = parse_sitemap_xml(sm_resp["body"], origins, default_origin)
         else:
             sitemap_urls = []
+            if sm_resp.get("blockedReason") or (sm_resp.get("finalUrl") and sm_final is None):
+                blocked_or_skipped.append({"url": sm_url_req, "reason": sm_resp.get("blockedReason") or "sitemap_cross_origin_redirect"})
     for sm_url in sitemap_urls:
         norm = normalize_in_scope_url(sm_url, default_origin, origins)
         if norm and norm not in discovered_set:
@@ -377,7 +381,7 @@ def discover_website(
         elif body_sig:
             body_hashes[body_sig] = final_url
 
-        template = classify_template(parser, final_path, status)
+        template = classify_template(parser, final_path, status) if is_http_ok else ("auth_gate" if status in (401, 403) else "unknown")
         child_urls: list[str] = []
         for raw_href in parser.links:
             nxt = normalize_in_scope_url(raw_href, final_url, origins)

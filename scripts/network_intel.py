@@ -150,7 +150,8 @@ def analyze_network_traffic(
         if parsed.scheme.lower() not in ("http", "https", "ws", "wss"):
             continue
         safe_url = evidence_engine.redact_url(raw_url)
-        clean_path = re.sub(r"/[0-9a-f]{8,}(?=/|$)", "/:id", parsed.path or "/", flags=re.I)
+        safe_path = evidence_engine.redact_sensitive_text(parsed.path or "/")
+        clean_path = re.sub(r"/[0-9a-f]{8,}(?=/|$)", "/:id", safe_path, flags=re.I)
         clean_path = re.sub(r"/\d{2,}(?=/|$)", "/:id", clean_path)
         protocol = _detect_protocol(ev)
         method = str(ev.get("method") or ("WS" if protocol == "WebSocket" else "GET")).upper()
@@ -202,7 +203,7 @@ def analyze_network_traffic(
         entry["paginationParams"].update(pagination_params)
         entry["filterParams"].update(filter_params)
         if ev.get("wsTopic"):
-            entry["wsTopics"].add(str(ev["wsTopic"]))
+            entry["wsTopics"].add(evidence_engine.redact_sensitive_text(str(ev["wsTopic"])))
         route_ref = str(ev.get("route") or page_route)
         comp_ref = str(ev.get("componentRef") or "page")
         entry["routes"].add(route_ref)
