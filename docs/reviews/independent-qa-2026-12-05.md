@@ -19,6 +19,10 @@ the distribution validator identifies release v1.6.1. Align release metadata
 and add a consistency check if the Python project metadata is intended to match
 the distributed release.
 
+**Remediation:** the QA branch now declares 1.6.1 in `pyproject.toml`;
+package validation checks the project version against the canonical registry,
+and a regression test covers mismatched, missing, and malformed metadata.
+
 ## Reproduce
 
 In a dedicated Python virtual environment:

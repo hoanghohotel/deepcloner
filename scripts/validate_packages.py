@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import sys
+import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -367,6 +368,14 @@ def _validate_skill_frontmatter(text: str, context: str) -> list[str]:
 
 def _validate_version_consistency(root: Path, expected_version: str) -> list[str]:
     errors = []
+    try:
+        with (root / 'pyproject.toml').open('rb') as project_file:
+            project_version = tomllib.load(project_file).get('project', {}).get('version')
+        if project_version != expected_version:
+            errors.append(f'pyproject.toml project.version ({project_version}) != {expected_version}')
+    except (OSError, ValueError, AttributeError) as exc:
+        errors.append(f'Failed to inspect pyproject.toml project.version: {exc}')
+
     inst_path = root / 'universal_installer.py'
     inst = inst_path.read_text(encoding='utf-8')
     try:
