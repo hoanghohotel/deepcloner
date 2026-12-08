@@ -83,6 +83,9 @@ class JsAstAndReaProviderTests(unittest.TestCase):
         )
         self.assertFalse(res["executionExecuted"])
         self.assertEqual(res["parserEngine"], "babel_ast")
+        pkg_ver = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["devDependencies"]["@babel/parser"]
+        self.assertEqual(res["parserVersion"], pkg_ver)
+        self.assertNotEqual(res["parserVersion"], "8.x")
         self.assertTrue(res["astBacked"])
         self.assertEqual(res["coverage"]["status"], "COMPLETE")
         self.assertIn("react", res["summary"]["frameworks"])
@@ -133,9 +136,77 @@ class JsAstAndReaProviderTests(unittest.TestCase):
         self.assertTrue(res["fallback"])
         self.assertEqual(res["status"], "FALLBACK_NATIVE_ONLY")
 
+    def test_babel_ast_semantic_aliasing_shadowed_scopes_and_partial_error_recovery(self) -> None:
+        res = js_ast_engine.analyze_javascript_bundle(
+            files=[
+                {
+                    "path": "src/aliases.js",
+                    "content": (
+                        "function processPayment(v) { return v; }\n"
+                        "const svc = { execute: processPayment };\n"
+                        "export function runFlow(dynamicMap, k) {\n"
+                        "  const aliasPay = processPayment;\n"
+                        "  const { execute: go } = svc;\n"
+                        "  function innerHelper() { return 1; }\n"
+                        "  aliasPay(1);\n"
+                        "  go(2);\n"
+                        "  dynamicMap[k]();\n"
+                        "  return innerHelper();\n"
+                        "}\n"
+                        "export function otherScope() {\n"
+                        "  function innerHelper() { return 2; }\n"
+                        "  return innerHelper();\n"
+                        "}\n"
+                    ),
+                },
+                {
+                    "path": "src/broken.js",
+                    "content": "export function bad( { return ; ",
+                },
+            ]
+        )
+        self.assertEqual(res["parserEngine"], "babel_ast")
+        self.assertEqual(res["coverage"]["status"], "PARTIAL")
+        self.assertEqual(res["coverage"]["partialParseErrorFiles"], 1)
+        self.assertGreaterEqual(res["summary"]["resolvedAliasCalls"], 2)
+        alias_file = next(f for f in res["files"] if f["path"] == "src/aliases.js")
+        alias_links = [cl for cl in alias_file["callLinks"] if cl.get("callKind") == "alias_resolved"]
+        self.assertTrue(any(cl["callee"] == "aliasPay" and "processPayment" in str(cl.get("resolvedTarget")) for cl in alias_links))
+        self.assertTrue(any(cl["callee"] == "go" and cl.get("resolvedTarget") == "svc.execute" for cl in alias_links))
+        inners = [fn for fn in alias_file["functions"] if fn["name"] == "innerHelper"]
+        self.assertEqual(len(inners), 2)
+        self.assertNotEqual(inners[0]["functionId"], inners[1]["functionId"])
+
+    def test_rea_provider_rejects_unsupported_version_and_corrupt_output(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            old_cli = d / "rea_v6.py"
+            old_cli.write_text("import sys\nprint('6.2.0')\n", encoding="utf-8")
+            probe_old = rea_provider.probe_rea_capability(env={**os.environ, "DEEPCLONER_REA_CMD": f'"{sys.executable}" "{old_cli}"'})
+            self.assertFalse(probe_old["available"])
+            self.assertEqual(probe_old["status"], "VERSION_INCOMPATIBLE")
+
+            bad_cli = d / "rea_bad_json.py"
+            bad_cli.write_text(
+                "import sys, json\na = sys.argv[1:]\n"
+                "if '--version' in a: print('7.0.0')\n"
+                "elif 'capabilities' in a: print(json.dumps({'capabilities':[{'groups':[{'available':True,'operations':['analyze_javascript_application']}]}]}))\n"
+                "elif '--help' in a: print('analyze-javascript-application')\n"
+                "else: print('NOT-JSON-OUTPUT')\n",
+                encoding="utf-8",
+            )
+            src = d / "app"
+            src.mkdir()
+            (src / "a.js").write_text("export const a = 1;\n", encoding="utf-8")
+            bad_res = rea_provider.enrich_javascript_with_rea(src, env={**os.environ, "DEEPCLONER_REA_CMD": f'"{sys.executable}" "{bad_cli}"'})
+            self.assertEqual(bad_res["status"], "FALLBACK_NATIVE_ONLY")
+            self.assertEqual(bad_res["providerStatus"], "PARSE_OR_TIMEOUT_FALLBACK")
+
     def test_rea_provider_real_installed_cli_integration(self) -> None:
         rea_bin = shutil.which("rea") or shutil.which("rea-agents") or (str(SCRATCH_REA_CMD) if SCRATCH_REA_CMD.is_file() else None)
         if not rea_bin:
+            if os.environ.get("REQUIRE_REAL_REA") == "1":
+                self.fail("REQUIRE_REAL_REA=1 is set, but no rea/rea-agents binary was found on PATH")
             self.skipTest("Optional real rea-agents CLI not installed on this runner; fallback tested separately")
 
         env = {**os.environ, "DEEPCLONER_REA_CMD": rea_bin}
@@ -166,6 +237,8 @@ class JsAstAndReaProviderTests(unittest.TestCase):
             self.assertIsNotNone(ev_id)
             found = store.search_evidence(sid, kind="rea_javascript_application")
             self.assertEqual(found["totalCount"], 1)
+            paged_view = store.inspect_evidence_view(ev_id, detail="full", byte_budget=1200, offset=0, limit=5)
+            self.assertEqual(paged_view["evidenceId"], ev_id)
             traced = store.trace_graph(sid, "index.js")
             self.assertGreaterEqual(traced["edgeCount"], 0)
 

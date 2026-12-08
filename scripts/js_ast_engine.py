@@ -356,7 +356,7 @@ def _run_babel_worker(
     items: list[tuple[str, str]],
     timeout_sec: float = 25.0,
     cancel_token: CancellationToken | None = None,
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], str | None]:
     payload = json.dumps({"files": [{"path": p, "content": c} for p, c in items]})
     proc = run_cancellable_popen(
         [node_exe, str(BABEL_WORKER_PATH)],
@@ -370,7 +370,8 @@ def _run_babel_worker(
     if proc.returncode != 0:
         raise RuntimeError(f"Babel worker failed ({proc.returncode}): {proc.stderr[:300]}")
     parsed = json.loads(proc.stdout)
-    return list(parsed.get("results") or [])
+    ver = parsed.get("babelVersion")
+    return list(parsed.get("results") or []), (str(ver) if ver else None)
 
 
 def analyze_javascript_bundle(
@@ -436,9 +437,10 @@ def analyze_javascript_bundle(
     analyzed_files: list[dict[str, Any]] = []
     parser_engine_used = "babel_ast" if (babel_ok and node_exe and collected) else "python_lexical_fallback"
 
+    parser_version: str | None = None
     if parser_engine_used == "babel_ast" and node_exe:
         try:
-            worker_results = _run_babel_worker(node_exe, collected, cancel_token=cancel_token)
+            worker_results, parser_version = _run_babel_worker(node_exe, collected, cancel_token=cancel_token)
             for item in worker_results:
                 if cancel_token is not None:
                     cancel_token.check_cancelled()
@@ -519,7 +521,7 @@ def analyze_javascript_bundle(
             if fn.get("originalMapping") and fn["originalMapping"].get("source"):
                 edges.append({"from": fn["functionId"], "to": f"source:{fn['originalMapping']['source']}", "relation": "sourcemap_origin"})
         for cl in f.get("callLinks", []):
-            edges.append({"from": cl["fromFunctionId"], "to": f"symbol:{cl['callee']}", "relation": cl.get("relation", "calls")})
+            edges.append({"from": cl["fromFunctionId"], "to": f"symbol:{cl.get('resolvedTarget') or cl['callee']}", "relation": cl.get("relation", "calls")})
         for comp in f.get("components", []):
             edges.append({"from": mod_node, "to": f"component:{comp['name']}", "relation": "defines_component"})
         for ev in f.get("events", []):
@@ -531,17 +533,22 @@ def analyze_javascript_bundle(
             edges.append({"from": mod_node, "to": f"route:{r}", "relation": "declares_route"})
 
     ast_files_count = sum(1 for f in analyzed_files if f.get("astBacked"))
-    coverage_status = "PARTIAL" if (truncated_by_file_limit or omitted) else ("COMPLETE" if analyzed_files else "UNOBSERVED")
+    partial_error_count = sum(1 for f in analyzed_files if f.get("parseErrors") or f.get("babelParseError"))
+    alias_calls_total = sum(int((f.get("semanticMetrics") or {}).get("resolvedAliasCalls", 0)) for f in analyzed_files)
+    indirect_calls_total = sum(int((f.get("semanticMetrics") or {}).get("indirectOrDynamicCalls", 0)) for f in analyzed_files)
+    coverage_status = "PARTIAL" if (truncated_by_file_limit or omitted or partial_error_count > 0) else ("COMPLETE" if analyzed_files else "UNOBSERVED")
     return {
         "schema": SCHEMA_JS_ANALYSIS,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "executionExecuted": False,
         "parserEngine": parser_engine_used,
+        "parserVersion": parser_version,
         "astBacked": parser_engine_used == "babel_ast" and ast_files_count == len(analyzed_files) and bool(analyzed_files),
         "coverage": {
             "status": coverage_status,
             "analyzedFileCount": len(analyzed_files),
             "astBackedFileCount": ast_files_count,
+            "partialParseErrorFiles": partial_error_count,
             "sourceMapCount": len(source_maps),
             "omittedFiles": omitted,
         },
@@ -549,6 +556,9 @@ def analyze_javascript_bundle(
             "frameworks": sorted(all_frameworks),
             "functionCount": sum(len(f.get("functions", [])) for f in analyzed_files),
             "callLinkCount": sum(len(f.get("callLinks", [])) for f in analyzed_files),
+            "resolvedAliasCalls": alias_calls_total,
+            "indirectOrDynamicCalls": indirect_calls_total,
+            "analysisDepth": "ast_syntactic_plus_lexical_binding" if parser_engine_used == "babel_ast" else "lexical_regex_fallback",
             "componentCount": sum(len(f.get("components", [])) for f in analyzed_files),
             "eventBindingCount": sum(len(f.get("events", [])) for f in analyzed_files),
             "networkCallCount": len(all_endpoints),

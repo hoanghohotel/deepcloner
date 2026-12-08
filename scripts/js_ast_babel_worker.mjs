@@ -14,10 +14,19 @@ const repoRoot = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
 let babelParser;
+let babelPkgVersion = null;
 try {
-  babelParser = require(path.join(repoRoot, 'node_modules', '@babel', 'parser'));
+  const localDir = path.join(repoRoot, 'node_modules', '@babel', 'parser');
+  babelParser = require(localDir);
+  babelPkgVersion = JSON.parse(readFileSync(path.join(localDir, 'package.json'), 'utf8')).version || null;
 } catch {
   babelParser = require('@babel/parser');
+  try {
+    const resolvedPkg = path.join(path.dirname(require.resolve('@babel/parser')), '..', 'package.json');
+    babelPkgVersion = JSON.parse(readFileSync(resolvedPkg, 'utf8')).version || null;
+  } catch {
+    babelPkgVersion = 'unknown';
+  }
 }
 
 const MAX_AST_NODES = 120000;
@@ -179,6 +188,33 @@ function analyzeFileAst(fileItem) {
   let visitedNodes = 0;
   let truncatedByAstBudget = false;
   const fnStack = [];
+  const scopeStack = [new Map()];
+  let resolvedAliasCallCount = 0;
+  let indirectOrDynamicCallCount = 0;
+
+  function setBinding(name, target) {
+    if (!name || !target) return;
+    scopeStack[scopeStack.length - 1].set(name, target);
+  }
+
+  function resolveBinding(name) {
+    if (!name) return null;
+    for (let i = scopeStack.length - 1; i >= 0; i -= 1) {
+      if (scopeStack[i].has(name)) return scopeStack[i].get(name);
+    }
+    return null;
+  }
+
+  function isScopeNode(node) {
+    return (
+      node.type === 'BlockStatement' ||
+      node.type === 'FunctionDeclaration' ||
+      node.type === 'FunctionExpression' ||
+      node.type === 'ArrowFunctionExpression' ||
+      node.type === 'ClassMethod' ||
+      node.type === 'ObjectMethod'
+    );
+  }
 
   function recordFunction(name, kind, fnNode, parentHint) {
     const loc = locOf(fnNode);
@@ -211,6 +247,8 @@ function analyzeFileAst(fileItem) {
     if (typeof node.type === 'string') {
       visitedNodes += 1;
       let pushedFn = null;
+      const pushedScope = isScopeNode(node);
+      if (pushedScope) scopeStack.push(new Map());
 
       switch (node.type) {
         case 'ImportDeclaration': {
@@ -249,8 +287,30 @@ function analyzeFileAst(fileItem) {
           exports.add('*');
           break;
         }
+        case 'VariableDeclarator': {
+          if (node.id?.type === 'Identifier' && node.init) {
+            if (node.init.type === 'Identifier') {
+              const target = resolveBinding(node.init.name) || node.init.name;
+              setBinding(node.id.name, target);
+            } else if (node.init.type === 'MemberExpression' || node.init.type === 'OptionalMemberExpression') {
+              const mp = memberPath(node.init);
+              if (mp) setBinding(node.id.name, mp);
+            }
+          } else if (node.id?.type === 'ObjectPattern' && node.init) {
+            const baseName = memberPath(node.init);
+            for (const prop of node.id.properties || []) {
+              const keyName = prop.key?.name;
+              const localName = prop.value?.type === 'Identifier' ? prop.value.name : keyName;
+              if (keyName && localName && baseName) {
+                setBinding(localName, `${baseName}.${keyName}`);
+              }
+            }
+          }
+          break;
+        }
         case 'FunctionDeclaration': {
           pushedFn = recordFunction(node.id?.name || null, 'function_declaration', node);
+          if (node.id?.name) setBinding(node.id.name, pushedFn.functionId);
           fnStack.push(pushedFn);
           break;
         }
@@ -327,13 +387,24 @@ function analyzeFileAst(fileItem) {
           break;
         }
         case 'CallExpression': {
-          const calleeName = node.callee?.type === 'Import' ? 'import' : memberPath(node.callee);
+          const isIndirect = node.callee?.type !== 'Identifier' && node.callee?.type !== 'MemberExpression' && node.callee?.type !== 'OptionalMemberExpression' && node.callee?.type !== 'Import';
+          const calleeName = node.callee?.type === 'Import' ? 'import' : (memberPath(node.callee) || '<indirect>');
+          const rootIdent = node.callee?.type === 'Identifier' ? node.callee.name : null;
+          const resolvedAlias = rootIdent ? resolveBinding(rootIdent) : null;
+          const isAliasCall = Boolean(resolvedAlias && resolvedAlias !== calleeName);
+          if (isIndirect || calleeName.includes('?') || calleeName === '<indirect>') {
+            indirectOrDynamicCallCount += 1;
+          } else if (isAliasCall) {
+            resolvedAliasCallCount += 1;
+          }
           const args = node.arguments || [];
           if (fnStack.length > 0 && calleeName) {
             callLinks.push({
               fromFunctionId: fnStack[fnStack.length - 1].functionId,
               callee: calleeName,
-              relation: 'calls',
+              resolvedTarget: isAliasCall ? resolvedAlias : null,
+              callKind: isAliasCall ? 'alias_resolved' : (isIndirect ? 'dynamic_or_indirect' : 'direct_or_member'),
+              relation: isAliasCall ? 'calls_alias' : 'calls',
               loc: locOf(node),
             });
           }
@@ -422,6 +493,7 @@ function analyzeFileAst(fileItem) {
       }
 
       if (pushedFn) fnStack.pop();
+      if (pushedScope) scopeStack.pop();
     }
   }
 
@@ -458,6 +530,11 @@ function analyzeFileAst(fileItem) {
     hooks: [...hooks].sort(),
     events: events.slice(0, 200),
     networkCalls: networkCalls.slice(0, 200),
+    semanticMetrics: {
+      analysisDepth: 'ast_syntactic_plus_lexical_binding',
+      resolvedAliasCalls: resolvedAliasCallCount,
+      indirectOrDynamicCalls: indirectOrDynamicCallCount,
+    },
     routes: [...routes].sort(),
     storageRefs: [...storageRefs].sort(),
   };
@@ -466,4 +543,4 @@ function analyzeFileAst(fileItem) {
 const rawInput = readFileSync(0, 'utf8');
 const req = JSON.parse(rawInput || '{"files":[]}');
 const results = (req.files || []).map(analyzeFileAst);
-process.stdout.write(JSON.stringify({ engine: 'babel_ast', babelVersion: '8.x', results }));
+process.stdout.write(JSON.stringify({ engine: 'babel_ast', babelVersion: babelPkgVersion, results }));

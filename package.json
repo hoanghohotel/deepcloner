@@ -1,0 +1,12 @@
+{
+  "name": "deepcloner",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DeepCloner zero-execution static AST parser dev dependency manifest",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@babel/parser": "8.1.5"
+  }
+}
