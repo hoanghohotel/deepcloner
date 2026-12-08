@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulseBoard SPA</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="spa-header">
+    <strong class="brand-name">PulseBoard</strong>
+    <nav class="main-nav">
+      <a href="/index.html">Workspace</a>
+      <a href="/reports.html">Reports</a>
+    </nav>
+  </header>
+  <main class="spa-main">
+    <h1>Operations Workspace</h1>
+    <p>Switch views or inspect system metrics cleanly.</p>
+    <div class="action-bar">
+      <button id="tab-metrics" class="tab-btn" type="button">Metrics View</button>
+      <button id="filter-active" class="tab-btn" type="button">Active Only</button>
+    </div>
+    <p id="view-status" data-state="overview">Viewing overview panel.</p>
+    <section class="feature-grid">
+      <article class="card"><h2>Queue Depth</h2><p>14 pending tasks.</p></article>
+      <article class="card"><h2>Worker Pool</h2><p>8 healthy nodes.</p></article>
+    </section>
+  </main>
+  <script type="module" src="/spa.js"></script>
+</body>
+</html>

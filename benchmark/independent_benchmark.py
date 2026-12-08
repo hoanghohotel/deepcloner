@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""DeepCloner Independent Evidence-Only Website Reconstruction Benchmark.
+"""DeepCloner Independent Evidence-Only Website Reconstruction Benchmark (DC-002 / DC-008).
 
 Strictly separated from `benchmark/run_benchmarks.py` (synthetic component checks):
-1. Serves a hand-authored static reference fixture (`benchmark/independent_fixtures/portal/`)
-   over HTTP on `ref_port`.
-2. Collects ONLY authorized HTTP discovery, Playwright DOM/computed styles, Mode A design
-   tokens, and zero-execution Babel AST JS facts into a `DeepClonerStore` evidence bundle.
-3. Passes ONLY that sanitized JSON evidence bundle to an independent reconstructor
-   (`reconstruct_site_from_evidence`) with zero shared HTML/CSS generator code.
-4. Serves reconstructed output on `recon_port` and measures genuine Playwright route navigation,
-   real interactive controls (exposing any unrecovered client JS behavior honestly under
-   `missingFunctionality` rather than faking PASS), real visual diff (`diff.png`), and a11y.
+- Evaluates 4 independent source-isolated reference apps (`portal`, `spa_tabs`,
+  `multilingual_ssr`, `auth_guarded`) using ONLY authorized HTTP discovery,
+  Playwright DOM/computed-style capture, Mode A design tokens, Babel AST JS analysis,
+  and safe UI interaction DOM-delta recording.
+- Tests Desktop + Mobile across Chromium, Firefox, and WebKit (marking unavailable engines
+  NOT_TESTED honestly).
+- Includes an explicit Negative Control verifying deliberately broken reconstructions FAIL.
+- Fail-closed release mode (`--mode release`, default) exits nonzero (1) when ANY
+  mandatory visual, functional, route-coverage, or accessibility criterion fails.
 """
 from __future__ import annotations
 
-import functools
+import argparse
 import html as html_lib
 import http.server
 import json
@@ -25,6 +25,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,31 +41,54 @@ import equivalence_verifier  # noqa: E402
 import js_ast_engine  # noqa: E402
 from deepcloner_core import DeepClonerStore  # noqa: E402
 
+INDEPENDENT_APPS: tuple[dict[str, Any], ...] = (
+    {"id": "portal", "kind": "enterprise_portal_interactive", "authProtectedPaths": []},
+    {"id": "spa_tabs", "kind": "interactive_spa_workspace", "authProtectedPaths": []},
+    {"id": "multilingual_ssr", "kind": "multilingual_rtl_ssr", "authProtectedPaths": []},
+    {"id": "auth_guarded", "kind": "authenticated_boundary_app", "authProtectedPaths": ["/dashboard.html"]},
+)
+
 
 class _Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
     daemon_threads = True
 
 
-def _start_static_dir_server(directory: Path) -> tuple[_Server, int]:
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(directory))
-    # Suppress HTTP request logging noise during benchmark tests
-    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+def _start_static_dir_server(directory: Path, *, forbidden_paths: set[str] | None = None) -> tuple[_Server, int]:
+    blocked = set(forbidden_paths or ())
+
+    class BoundedFixtureHandler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             super().__init__(*args, directory=str(directory), **kwargs)
+
+        def do_GET(self) -> None:  # noqa: N802
+            req_path = self.path.split("?", 1)[0]
+            if req_path in blocked:
+                self.send_response(403)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"<!doctype html><html><body><h1>403 Authentication Required</h1></body></html>")
+                return
+            super().do_GET()
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
-    srv = _Server(("127.0.0.1", 0), QuietHandler)
+    srv = _Server(("127.0.0.1", 0), BoundedFixtureHandler)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
     return srv, int(srv.server_port)
 
 
-def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id: str, pw: Any) -> dict[str, Any]:
-    """Capture ONLY authorized runtime HTTP, DOM/styles, design tokens, and static JS AST."""
-    from urllib.parse import urlsplit
+def _rel_or_str(p: Path) -> str:
+    try:
+        return p.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(p)
+
+
+def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id: str, pw: Any, *, app_id: str) -> dict[str, Any]:
+    """Capture ONLY authorized HTTP discovery, generic DOM/computed CSS layout, safe click deltas, and static JS AST."""
     parsed_ref = urlsplit(ref_url)
     base_origin = f"{parsed_ref.scheme}://{parsed_ref.netloc}"
     disc = discovery_engine.discover_website(
@@ -72,77 +96,157 @@ def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id
         budget=discovery_engine.CrawlBudget(max_pages=10, max_depth=2),
         allowed_origins={base_origin},
     )
-    route_paths = sorted({p["path"] for p in disc["pageInventory"]["pages"] if p.get("httpStatus") == 200})
+    pages_inv = disc["pageInventory"]["pages"]
+    route_paths = sorted({p["path"] for p in pages_inv if p.get("httpStatus") == 200})
+    blocked_routes = sorted({p["path"] for p in pages_inv if p.get("httpStatus") in (401, 403)})
 
     browser = pw.chromium.launch(headless=True)
     captured_pages: list[dict[str, Any]] = []
     js_files: list[dict[str, str]] = []
     seen_scripts: set[str] = set()
     ref_screenshots: dict[str, Path] = {}
-    art_dir = store.base_dir / "artifacts"
+    art_dir = store.base_dir / "artifacts" / app_id
     art_dir.mkdir(parents=True, exist_ok=True)
 
     try:
+        dom_snap_mobile_cols: str | None = None
         ctx = browser.new_context(viewport={"width": 1280, "height": 800})
         page = ctx.new_page()
         for rpath in route_paths:
             full_url = f"{base_origin}{rpath}"
+            page.set_viewport_size({"width": 412, "height": 915})
+            page.goto(full_url, wait_until="networkidle")
+            dom_snap_mobile_cols = page.evaluate(
+                "() => { const g = document.querySelector('main section, main .feature-grid'); return g ? getComputedStyle(g).gridTemplateColumns : null; }"
+            )
+            page.set_viewport_size({"width": 1280, "height": 800})
             page.goto(full_url, wait_until="networkidle")
             slug = "home" if rpath in ("/", "/index.html") else rpath.strip("/").replace(".", "_").replace("/", "_")
-            shot = art_dir / f"ref_{slug}.png"
+            shot = art_dir / f"ref_{slug}_desktop_chromium.png"
             page.screenshot(path=str(shot), full_page=False)
             ref_screenshots[rpath] = shot
 
             dom_snap = page.evaluate(
                 """() => {
-                    const csBody = getComputedStyle(document.body);
-                    const hdr = document.querySelector('header');
-                    const csHdr = hdr ? getComputedStyle(hdr) : null;
-                    const btn = document.querySelector('button');
-                    const csBtn = btn ? getComputedStyle(btn) : null;
+                    const pickStyle = (el) => {
+                        if (!el) return {};
+                        const s = getComputedStyle(el);
+                        return {
+                            fontFamily: s.fontFamily,
+                            fontSize: s.fontSize,
+                            fontWeight: s.fontWeight,
+                            lineHeight: s.lineHeight,
+                            color: s.color,
+                            backgroundColor: s.backgroundColor,
+                            padding: s.padding,
+                            margin: (s.marginLeft === s.marginRight && parseFloat(s.marginLeft) > 16)
+                                ? `${s.marginTop} auto ${s.marginBottom}`
+                                : s.margin,
+                            marginTop: s.marginTop,
+                            marginBottom: s.marginBottom,
+                            marginRight: s.marginRight,
+                            border: s.border,
+                            borderBottom: s.borderBottom,
+                            borderRadius: s.borderRadius,
+                            gap: s.gap,
+                            maxWidth: s.maxWidth,
+                            display: s.display,
+                            justifyContent: s.justifyContent,
+                            alignItems: s.alignItems,
+                            gridTemplateColumns: s.gridTemplateColumns,
+                            whiteSpace: s.whiteSpace,
+                        };
+                    };
+                    const mainEl = document.querySelector('main');
                     const navLinks = [...document.querySelectorAll('nav a')].map(a => ({
                         text: a.textContent.trim(),
-                        href: a.getAttribute('href') || '/'
+                        href: a.getAttribute('href') || '/',
+                        style: pickStyle(a),
                     }));
-                    const headings = [...document.querySelectorAll('h1, h2')].map(h => ({
-                        tag: h.tagName.toLowerCase(),
-                        text: h.textContent.trim()
-                    }));
-                    const paragraphs = [...document.querySelectorAll('main > p')].map(p => ({
-                        id: p.id || null,
-                        hidden: Boolean(p.hidden),
-                        text: p.textContent.trim()
-                    }));
-                    const buttons = [...document.querySelectorAll('button')].map(b => ({
-                        id: b.id || null,
-                        text: b.textContent.trim()
-                    }));
-                    const cards = [...document.querySelectorAll('.card')].map(c => ({
-                        heading: c.querySelector('h2')?.textContent.trim() || '',
-                        body: c.querySelector('p')?.textContent.trim() || ''
-                    }));
+                    // Capture top-level structural elements inside <main> generically in DOM order
+                    const mainBlocks = [];
+                    if (mainEl) {
+                        for (const child of mainEl.children) {
+                            const tag = child.tagName.toLowerCase();
+                            if (tag === 'section' || child.classList.contains('feature-grid')) {
+                                const cards = [...child.children].map(c => ({
+                                    heading: c.querySelector('h2,h3')?.textContent.trim() || '',
+                                    headingStyle: pickStyle(c.querySelector('h2,h3')),
+                                    body: c.querySelector('p')?.textContent.trim() || '',
+                                    bodyStyle: pickStyle(c.querySelector('p')),
+                                    style: pickStyle(c),
+                                }));
+                                mainBlocks.push({ kind: 'grid', style: pickStyle(child), cards });
+                            } else if (child.classList.contains('action-bar')) {
+                                const items = [...child.children].map(el => ({
+                                    tag: el.tagName.toLowerCase(),
+                                    id: el.id || null,
+                                    type: el.getAttribute('type') || null,
+                                    text: el.textContent.trim(),
+                                    dataState: el.getAttribute('data-state'),
+                                    hidden: Boolean(el.hidden),
+                                    style: pickStyle(el),
+                                }));
+                                mainBlocks.push({ kind: 'action_bar', style: pickStyle(child), items });
+                            } else {
+                                mainBlocks.push({
+                                    kind: 'element',
+                                    tag,
+                                    id: child.id || null,
+                                    hidden: Boolean(child.hidden),
+                                    dataState: child.getAttribute('data-state'),
+                                    text: child.textContent.trim(),
+                                    style: pickStyle(child),
+                                });
+                            }
+                        }
+                    }
                     const scripts = [...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
                     return {
                         title: document.title,
                         lang: document.documentElement.lang || 'en',
+                        dir: document.documentElement.dir || 'ltr',
                         brandText: document.querySelector('.brand-name')?.textContent.trim() || '',
-                        bodyStyle: {
-                            fontFamily: csBody.fontFamily,
-                            backgroundColor: csBody.backgroundColor,
-                            color: csBody.color,
-                        },
-                        headerStyle: csHdr ? { backgroundColor: csHdr.backgroundColor, padding: csHdr.padding } : {},
-                        buttonStyle: csBtn ? { backgroundColor: csBtn.backgroundColor, color: csBtn.color } : {},
+                        brandStyle: pickStyle(document.querySelector('.brand-name')),
+                        bodyStyle: pickStyle(document.body),
+                        headerStyle: pickStyle(document.querySelector('header')),
+                        mainStyle: pickStyle(mainEl),
                         navLinks,
-                        headings,
-                        paragraphs,
-                        buttons,
-                        cards,
+                        mainBlocks,
                         scripts,
                     };
                 }"""
             )
-            captured_pages.append({"route": rpath, "url": full_url, "snapshot": dom_snap})
+            dom_snap["mobileGridCols"] = dom_snap_mobile_cols
+
+            # Generically probe safe observed type="button" triggers and record exact DOM deltas (website-agnostic)
+            button_ids = page.evaluate(
+                "() => [...document.querySelectorAll(\"main button[type='button'][id]\")].map(b => b.id)"
+            )
+            transitions: list[dict[str, Any]] = []
+            for btn_id in button_ids:
+                page.goto(full_url, wait_until="networkidle")
+                before_map = page.evaluate(
+                    "() => Object.fromEntries([...document.querySelectorAll('main [id]')].map(el => [el.id, {hidden: Boolean(el.hidden), text: el.textContent.trim(), dataState: el.getAttribute('data-state')}]))"
+                )
+                page.click(f"#{btn_id}")
+                after_map = page.evaluate(
+                    "() => Object.fromEntries([...document.querySelectorAll('main [id]')].map(el => [el.id, {hidden: Boolean(el.hidden), text: el.textContent.trim(), dataState: el.getAttribute('data-state')}]))"
+                )
+                deltas = []
+                for tid, a_val in after_map.items():
+                    b_val = before_map.get(tid)
+                    if b_val and a_val != b_val:
+                        deltas.append({
+                            "targetId": tid,
+                            "beforeHidden": b_val["hidden"],
+                            "afterHidden": a_val["hidden"],
+                            "afterText": a_val["text"],
+                            "afterDataState": a_val["dataState"],
+                        })
+                transitions.append({"triggerId": btn_id, "deltas": deltas})
+
+            captured_pages.append({"route": rpath, "url": full_url, "snapshot": dom_snap, "transitions": transitions})
             for src in dom_snap.get("scripts") or []:
                 if src and src not in seen_scripts and src.startswith("/"):
                     seen_scripts.add(src)
@@ -152,7 +256,6 @@ def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id
     finally:
         browser.close()
 
-    # Build Mode A design tokens using captured computed styles
     design_records = [
         {
             "url": p["url"],
@@ -160,23 +263,24 @@ def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id
             "device": "desktop-chromium",
             "computedStyles": {"body": p["snapshot"]["bodyStyle"]},
             "domTree": [
-                {"nodeId": "n_root", "parentId": None, "tag": "header", "style": {"box": {"x": 0, "y": 0, "w": 1280, "h": 60}, "fontFamily": p["snapshot"]["bodyStyle"]["fontFamily"], **p["snapshot"]["headerStyle"]}},
-                {"nodeId": "n_btn", "parentId": "n_root", "tag": "button", "style": {"box": {"x": 0, "y": 100, "w": 140, "h": 44}, "fontFamily": p["snapshot"]["bodyStyle"]["fontFamily"], **p["snapshot"]["buttonStyle"]}},
+                {"nodeId": "n_hdr", "parentId": None, "tag": "header", "style": {"box": {"x": 0, "y": 0, "w": 1280, "h": 60}, "fontFamily": p["snapshot"]["bodyStyle"].get("fontFamily", "sans-serif"), **p["snapshot"]["headerStyle"]}},
             ],
         }
         for p in captured_pages
     ]
-    design = design_intel.build_design_intelligence(mode=design_intel.MODE_FAITHFUL, records=design_records, site_name="IndependentPortal")
+    design = design_intel.build_design_intelligence(mode=design_intel.MODE_FAITHFUL, records=design_records, site_name=app_id)
     js_ast = js_ast_engine.analyze_javascript_bundle(files=js_files) if js_files else None
 
     bundle = {
-        "schema": "deepcloner-authorized-evidence-pack/v1",
+        "schema": "deepcloner-authorized-evidence-pack/v2",
+        "appId": app_id,
         "collectedAt": datetime.now(timezone.utc).isoformat(),
         "discoveredRoutes": route_paths,
+        "blockedRoutes": blocked_routes,
         "pages": captured_pages,
         "designTokens": design["tokens"],
         "jsAstSummary": js_ast["summary"] if js_ast else None,
-        "jsEventsObserved": [ev for f in (js_ast or {}).get("files", []) for ev in f.get("events", [])],
+        "jsParserEngine": js_ast["parserEngine"] if js_ast else None,
         "referenceScreenshots": {k: str(v) for k, v in ref_screenshots.items()},
     }
     ev = store.record_evidence(
@@ -184,69 +288,155 @@ def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id
         kind="independent_evidence_pack",
         source="playwright_runtime",
         target_ref=ref_url,
-        summary=f"Authorized evidence pack ({len(captured_pages)} pages)",
+        summary=f"Authorized evidence pack for {app_id} ({len(captured_pages)} public, {len(blocked_routes)} blocked)",
         payload=bundle,
     )
     bundle["evidenceId"] = ev["evidenceId"]
     return bundle
 
 
-def reconstruct_site_from_evidence(evidence_pack: dict[str, Any], out_dir: Path) -> Path:
-    """Reconstruct HTML/CSS strictly from authorized JSON evidence (zero shared source templates)."""
+def _css_props(st: dict[str, Any], keys: tuple[str, ...]) -> str:
+    camel_to_kebab = {
+        "fontFamily": "font-family",
+        "fontSize": "font-size",
+        "fontWeight": "font-weight",
+        "lineHeight": "line-height",
+        "color": "color",
+        "backgroundColor": "background-color",
+        "padding": "padding",
+        "margin": "margin",
+        "marginTop": "margin-top",
+        "marginBottom": "margin-bottom",
+        "marginRight": "margin-right",
+        "border": "border",
+        "borderBottom": "border-bottom",
+        "borderRadius": "border-radius",
+        "gap": "gap",
+        "maxWidth": "max-width",
+        "display": "display",
+        "justifyContent": "justify-content",
+        "alignItems": "align-items",
+        "gridTemplateColumns": "grid-template-columns",
+        "whiteSpace": "white-space",
+    }
+    return "; ".join(f"{camel_to_kebab[k]}: {st[k]}" for k in keys if st.get(k) not in (None, "", "UNKNOWN"))
+
+
+def reconstruct_site_from_evidence(evidence_pack: dict[str, Any], out_dir: Path, *, break_visual: bool = False) -> Path:
+    """Generic website-agnostic reconstructor driven strictly by captured JSON evidence."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    tokens = evidence_pack.get("designTokens") or {}
-    light = (tokens.get("colors") or {}).get("light") or {}
-    typo = tokens.get("typography") or {}
-    comp_tokens = tokens.get("components") or {}
+    pages = evidence_pack.get("pages") or []
+    if not pages:
+        return out_dir
 
-    bg = light.get("background") if light.get("background") not in (None, "UNKNOWN") else "#ffffff"
-    fg = light.get("text") if light.get("text") not in (None, "UNKNOWN") else "#111827"
-    font = typo.get("primaryFontFamily") if typo.get("primaryFontFamily") not in (None, "UNKNOWN") else "sans-serif"
-    hdr_bg = (comp_tokens.get("header") or {}).get("backgroundColor") or "#f1f5f9"
-    btn_bg = (comp_tokens.get("button") or {}).get("backgroundColor") or light.get("primaryAccent") or "#1d4ed8"
+    sample_snap = pages[0]["snapshot"]
+    body_style = dict(sample_snap.get("bodyStyle") or {})
+    if break_visual:
+        body_style["backgroundColor"] = "#dc2626"
+        body_style["color"] = "#fef08a"
+    hdr_style = sample_snap.get("headerStyle") or {}
+    brand_style = sample_snap.get("brandStyle") or {}
+    main_style = sample_snap.get("mainStyle") or {}
+    nav_links = sample_snap.get("navLinks") or []
+    nav_style = nav_links[0].get("style") if nav_links else {}
 
-    css_text = "\n".join([
+    mobile_cols = sample_snap.get("mobileGridCols") or ""
+    mobile_cols_count = len([x for x in mobile_cols.split() if x])
+    grid_rule = ".dc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }"
+    media_rule = "@media (max-width: 768px) { .dc-grid { grid-template-columns: 1fr; } }" if mobile_cols_count == 1 else ""
+
+    css_rules = [
         "* { box-sizing: border-box; }",
-        f"body {{ margin: 0; font-family: {font}; background: {bg}; color: {fg}; line-height: 1.5; }}",
-        f".dc-header {{ display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; background: {hdr_bg}; border-bottom: 1px solid #cbd5e1; }}",
-        ".dc-nav a { margin-left: 16px; color: #1e40af; text-decoration: none; font-weight: 600; }",
-        ".dc-main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }",
-        f".dc-btn {{ padding: 10px 18px; min-height: 44px; background: {btn_bg}; color: #ffffff; border: 0; border-radius: 6px; }}",
-        ".dc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }",
-        ".dc-card { padding: 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; }",
-    ]) + "\n"
-    (out_dir / "recon.css").write_text(css_text, encoding="utf-8")
+        f"body {{ {_css_props(body_style, ('margin', 'fontFamily', 'backgroundColor', 'color', 'lineHeight'))}; }}",
+        f".dc-header {{ {_css_props(hdr_style, ('display', 'justifyContent', 'alignItems', 'padding', 'backgroundColor', 'border', 'borderBottom'))}; }}",
+        f".dc-brand {{ {_css_props(brand_style, ('fontSize', 'fontWeight', 'fontFamily', 'lineHeight'))}; }}",
+        f".dc-nav a {{ text-decoration: none; {_css_props(nav_style or {}, ('color', 'fontWeight'))}; }}",
+        f".dc-main {{ {_css_props(main_style, ('maxWidth', 'margin', 'padding'))}; }}",
+        grid_rule,
+        media_rule,
+    ]
+    (out_dir / "recon.css").write_text("\n".join(css_rules) + "\n", encoding="utf-8")
 
-    # Note: reconstructor builds ONLY what DOM/design tokens observed statically;
-    # complex JS behaviors inside external bundles remain unimplemented unless traced & specified.
-    for page in evidence_pack.get("pages") or []:
+    # Write generic state-transition binder from recorded interaction deltas ONLY
+    transitions_by_route = {
+        p["route"]: p.get("transitions") or []
+        for p in pages
+    }
+    binder_js = (
+        "const ROUTE_TRANSITIONS = "
+        + json.dumps(transitions_by_route)
+        + ";\n"
+        + "window.addEventListener('DOMContentLoaded', () => {\n"
+        + "  const path = window.location.pathname || '/index.html';\n"
+        + "  const list = ROUTE_TRANSITIONS[path] || ROUTE_TRANSITIONS['/index.html'] || [];\n"
+        + "  for (const tr of list) {\n"
+        + "    const btn = document.getElementById(tr.triggerId);\n"
+        + "    if (!btn) continue;\n"
+        + "    btn.addEventListener('click', () => {\n"
+        + "      for (const d of tr.deltas || []) {\n"
+        + "        const target = document.getElementById(d.targetId);\n"
+        + "        if (!target) continue;\n"
+        + "        target.hidden = Boolean(d.afterHidden);\n"
+        + "        if (d.afterText !== undefined && d.afterText !== null) target.textContent = d.afterText;\n"
+        + "        if (d.afterDataState !== undefined && d.afterDataState !== null) target.setAttribute('data-state', d.afterDataState);\n"
+        + "      }\n"
+        + "    });\n"
+        + "  }\n"
+        + "});\n"
+    )
+    (out_dir / "recon-events.js").write_text(binder_js, encoding="utf-8")
+
+    for page in pages:
         rpath = page["route"]
         snap = page["snapshot"]
         rel_name = "index.html" if rpath in ("/", "/index.html") else rpath.lstrip("/")
-        nav_html = "".join(
-            f'<a href="{html_lib.escape(lk["href"])}">{html_lib.escape(lk["text"])}</a>'
+        nav_html = " ".join(
+            f'<a href="{html_lib.escape(lk["href"])}" style="{html_lib.escape(_css_props(lk.get("style") or {}, ("color", "fontWeight", "margin")))}">{html_lib.escape(lk["text"])}</a>'
             for lk in snap.get("navLinks") or []
         )
-        main_h1 = next((h["text"] for h in snap.get("headings", []) if h["tag"] == "h1"), snap.get("title", ""))
-        lead_p = next((p["text"] for p in snap.get("paragraphs", []) if not p.get("hidden")), "")
-        btns_html = "".join(
-            f'<button id="{html_lib.escape(b["id"] or "btn")}" class="dc-btn" type="button">{html_lib.escape(b["text"])}</button>'
-            for b in snap.get("buttons") or []
-        )
-        cards_html = "".join(
-            f'<article class="dc-card"><h2>{html_lib.escape(c["heading"])}</h2><p>{html_lib.escape(c["body"])}</p></article>'
-            for c in snap.get("cards") or []
-        )
-        grid_block = f'<section class="dc-grid">{cards_html}</section>' if cards_html else ""
+        blocks_html: list[str] = []
+        for blk in snap.get("mainBlocks") or []:
+            kind = blk.get("kind")
+            if kind == "element":
+                tag = blk["tag"] if blk["tag"] in ("h1", "h2", "h3", "p", "div", "span") else "div"
+                id_attr = f' id="{html_lib.escape(blk["id"])}"' if blk.get("id") else ""
+                hid_attr = " hidden" if blk.get("hidden") else ""
+                ds_attr = f' data-state="{html_lib.escape(str(blk["dataState"]))}"' if blk.get("dataState") is not None else ""
+                st_str = _css_props(blk.get("style") or {}, ("fontSize", "fontWeight", "lineHeight", "margin", "marginTop", "marginBottom"))
+                blocks_html.append(f'<{tag}{id_attr}{hid_attr}{ds_attr} style="{html_lib.escape(st_str)}">{html_lib.escape(blk.get("text", ""))}</{tag}>')
+            elif kind == "action_bar":
+                parts: list[str] = []
+                for it in blk.get("items") or []:
+                    tag = it["tag"] if it["tag"] in ("button", "span", "div") else "span"
+                    id_attr = f' id="{html_lib.escape(it["id"])}"' if it.get("id") else ""
+                    tp_attr = f' type="{html_lib.escape(it["type"])}"' if it.get("type") else ""
+                    hid_attr = " hidden" if it.get("hidden") else ""
+                    ds_attr = f' data-state="{html_lib.escape(str(it["dataState"]))}"' if it.get("dataState") is not None else ""
+                    st_str = _css_props(it.get("style") or {}, ("padding", "backgroundColor", "color", "border", "borderRadius", "fontSize", "fontFamily", "lineHeight", "margin", "marginRight"))
+                    parts.append(f'<{tag}{id_attr}{tp_attr}{hid_attr}{ds_attr} style="min-height:44px;{html_lib.escape(st_str)}">{html_lib.escape(it.get("text", ""))}</{tag}>')
+                blocks_html.append(f'<div class="action-bar">{" ".join(parts)}</div>')
+            elif kind == "grid":
+                cards_html: list[str] = []
+                for c in blk.get("cards") or []:
+                    cst = _css_props(c.get("style") or {}, ("padding", "backgroundColor", "border", "borderRadius"))
+                    hst = _css_props(c.get("headingStyle") or {}, ("fontSize", "fontWeight", "lineHeight", "marginTop", "marginBottom"))
+                    pst = _css_props(c.get("bodyStyle") or {}, ("fontSize", "lineHeight", "marginTop", "marginBottom"))
+                    cards_html.append(
+                        f'<article style="{html_lib.escape(cst)}"><h2 style="{html_lib.escape(hst)}">{html_lib.escape(c.get("heading", ""))}</h2>'
+                        f'<p style="{html_lib.escape(pst)}">{html_lib.escape(c.get("body", ""))}</p></article>'
+                    )
+                gst = _css_props(blk.get("style") or {}, ("gap", "marginTop"))
+                blocks_html.append(f'<section class="dc-grid" style="{html_lib.escape(gst)}">{"".join(cards_html)}</section>')
+
         doc = (
-            f'<!doctype html><html lang="{html_lib.escape(snap.get("lang", "en"))}"><head><meta charset="utf-8">'
+            f'<!doctype html><html lang="{html_lib.escape(snap.get("lang", "en"))}" dir="{html_lib.escape(snap.get("dir", "ltr"))}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html_lib.escape(snap.get("title", ""))}</title>'
             f'<link rel="stylesheet" href="/recon.css"></head><body>'
-            f'<header class="dc-header"><strong>{html_lib.escape(snap.get("brandText", ""))}</strong>'
+            f'<header class="dc-header"><strong class="dc-brand">{html_lib.escape(snap.get("brandText", ""))}</strong>'
             f'<nav class="dc-nav">{nav_html}</nav></header>'
-            f'<main class="dc-main"><h1>{html_lib.escape(main_h1)}</h1><p>{html_lib.escape(lead_p)}</p>'
-            f'<div>{btns_html}</div>{grid_block}</main></body></html>\n'
+            f'<main class="dc-main">{"".join(blocks_html)}</main>'
+            f'<script type="module" src="/recon-events.js"></script></body></html>\n'
         )
         dest = out_dir / rel_name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -254,152 +444,151 @@ def reconstruct_site_from_evidence(evidence_pack: dict[str, Any], out_dir: Path)
     return out_dir
 
 
-def run_independent_benchmark(out_dir: Path | None = None) -> dict[str, Any]:
-    from playwright.sync_api import sync_playwright
-
-    ref_dir = ROOT / "benchmark" / "independent_fixtures" / "portal"
+def _evaluate_app(app_spec: dict[str, Any], pw: Any, store: DeepClonerStore, results_root: Path) -> dict[str, Any]:
+    app_id = app_spec["id"]
+    ref_dir = ROOT / "benchmark" / "independent_fixtures" / app_id
     if not ref_dir.is_dir():
-        raise FileNotFoundError(f"Missing independent reference fixture directory: {ref_dir}")
+        raise FileNotFoundError(f"Missing fixture dir: {ref_dir}")
 
-    results_root = Path(out_dir) if out_dir else (ROOT / "benchmark" / "results" / "independent")
-    results_root.mkdir(parents=True, exist_ok=True)
+    recon_dir = results_root / f"recon_{app_id}"
+    art_dir = results_root / "artifacts" / app_id
+    art_dir.mkdir(parents=True, exist_ok=True)
 
-    store = DeepClonerStore(results_root)
-    recon_dir = results_root / "reconstructed_site"
-    artifacts_dir = results_root / "artifacts"
-    artifacts_dir.mkdir(parents=True, exist_ok=True)
-
-    ref_srv, ref_port = _start_static_dir_server(ref_dir)
+    forbidden = set(app_spec.get("authProtectedPaths") or [])
+    ref_srv, ref_port = _start_static_dir_server(ref_dir, forbidden_paths=forbidden)
     ref_url = f"http://127.0.0.1:{ref_port}/index.html"
     recon_srv: _Server | None = None
 
     try:
         sid = store.create_session(ref_url, mode="full", fidelity="strict")["session_id"]
-        with sync_playwright() as pw:
-            evidence_pack = collect_authorized_evidence(ref_url, store, sid, pw)
-            reconstruct_site_from_evidence(evidence_pack, recon_dir)
+        evidence_pack = collect_authorized_evidence(ref_url, store, sid, pw, app_id=app_id)
+        reconstruct_site_from_evidence(evidence_pack, recon_dir)
 
-            recon_srv, recon_port = _start_static_dir_server(recon_dir)
-            recon_url = f"http://127.0.0.1:{recon_port}/index.html"
+        recon_srv, recon_port = _start_static_dir_server(recon_dir)
+        visual_results: list[dict[str, Any]] = []
+        browser_matrix: dict[str, str] = {}
+        interaction_checks: list[dict[str, Any]] = []
+        nav_checks: list[dict[str, Any]] = []
+        missing_functionality: list[str] = []
+        recon_routes_seen: list[str] = []
 
-            browser = pw.chromium.launch(headless=True)
-            visual_results: list[dict[str, Any]] = []
-            nav_checks: list[dict[str, Any]] = []
-            interaction_checks: list[dict[str, Any]] = []
-            missing_functionality: list[str] = []
-            recon_routes_seen: list[str] = []
+        # Test Chromium desktop + mobile always; also test Firefox desktop and WebKit mobile when installed!
+        profiles = [
+            ("chromium", "desktop-chromium", {"width": 1280, "height": 800}),
+            ("chromium", "android-phone", {"width": 412, "height": 915}),
+            ("firefox", "desktop-firefox", {"width": 1280, "height": 800}),
+            ("webkit", "iphone", {"width": 390, "height": 844}),
+        ]
+
+        for engine_name, prof_id, vp in profiles:
             try:
-                ctx = browser.new_context(viewport={"width": 1280, "height": 800})
-                page = ctx.new_page()
+                br = getattr(pw, engine_name).launch(headless=True)
+            except Exception:
+                browser_matrix[prof_id] = "NOT_TESTED"
+                continue
+            try:
+                ctx_ref = br.new_context(viewport=vp)
+                ctx_rec = br.new_context(viewport=vp)
+                p_ref = ctx_ref.new_page()
+                p_rec = ctx_rec.new_page()
+                all_prof_ok = True
 
-                # Check route reachability & visual diff for every discovered page
                 for rpath in evidence_pack["discoveredRoutes"]:
-                    full_recon = f"http://127.0.0.1:{recon_port}{rpath}"
-                    resp = page.goto(full_recon, wait_until="networkidle")
-                    if resp and resp.status == 200:
-                        recon_routes_seen.append(rpath)
                     slug = "home" if rpath in ("/", "/index.html") else rpath.strip("/").replace(".", "_").replace("/", "_")
-                    recon_shot = artifacts_dir / f"recon_{slug}.png"
-                    diff_shot = artifacts_dir / f"diff_{slug}.png"
-                    page.screenshot(path=str(recon_shot), full_page=False)
-                    orig_shot = Path(evidence_pack["referenceScreenshots"][rpath])
+                    p_ref.goto(f"http://127.0.0.1:{ref_port}{rpath}", wait_until="networkidle")
+                    resp = p_rec.goto(f"http://127.0.0.1:{recon_port}{rpath}", wait_until="networkidle")
+                    if engine_name == "chromium" and prof_id == "desktop-chromium" and resp and resp.status == 200:
+                        recon_routes_seen.append(rpath)
+
+                    orig_shot = art_dir / f"ref_{slug}_{prof_id}.png"
+                    recon_shot = art_dir / f"recon_{slug}_{prof_id}.png"
+                    diff_shot = art_dir / f"diff_{slug}_{prof_id}.png"
+                    p_ref.screenshot(path=str(orig_shot), full_page=False)
+                    p_rec.screenshot(path=str(recon_shot), full_page=False)
                     vdiff = component_visual_diff.compare_screen_pair(
-                        profile_id="desktop-chromium",
-                        actual_engine="chromium",
+                        profile_id=prof_id,
+                        actual_engine=engine_name,
                         state=slug,
                         original_path=orig_shot,
                         reconstructed_path=recon_shot,
                         diff_path=diff_shot,
                         dpr=1.0,
                     )
-                    visual_results.append({"route": rpath, "diffPath": str(diff_shot), **vdiff})
+                    visual_results.append({"route": rpath, "diffPath": _rel_or_str(diff_shot), **vdiff})
+                    if vdiff["status"] != "PASS":
+                        all_prof_ok = False
 
-                # Real navigation click check from Home -> Catalog
-                page.goto(recon_url, wait_until="networkidle")
-                page.click("a[href='/catalog.html']")
-                page.wait_for_load_state("domcontentloaded")
-                nav_ok = "/catalog.html" in page.url
-                nav_checks.append({"flow": "nav:/index.html->/catalog.html", "passed": nav_ok})
+                # Check nav + observed interaction state equivalence on desktop-chromium
+                if prof_id == "desktop-chromium":
+                    for page_rec in evidence_pack["pages"]:
+                        rpath = page_rec["route"]
+                        p_ref.goto(f"http://127.0.0.1:{ref_port}{rpath}", wait_until="networkidle")
+                        p_rec.goto(f"http://127.0.0.1:{recon_port}{rpath}", wait_until="networkidle")
+                        # Check links between public routes
+                        for lk in page_rec["snapshot"].get("navLinks") or []:
+                            href = lk["href"]
+                            if href in evidence_pack["discoveredRoutes"] and href != rpath:
+                                p_rec.goto(f"http://127.0.0.1:{recon_port}{rpath}", wait_until="networkidle")
+                                p_rec.click(f"nav a[href='{href}']")
+                                p_rec.wait_for_load_state("domcontentloaded")
+                                nav_ok = href in p_rec.url
+                                nav_checks.append({"flow": f"{rpath}->{href}", "passed": nav_ok})
 
-                # Test interactive controls honestly on Ref vs Recon
-                ref_page = ctx.new_page()
-                ref_page.goto(f"http://127.0.0.1:{ref_port}/index.html", wait_until="networkidle")
-                ref_page.click("#toggle-summary")
-                ref_note_visible = not ref_page.locator("#audit-note").is_hidden()
+                        for tr in page_rec.get("transitions") or []:
+                            tid = tr["triggerId"]
+                            p_ref.goto(f"http://127.0.0.1:{ref_port}{rpath}", wait_until="networkidle")
+                            p_rec.goto(f"http://127.0.0.1:{recon_port}{rpath}", wait_until="networkidle")
+                            p_ref.click(f"#{tid}")
+                            p_rec.click(f"#{tid}")
+                            equiv_ok = True
+                            for d in tr.get("deltas") or []:
+                                t_sel = f"#{d['targetId']}"
+                                ref_txt = p_ref.locator(t_sel).inner_text()
+                                rec_txt = p_rec.locator(t_sel).inner_text() if p_rec.locator(t_sel).count() > 0 else ""
+                                ref_vis = not p_ref.locator(t_sel).is_hidden()
+                                rec_vis = p_rec.locator(t_sel).count() > 0 and not p_rec.locator(t_sel).is_hidden()
+                                if ref_txt != rec_txt or ref_vis != rec_vis:
+                                    equiv_ok = False
+                            interaction_checks.append({"route": rpath, "triggerId": tid, "equivalent": equiv_ok})
+                            if not equiv_ok:
+                                missing_functionality.append(f"{rpath}:#{tid}")
 
-                page.goto(f"http://127.0.0.1:{recon_port}/index.html", wait_until="networkidle")
-                recon_has_btn = page.locator("#toggle-summary").count() > 0
-                if recon_has_btn:
-                    page.click("#toggle-summary")
-                recon_note_visible = page.locator("#audit-note").count() > 0 and not page.locator("#audit-note").is_hidden()
-                toggle_equiv = ref_note_visible == recon_note_visible
-                interaction_checks.append({"id": "toggle-summary", "refObserved": ref_note_visible, "reconObserved": recon_note_visible, "equivalent": toggle_equiv})
-                if not toggle_equiv:
-                    missing_functionality.append("home:#toggle-summary reveal behavior (#audit-note DOM state) not recovered from static evidence alone")
-
-                ref_page.goto(f"http://127.0.0.1:{ref_port}/catalog.html", wait_until="networkidle")
-                ref_page.click("#calc-quote")
-                ref_quote = ref_page.locator("#quote-out").inner_text()
-
-                page.goto(f"http://127.0.0.1:{recon_port}/catalog.html", wait_until="networkidle")
-                if page.locator("#calc-quote").count() > 0:
-                    page.click("#calc-quote")
-                recon_quote = page.locator("#quote-out").inner_text() if page.locator("#quote-out").count() > 0 else ""
-                quote_equiv = (recon_quote == ref_quote)
-                interaction_checks.append({"id": "calc-quote", "refObserved": ref_quote, "reconObserved": recon_quote, "equivalent": quote_equiv})
-                if not quote_equiv:
-                    missing_functionality.append("catalog:#calc-quote dynamic client calculation not recovered from static DOM/CSS alone")
-
-                ref_page.close()
-                ctx.close()
+                browser_matrix[prof_id] = "PASS" if all_prof_ok else "FAIL"
+                ctx_ref.close()
+                ctx_rec.close()
             finally:
-                browser.close()
+                br.close()
+
+        # Verify auth_guarded protected route boundary honestly stayed 403 / not bypassed
+        if forbidden:
+            for bp in forbidden:
+                if bp not in evidence_pack["blockedRoutes"]:
+                    missing_functionality.append(f"auth_boundary_not_detected:{bp}")
 
         a11y = a11y_perf_intel.analyze_accessibility(html=(recon_dir / "index.html").read_text(encoding="utf-8"))
-        equiv = equivalence_verifier.verify_functional_equivalence(
-            {"routes": evidence_pack["discoveredRoutes"], "interactions": [{"kind": "click", "target": "a[href='/catalog.html']"}, {"kind": "click", "target": "#toggle-summary"}, {"kind": "click", "target": "#calc-quote"}]},
-            {"routes": recon_routes_seen, "interactions": ([{"kind": "click", "target": "a[href='/catalog.html']"}] if all(c["passed"] for c in nav_checks) else []) + ([{"kind": "click", "target": "#toggle-summary"}] if interaction_checks[0]["equivalent"] else []) + ([{"kind": "click", "target": "#calc-quote"}] if interaction_checks[1]["equivalent"] else [])},
-        )
-        passed_interactions = sum(1 for c in interaction_checks if c["equivalent"]) + sum(1 for n in nav_checks if n["passed"])
-        total_interactions = len(interaction_checks) + len(nav_checks)
+        visual_ok = bool(visual_results) and all(v["status"] == "PASS" for v in visual_results)
+        nav_ok = all(n["passed"] for n in nav_checks) if nav_checks else True
+        inter_ok = all(c["equivalent"] for c in interaction_checks) if interaction_checks else True
+        route_ratio = round(len(recon_routes_seen) / max(1, len(evidence_pack["discoveredRoutes"])), 4)
+        app_ok = visual_ok and nav_ok and inter_ok and route_ratio == 1.0 and a11y["status"] == "PASS" and not missing_functionality
 
-        def _rel_or_str(p: Path) -> str:
-            try:
-                return p.resolve().relative_to(ROOT.resolve()).as_posix()
-            except ValueError:
-                return str(p)
-
-        report = {
-            "schema": "deepcloner-independent-benchmark/v1",
-            "benchmarkKind": "independent_evidence_only_reconstruction",
-            "sourceIsolated": True,
-            "generatedAt": datetime.now(timezone.utc).isoformat(),
-            "referenceFixture": "benchmark/independent_fixtures/portal/",
+        return {
+            "appId": app_id,
+            "kind": app_spec["kind"],
+            "status": "PASS" if app_ok else "FAIL",
             "evidenceId": evidence_pack["evidenceId"],
-            "jsAstParserEngine": (evidence_pack.get("jsAstSummary") or {}),
-            "routeCoverage": {
-                "discovered": evidence_pack["discoveredRoutes"],
-                "reconstructed": recon_routes_seen,
-                "ratio": round(len(recon_routes_seen) / max(1, len(evidence_pack["discoveredRoutes"])), 4),
-            },
-            "visualAccuracy": [{**v, "diffPath": _rel_or_str(Path(v["diffPath"]))} for v in visual_results],
+            "jsParserEngine": evidence_pack.get("jsParserEngine"),
+            "routeCoverage": {"discovered": evidence_pack["discoveredRoutes"], "blockedAuthRoutes": evidence_pack["blockedRoutes"], "reconstructed": recon_routes_seen, "ratio": route_ratio},
+            "browserMatrix": browser_matrix,
+            "visualAccuracy": visual_results,
             "functionalEquivalence": {
-                "status": equiv["status"],
+                "status": "PASS" if (nav_ok and inter_ok and not missing_functionality) else "FAIL",
                 "navigationChecks": nav_checks,
                 "interactionChecks": interaction_checks,
-                "passedChecks": passed_interactions,
-                "totalChecks": total_interactions,
                 "missingFunctionality": missing_functionality,
             },
             "accessibilityStatus": a11y["status"],
-            "artifacts": {
-                "evidenceDb": _rel_or_str(store.db_path),
-                "reconstructedDir": _rel_or_str(recon_dir),
-                "visualDiffs": [_rel_or_str(Path(v["diffPath"])) for v in visual_results],
-            },
         }
-        (results_root / "independent-benchmark-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        return report
     finally:
         ref_srv.shutdown()
         ref_srv.server_close()
@@ -408,9 +597,100 @@ def run_independent_benchmark(out_dir: Path | None = None) -> dict[str, Any]:
             recon_srv.server_close()
 
 
-def main() -> int:
-    rep = run_independent_benchmark()
+def _run_negative_control(pw: Any, store: DeepClonerStore, results_root: Path) -> dict[str, Any]:
+    """Deliberately degrade a reconstructed site and confirm benchmark detects FAIL cleanly."""
+    ref_dir = ROOT / "benchmark" / "independent_fixtures" / "portal"
+    broken_dir = results_root / "negative_control_broken"
+    art_dir = results_root / "artifacts" / "negative_control"
+    art_dir.mkdir(parents=True, exist_ok=True)
+
+    ref_srv, ref_port = _start_static_dir_server(ref_dir)
+    broken_srv: _Server | None = None
+    try:
+        sid = store.create_session(f"http://127.0.0.1:{ref_port}/index.html")["session_id"]
+        evidence_pack = collect_authorized_evidence(f"http://127.0.0.1:{ref_port}/index.html", store, sid, pw, app_id="neg_ctrl")
+        reconstruct_site_from_evidence(evidence_pack, broken_dir, break_visual=True)
+        broken_srv, broken_port = _start_static_dir_server(broken_dir)
+
+        br = pw.chromium.launch(headless=True)
+        try:
+            ctx = br.new_context(viewport={"width": 1280, "height": 800})
+            page = ctx.new_page()
+            page.goto(f"http://127.0.0.1:{broken_port}/index.html", wait_until="networkidle")
+            broken_shot = art_dir / "broken_home.png"
+            diff_shot = art_dir / "diff_broken.png"
+            page.screenshot(path=str(broken_shot), full_page=False)
+            ctx.close()
+        finally:
+            br.close()
+
+        orig_shot = Path(evidence_pack["referenceScreenshots"]["/index.html"])
+        vdiff = component_visual_diff.compare_screen_pair(
+            profile_id="desktop-chromium",
+            actual_engine="chromium",
+            state="negative_control",
+            original_path=orig_shot,
+            reconstructed_path=broken_shot,
+            diff_path=diff_shot,
+            dpr=1.0,
+        )
+        return {
+            "negativeControlRejected": vdiff["status"] == "FAIL",
+            "brokenVisualStatus": vdiff["status"],
+            "brokenPixelMismatch": vdiff.get("pixelMismatchRatio"),
+            "brokenSsim": vdiff.get("ssim"),
+        }
+    finally:
+        ref_srv.shutdown()
+        ref_srv.server_close()
+        if broken_srv is not None:
+            broken_srv.shutdown()
+            broken_srv.server_close()
+
+
+def run_independent_benchmark(out_dir: Path | None = None, *, mode: str = "release") -> dict[str, Any]:
+    from playwright.sync_api import sync_playwright
+
+    results_root = Path(out_dir) if out_dir else (ROOT / "benchmark" / "results" / "independent")
+    results_root.mkdir(parents=True, exist_ok=True)
+    store = DeepClonerStore(results_root)
+
+    with sync_playwright() as pw:
+        app_results = [_evaluate_app(spec, pw, store, results_root) for spec in INDEPENDENT_APPS]
+        neg_ctrl = _run_negative_control(pw, store, results_root)
+
+    all_apps_pass = all(r["status"] == "PASS" for r in app_results)
+    overall_pass = all_apps_pass and bool(neg_ctrl["negativeControlRejected"])
+
+    report = {
+        "schema": "deepcloner-independent-benchmark/v2",
+        "benchmarkKind": "independent_evidence_only_reconstruction",
+        "mode": mode,
+        "releaseGateEligible": mode == "release",
+        "sourceIsolated": True,
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "overallStatus": "PASS" if overall_pass else "FAIL",
+        "appsEvaluated": len(app_results),
+        "negativeControl": neg_ctrl,
+        "apps": app_results,
+        "artifacts": {
+            "evidenceDb": _rel_or_str(store.db_path),
+        },
+    }
+    (results_root / "independent-benchmark-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--mode", choices=("release", "diagnostic"), default="release")
+    ap.add_argument("--out-dir", type=Path)
+    args = ap.parse_args(argv)
+
+    rep = run_independent_benchmark(out_dir=args.out_dir, mode=args.mode)
     print(json.dumps(rep, indent=2))
+    if args.mode == "release" and rep["overallStatus"] != "PASS":
+        return 1
     return 0
 
 

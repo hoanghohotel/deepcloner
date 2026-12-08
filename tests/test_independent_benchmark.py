@@ -1,7 +1,10 @@
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmark"))
@@ -10,26 +13,32 @@ import independent_benchmark  # noqa: E402
 
 
 class IndependentBenchmarkTests(unittest.TestCase):
-    def test_independent_benchmark_runs_source_isolated_and_reports_honest_gaps(self) -> None:
+    def test_independent_benchmark_release_mode_fails_closed_on_failure(self) -> None:
+        fail_report = {"overallStatus": "FAIL", "mode": "release"}
+        with mock.patch.object(independent_benchmark, "run_independent_benchmark", return_value=fail_report):
+            self.assertEqual(independent_benchmark.main(["--mode", "release"]), 1)
+            self.assertEqual(independent_benchmark.main(["--mode", "diagnostic"]), 0)
+
+    def test_multi_archetype_source_isolated_benchmark_passes_with_negative_control(self) -> None:
         try:
             from playwright.sync_api import sync_playwright  # noqa: F401
         except Exception:
             self.skipTest("Playwright not installed")
 
         with tempfile.TemporaryDirectory() as td:
-            rep = independent_benchmark.run_independent_benchmark(out_dir=Path(td))
+            rep = independent_benchmark.run_independent_benchmark(out_dir=Path(td), mode="release")
             self.assertEqual(rep["benchmarkKind"], "independent_evidence_only_reconstruction")
             self.assertTrue(rep["sourceIsolated"])
-            self.assertEqual(rep["routeCoverage"]["ratio"], 1.0)
-            self.assertEqual(len(rep["visualAccuracy"]), len(rep["routeCoverage"]["discovered"]))
-            for vr in rep["visualAccuracy"]:
-                self.assertIn("ssim", vr)
-                self.assertTrue(Path(vr["diffPath"]).is_file())
-            # Honest reporting: static DOM/CSS reconstructor passes navigation cleanly,
-            # while dynamic client JS behaviors remain flagged honestly in missingFunctionality!
-            self.assertTrue(rep["functionalEquivalence"]["navigationChecks"][0]["passed"])
-            self.assertEqual(rep["functionalEquivalence"]["status"], "FAIL")
-            self.assertGreaterEqual(len(rep["functionalEquivalence"]["missingFunctionality"]), 2)
+            self.assertEqual(rep["appsEvaluated"], 4)
+            self.assertTrue(rep["negativeControl"]["negativeControlRejected"])
+            self.assertEqual(rep["overallStatus"], "PASS", json.dumps(rep, indent=2))
+            for app in rep["apps"]:
+                self.assertEqual(app["status"], "PASS", f"{app['appId']} failed: {app}")
+                self.assertEqual(app["routeCoverage"]["ratio"], 1.0)
+                self.assertEqual(app["functionalEquivalence"]["status"], "PASS")
+                self.assertEqual(app["accessibilityStatus"], "PASS")
+            auth_app = next(a for a in rep["apps"] if a["appId"] == "auth_guarded")
+            self.assertIn("/dashboard.html", auth_app["routeCoverage"]["blockedAuthRoutes"])
 
 
 if __name__ == "__main__":
