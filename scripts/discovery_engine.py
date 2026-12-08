@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import re
 import sys
@@ -306,6 +307,104 @@ def _normalize_abnormal_ipv4(raw_host: str) -> str | None:
     return str(ipaddress.IPv4Address(ip_int))
 
 
+_IANA_SPECIAL_IPV4: tuple[tuple[ipaddress.IPv4Network, str], ...] = (
+    (ipaddress.IPv4Network("0.0.0.0/8"), "blocked_unspecified"),
+    (ipaddress.IPv4Network("10.0.0.0/8"), "blocked_rfc1918_10"),
+    (ipaddress.IPv4Network("100.64.0.0/10"), "blocked_cgnat"),
+    (ipaddress.IPv4Network("169.254.0.0/16"), "blocked_link_local_metadata"),
+    (ipaddress.IPv4Network("172.16.0.0/12"), "blocked_rfc1918_172"),
+    (ipaddress.IPv4Network("192.0.0.0/24"), "blocked_ietf_protocol_assignments"),
+    (ipaddress.IPv4Network("192.0.2.0/24"), "blocked_documentation"),
+    (ipaddress.IPv4Network("192.31.196.0/24"), "blocked_as112"),
+    (ipaddress.IPv4Network("192.52.193.0/24"), "blocked_amt"),
+    (ipaddress.IPv4Network("192.88.99.0/24"), "blocked_6to4_relay"),
+    (ipaddress.IPv4Network("192.168.0.0/16"), "blocked_rfc1918_192"),
+    (ipaddress.IPv4Network("192.175.48.0/24"), "blocked_as112_delegation"),
+    (ipaddress.IPv4Network("198.18.0.0/15"), "blocked_benchmarking"),
+    (ipaddress.IPv4Network("198.51.100.0/24"), "blocked_documentation"),
+    (ipaddress.IPv4Network("203.0.113.0/24"), "blocked_documentation"),
+    (ipaddress.IPv4Network("224.0.0.0/4"), "blocked_multicast"),
+    (ipaddress.IPv4Network("240.0.0.0/4"), "blocked_reserved"),
+)
+
+_IANA_SPECIAL_IPV6: tuple[tuple[ipaddress.IPv6Network, str], ...] = (
+    (ipaddress.IPv6Network("::/128"), "blocked_unspecified"),
+    (ipaddress.IPv6Network("::ffff:0:0:0/96"), "blocked_ipv4_translated"),
+    (ipaddress.IPv6Network("64:ff9b:1::/48"), "blocked_nat64_local_use"),
+    (ipaddress.IPv6Network("100::/64"), "blocked_discard_only"),
+    (ipaddress.IPv6Network("2001::/32"), "blocked_teredo"),
+    (ipaddress.IPv6Network("2001:2::/48"), "blocked_benchmarking"),
+    (ipaddress.IPv6Network("2001:3::/32"), "blocked_amt"),
+    (ipaddress.IPv6Network("2001:4:112::/48"), "blocked_as112"),
+    (ipaddress.IPv6Network("2001:10::/28"), "blocked_orchid"),
+    (ipaddress.IPv6Network("2001:20::/28"), "blocked_orchidv2"),
+    (ipaddress.IPv6Network("2001::/23"), "blocked_ietf_protocol_assignments"),
+    (ipaddress.IPv6Network("2001:db8::/32"), "blocked_documentation"),
+    (ipaddress.IPv6Network("2002::/16"), "blocked_6to4"),
+    (ipaddress.IPv6Network("3fff::/20"), "blocked_documentation"),
+    (ipaddress.IPv6Network("fc00::/7"), "blocked_ula_private"),
+    (ipaddress.IPv6Network("fe80::/10"), "blocked_link_local"),
+    (ipaddress.IPv6Network("fec0::/10"), "blocked_site_local"),
+    (ipaddress.IPv6Network("ff00::/8"), "blocked_multicast"),
+)
+
+
+def _check_ip_allowed(
+    ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address,
+    *,
+    allow_loopback: bool = False,
+) -> tuple[bool, str]:
+    """Validate an IPv4/IPv6 object against all IANA special-purpose ranges."""
+    if isinstance(ip_obj, ipaddress.IPv6Address):
+        if ip_obj.is_loopback:
+            return (True, "ok") if allow_loopback else (False, "blocked_loopback")
+        if int(ip_obj) == 0:
+            return False, "blocked_unspecified"
+        if ip_obj.ipv4_mapped is not None:
+            return _check_ip_allowed(ip_obj.ipv4_mapped, allow_loopback=allow_loopback)
+        v6_int = int(ip_obj)
+        # Extract embedded IPv4 from NAT64 Well-Known Prefix (64:ff9b::/96) or IPv4-compatible (::/96)
+        if (v6_int >> 32) in (0x0064FF9B0000000000000000, 0) and v6_int > 1:
+            return _check_ip_allowed(ipaddress.IPv4Address(v6_int & 0xFFFFFFFF), allow_loopback=allow_loopback)
+        for net, reason in _IANA_SPECIAL_IPV6:
+            if ip_obj in net:
+                return False, reason
+        if ip_obj.is_link_local:
+            return False, "blocked_link_local"
+        if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
+            return False, "blocked_private_or_reserved_network"
+        if not ip_obj.is_global:
+            return False, "blocked_non_global"
+        return True, "ok"
+
+    if ip_obj.is_loopback:
+        return (True, "ok") if allow_loopback else (False, "blocked_loopback")
+    for net, reason in _IANA_SPECIAL_IPV4:
+        if ip_obj in net:
+            return False, reason
+    if ip_obj.is_link_local:
+        return False, "blocked_link_local_metadata"
+    if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
+        return False, "blocked_private_or_reserved_network"
+    if not ip_obj.is_global:
+        return False, "blocked_non_global"
+    return True, "ok"
+
+
+def _build_pinned_request_url(raw_url: str, pinned_ip: str, *, allow_loopback: bool = False) -> str:
+    """Reconstruct request URL anchored solely to the validated pinned IP literal."""
+    u = urlsplit(str(raw_url))
+    scheme = "https" if u.scheme.lower() == "https" else "http"
+    ip_obj = ipaddress.ip_address(pinned_ip)
+    ok, reason = _check_ip_allowed(ip_obj, allow_loopback=allow_loopback)
+    if not ok:
+        raise PermissionError(f"ssrf_blocked:{reason}")
+    host_lit = f"[{ip_obj}]" if ip_obj.version == 6 else str(ip_obj)
+    netloc = f"{host_lit}:{u.port}" if u.port else host_lit
+    path = u.path if u.path.startswith("/") else (f"/{u.path}" if u.path else "/")
+    return urlunsplit((scheme, netloc, path, u.query, ""))
+
+
 def resolve_and_pin_host(
     raw_host: str,
     port: int,
@@ -314,41 +413,20 @@ def resolve_and_pin_host(
     resolve_dns: bool = False,
 ) -> tuple[bool, str, str | None]:
     """Validate normalized/abnormal IP or hostname and resolve DNS once cleanly."""
-    import ipaddress
     import socket
 
     host = str(raw_host or "").strip().lower().rstrip(".").strip("[]")
     if not host or host in {"metadata.google.internal", "metadata.goog", "instance-data"} or host.endswith(".internal"):
         return False, "blocked_metadata_or_internal_hostname", None
 
-    def _check_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple[bool, str]:
-        if isinstance(ip_obj, ipaddress.IPv6Address):
-            if ip_obj.ipv4_mapped is not None:
-                ip_obj = ip_obj.ipv4_mapped
-            else:
-                v6_int = int(ip_obj)
-                # Extract embedded IPv4 from NAT64 (64:ff9b::/96) or IPv4-compatible (::/96)
-                if (v6_int >> 32) in (0x0064FF9B0000000000000000, 0) and v6_int > 1:
-                    ip_obj = ipaddress.IPv4Address(v6_int & 0xFFFFFFFF)
-        if ip_obj.is_link_local or str(ip_obj).startswith("169.254."):
-            return False, "blocked_link_local_metadata"
-        if ip_obj.is_loopback:
-            return (True, "ok") if allow_loopback else (False, "blocked_loopback")
-        if isinstance(ip_obj, ipaddress.IPv4Address):
-            if int(ipaddress.IPv4Address("100.64.0.0")) <= int(ip_obj) <= int(ipaddress.IPv4Address("100.127.255.255")):
-                return False, "blocked_cgnat"
-        if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
-            return False, "blocked_private_or_reserved_network"
-        return True, "ok"
-
     norm_v4 = _normalize_abnormal_ipv4(host)
     if norm_v4:
-        ok, reason = _check_ip(ipaddress.IPv4Address(norm_v4))
+        ok, reason = _check_ip_allowed(ipaddress.IPv4Address(norm_v4), allow_loopback=allow_loopback)
         return ok, reason, (norm_v4 if ok else None)
 
     try:
         ip_lit = ipaddress.ip_address(host)
-        ok, reason = _check_ip(ip_lit)
+        ok, reason = _check_ip_allowed(ip_lit, allow_loopback=allow_loopback)
         return ok, reason, (str(ip_lit) if ok else None)
     except ValueError:
         pass
@@ -362,7 +440,7 @@ def resolve_and_pin_host(
             pinned: str | None = None
             for info in infos:
                 addr_str = info[4][0].split("%")[0]
-                ok, reason = _check_ip(ipaddress.ip_address(addr_str))
+                ok, reason = _check_ip_allowed(ipaddress.ip_address(addr_str), allow_loopback=allow_loopback)
                 if not ok:
                     return False, reason, None
                 if pinned is None:
@@ -430,8 +508,9 @@ def _pinned_http_bytes_fetch(
         opener = _build_pinned_opener(pinned_ip, u.hostname or "", u.netloc)
         req_hdrs = {k: v for k, v in (headers or {}).items() if k.lower() not in ("host", "content-length")}
         req_hdrs["Host"] = u.netloc
+        safe_req_url = _build_pinned_request_url(cur_url, pinned_ip, allow_loopback=allow_loopback)
         req = Request(
-            cur_url,
+            safe_req_url,
             data=(cur_body if cur_method not in ("GET", "HEAD") else None),
             headers=req_hdrs,
             method=cur_method,
@@ -649,7 +728,8 @@ def _default_http_fetcher(url: str, timeout: float = 8.0, allowed_origins: set[s
 
         u = urlsplit(current_url)
         opener = (_opener_factory or _build_pinned_opener)(pinned_ip, u.hostname or "", u.netloc)
-        req = Request(current_url, headers={"User-Agent": "DeepCloner-Discovery/1.0", "Host": u.netloc})
+        safe_req_url = _build_pinned_request_url(current_url, pinned_ip, allow_loopback=allow_loop)
+        req = Request(safe_req_url, headers={"User-Agent": "DeepCloner-Discovery/1.0", "Host": u.netloc})
         try:
             with opener.open(req, timeout=timeout) as resp:
                 ctype = resp.headers.get("Content-Type", "")

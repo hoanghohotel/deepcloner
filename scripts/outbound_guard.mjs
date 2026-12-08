@@ -102,14 +102,25 @@ export function isBlockedIpAddress(rawIp, { allowLoopback = false } = {}) {
     const n = ipv4ToInt(normV4);
     const b0 = (n >>> 24) & 0xff;
     const b1 = (n >>> 16) & 0xff;
+    const b2 = (n >>> 8) & 0xff;
     if (b0 === 0) return 'blocked_unspecified';
     if (b0 === 127) return allowLoopback ? null : 'blocked_loopback';
     if (b0 === 10) return 'blocked_rfc1918_10';
-    if (b0 === 172 && b1 >= 16 && b1 <= 31) return 'blocked_rfc1918_172';
-    if (b0 === 192 && b1 === 168) return 'blocked_rfc1918_192';
-    if (b0 === 169 && b1 === 254) return 'blocked_link_local_metadata';
     if (b0 === 100 && b1 >= 64 && b1 <= 127) return 'blocked_cgnat';
-    if (b0 >= 224) return 'blocked_multicast_or_reserved';
+    if (b0 === 169 && b1 === 254) return 'blocked_link_local_metadata';
+    if (b0 === 172 && b1 >= 16 && b1 <= 31) return 'blocked_rfc1918_172';
+    if (b0 === 192 && b1 === 0 && b2 === 0) return 'blocked_ietf_protocol_assignments';
+    if (b0 === 192 && b1 === 0 && b2 === 2) return 'blocked_documentation';
+    if (b0 === 192 && b1 === 31 && b2 === 196) return 'blocked_as112';
+    if (b0 === 192 && b1 === 52 && b2 === 193) return 'blocked_amt';
+    if (b0 === 192 && b1 === 88 && b2 === 99) return 'blocked_6to4_relay';
+    if (b0 === 192 && b1 === 168) return 'blocked_rfc1918_192';
+    if (b0 === 192 && b1 === 175 && b2 === 48) return 'blocked_as112_delegation';
+    if (b0 === 198 && (b1 === 18 || b1 === 19)) return 'blocked_benchmarking';
+    if (b0 === 198 && b1 === 51 && b2 === 100) return 'blocked_documentation';
+    if (b0 === 203 && b1 === 0 && b2 === 113) return 'blocked_documentation';
+    if (b0 >= 224 && b0 <= 239) return 'blocked_multicast';
+    if (b0 >= 240) return 'blocked_reserved';
     return null;
   }
 
@@ -119,15 +130,40 @@ export function isBlockedIpAddress(rawIp, { allowLoopback = false } = {}) {
     const isZeroPrefix = hex.slice(0, 6).every((w) => w === 0);
     if (isZeroPrefix && hex[6] === 0 && hex[7] === 0) return 'blocked_unspecified';
     if (isZeroPrefix && hex[6] === 0 && hex[7] === 1) return allowLoopback ? null : 'blocked_loopback';
-    // IPv4-mapped (::ffff:a.b.c.d) or IPv4-compatible (::a.b.c.d) or NAT64 (64:ff9b::/96)
-    const isMapped = hex.slice(0, 5).every((w) => w === 0) && (hex[5] === 0xffff || hex[5] === 0);
-    const isNat64 = hex[0] === 0x0064 && hex[1] === 0xff9b && hex.slice(2, 6).every((w) => w === 0);
-    if (isMapped || isNat64) {
+    // IPv4-translated RFC 2765 (::ffff:0:0:0/96) and NAT64 Local-Use RFC 8215 (64:ff9b:1::/48)
+    if (hex.slice(0, 4).every((w) => w === 0) && hex[4] === 0xffff && hex[5] === 0) {
+      return 'blocked_ipv4_translated';
+    }
+    if (hex[0] === 0x0064 && hex[1] === 0xff9b && hex[2] === 0x0001) {
+      return 'blocked_nat64_local_use';
+    }
+    // IPv4-mapped (::ffff:a.b.c.d), IPv4-compatible (::a.b.c.d), or NAT64 Well-Known Prefix (64:ff9b::/96)
+    const isMappedOrCompat = hex.slice(0, 5).every((w) => w === 0) && (hex[5] === 0xffff || hex[5] === 0);
+    const isNat64Wkp = hex[0] === 0x0064 && hex[1] === 0xff9b && hex.slice(2, 6).every((w) => w === 0);
+    if (isMappedOrCompat || isNat64Wkp) {
       const v4Str = `${(hex[6] >>> 8) & 0xff}.${hex[6] & 0xff}.${(hex[7] >>> 8) & 0xff}.${hex[7] & 0xff}`;
       return isBlockedIpAddress(v4Str, { allowLoopback });
     }
-    if ((hex[0] & 0xffc0) === 0xfe80) return 'blocked_link_local';
+    // 100::/64 Discard-Only (RFC 6666)
+    if (hex[0] === 0x0100 && hex[1] === 0 && hex[2] === 0 && hex[3] === 0) return 'blocked_discard_only';
+    // 2001::/23 Special-Purpose IETF Protocol Assignments (Teredo, Benchmarking, AMT, AS112-v6, ORCHID, ORCHIDv2)
+    if (hex[0] === 0x2001 && hex[1] <= 0x01ff) {
+      if (hex[1] === 0x0000) return 'blocked_teredo';
+      if (hex[1] === 0x0002) return 'blocked_benchmarking';
+      if (hex[1] === 0x0003) return 'blocked_amt';
+      if (hex[1] === 0x0004 && hex[2] === 0x0112) return 'blocked_as112';
+      if ((hex[1] & 0xfff0) === 0x0010) return 'blocked_orchid';
+      if ((hex[1] & 0xfff0) === 0x0020) return 'blocked_orchidv2';
+      return 'blocked_ietf_protocol_assignments';
+    }
+    // 2001:db8::/32 and 3fff::/20 Documentation
+    if (hex[0] === 0x2001 && hex[1] === 0x0db8) return 'blocked_documentation';
+    if (hex[0] === 0x3fff && (hex[1] & 0xf000) === 0) return 'blocked_documentation';
+    // 2002::/16 6to4 (RFC 3056 / 7526)
+    if (hex[0] === 0x2002) return 'blocked_6to4';
     if ((hex[0] & 0xfe00) === 0xfc00) return 'blocked_ula_private';
+    if ((hex[0] & 0xffc0) === 0xfe80) return 'blocked_link_local';
+    if ((hex[0] & 0xffc0) === 0xfec0) return 'blocked_site_local';
     if ((hex[0] & 0xff00) === 0xff00) return 'blocked_multicast';
     return null;
   }

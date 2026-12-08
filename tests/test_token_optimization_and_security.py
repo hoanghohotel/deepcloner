@@ -1,6 +1,7 @@
 import ast
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -106,6 +107,75 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
             ok, reason = discovery_engine.validate_outbound_url(bad_url, allow_loopback=False)
             self.assertFalse(ok, f"Expected SSRF block for {bad_url}, got ok=True")
             self.assertTrue(reason)
+
+        # Verify full IANA Special-Purpose IPv4 and IPv6 filtering across both Python and Node guards
+        iana_blocked_ips = [
+            "0.0.0.1", "10.1.2.3", "100.64.0.1", "100.127.255.254", "127.0.0.1",
+            "169.254.169.254", "172.16.0.1", "172.31.255.254", "192.0.0.1", "192.0.2.1",
+            "192.31.196.1", "192.52.193.1", "192.88.99.1", "192.168.1.1", "192.175.48.1",
+            "198.18.0.1", "198.19.255.254", "198.51.100.1", "203.0.113.1",
+            "224.0.0.1", "239.255.255.250", "240.0.0.1", "255.255.255.255",
+            "::", "::1", "::ffff:127.0.0.1", "::ffff:198.18.0.1", "::ffff:192.0.2.1",
+            "::ffff:192.31.196.1", "::ffff:0:0:1",
+            "64:ff9b::198.51.100.1", "64:ff9b::192.0.2.1", "64:ff9b:1::93.184.216.34",
+            "100::1", "2001::1", "2001:2::1", "2001:3::1", "2001:4:112::1",
+            "2001:10::1", "2001:20::1", "2001:db8::1", "2002:7f00:0001::1",
+            "3fff::1", "fc00::1", "fd12:3456:789a::1", "fe80::1", "fec0::1", "ff02::1",
+        ]
+        iana_public_ips = [
+            "93.184.216.34", "1.1.1.1", "8.8.8.8", "151.101.1.69",
+            "2606:4700:4700::1111", "2001:4860:4860::8888", "64:ff9b::93.184.216.34",
+        ]
+        for raw_ip in iana_blocked_ips:
+            host = f"[{raw_ip}]" if ":" in raw_ip else raw_ip
+            ok_py, reason_py = discovery_engine.validate_outbound_url(f"https://{host}/", allow_loopback=False)
+            self.assertFalse(ok_py, f"Python failed to block IANA special-purpose IP {raw_ip}: {reason_py}")
+        for raw_ip in iana_public_ips:
+            host = f"[{raw_ip}]" if ":" in raw_ip else raw_ip
+            ok_py, reason_py = discovery_engine.validate_outbound_url(f"https://{host}/", allow_loopback=False)
+            self.assertTrue(ok_py, f"Python falsely blocked public IP {raw_ip}: {reason_py}")
+        for lb_ip in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+            host = f"[{lb_ip}]" if ":" in lb_ip else lb_ip
+            ok_lb, reason_lb = discovery_engine.validate_outbound_url(f"http://{host}/", allow_loopback=True)
+            self.assertTrue(ok_lb, f"Loopback opt-in rejected {lb_ip}: {reason_lb}")
+        for non_lb in ("198.18.0.1", "192.0.2.1", "192.31.196.1", "2001:db8::1", "64:ff9b:1::93.184.216.34"):
+            host = f"[{non_lb}]" if ":" in non_lb else non_lb
+            ok_opt, _ = discovery_engine.validate_outbound_url(f"https://{host}/", allow_loopback=True)
+            self.assertFalse(ok_opt, f"Loopback opt-in must NOT allow non-loopback special IP {non_lb}")
+
+        node_iana_check = subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                (
+                    "import { isBlockedIpAddress } from './scripts/outbound_guard.mjs';"
+                    f"const blocked = {json.dumps(iana_blocked_ips)};"
+                    f"const allowed = {json.dumps(iana_public_ips)};"
+                    "for (const ip of blocked) {"
+                    "  const r = isBlockedIpAddress(ip, { allowLoopback: false });"
+                    "  if (!r) throw new Error('Node failed to block: ' + ip);"
+                    "}"
+                    "for (const ip of allowed) {"
+                    "  const r = isBlockedIpAddress(ip, { allowLoopback: false });"
+                    "  if (r) throw new Error('Node falsely blocked public IP ' + ip + ': ' + r);"
+                    "}"
+                    "for (const lb of ['127.0.0.1', '::1', '::ffff:127.0.0.1']) {"
+                    "  const r = isBlockedIpAddress(lb, { allowLoopback: true });"
+                    "  if (r) throw new Error('Node loopback opt-in blocked ' + lb + ': ' + r);"
+                    "}"
+                    "for (const badOpt of ['198.18.0.1', '192.0.2.1', '2001:db8::1', '64:ff9b:1::93.184.216.34']) {"
+                    "  if (!isBlockedIpAddress(badOpt, { allowLoopback: true })) throw new Error('Node opt-in leaked ' + badOpt);"
+                    "}"
+                    "console.log('NODE_IANA_OK');"
+                ),
+            ],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("NODE_IANA_OK", node_iana_check.stdout)
 
         # Even when allow_loopback=True (local dev fixture server), cloud metadata and RFC1918 stay blocked!
         ok_meta, _ = discovery_engine.validate_outbound_url("http://169.254.169.254/latest/meta-data/", allow_loopback=True)
