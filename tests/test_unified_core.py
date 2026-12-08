@@ -147,8 +147,8 @@ class UnifiedCoreTests(unittest.TestCase):
             ev_cap = store.record_evidence(sid, kind="browser_capture", source="dom_inspector", target_ref="/", summary="Capture", payload={"completeness": {"status": "PASS"}})["evidenceId"]
             ev_design = store.record_evidence(sid, kind="design_intelligence", source="dom_inspector", target_ref="/", summary="Design", payload={"tokens": {}})[ "evidenceId"]
             ev_bp = store.record_evidence(sid, kind="blueprint", source="static_analysis", target_ref="/", summary="Blueprint", payload={"components": []})["evidenceId"]
-            ev_vdiff = store.record_evidence(sid, kind="visual_diff", source="visual_diff", target_ref="/", summary="Visual diff pass", payload={"status": "PASS"})["evidenceId"]
-            ev_fail_eq = store.record_evidence(sid, kind="equivalence_verification", source="static_analysis", target_ref="/", summary="Eq FAIL", payload={"status": "FAIL"})["evidenceId"]
+            ev_vdiff = store.record_evidence(sid, kind="visual_diff", source="visual_diff", target_ref="/", summary="Visual diff pass", payload={"status": "PASS"}, untrusted_target=False)["evidenceId"]
+            ev_fail_eq = store.record_evidence(sid, kind="equivalence_verification", source="static_analysis", target_ref="/", summary="Eq FAIL", payload={"status": "FAIL"}, untrusted_target=False)["evidenceId"]
 
             wf.transition(sid, 3, "PASS", evidence_ids=[ev_route])
             wf.transition(sid, 4, "PASS", evidence_ids=[ev_cap])
@@ -164,21 +164,57 @@ class UnifiedCoreTests(unittest.TestCase):
             wf.transition(sid, 14, "SKIPPED", notes="Zero repair tasks needed after Stage 13 PASS")
             wf.transition(sid, 15, "PASS", evidence_ids=[ev_vdiff])
 
-            # 5. Negative: Computed Stage 16 rejects caller PASS when a FAIL equivalence artifact exists in session!
+            # 5. Negative: Computed Stage 16 rejects caller subset (visual_diff only while quality_gate missing & eq FAIL)
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 16, "PASS", evidence_ids=[ev_vdiff])
             with self.assertRaises(DeepClonerError):
                 wf.transition(sid, 16, "PASS")
             # Also Stage 17 blocked while Stage 16 not PASS
             with self.assertRaises(DeepClonerError):
                 wf.transition(sid, 17, "PASS", evidence_ids=[ev_bp])
 
-            # Record passing equivalence verification and pass Stage 16 -> Stage 17
+            # Reject inferred-only Stage 15/16 evidence
+            ev_inferred = store.record_evidence(
+                sid, kind="equivalence_verification", source="static_analysis", target_ref="/",
+                summary="Inferred only", payload={"status": "PASS"}, verification_status="INFERRED", untrusted_target=False,
+            )["evidenceId"]
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 15, "PASS", evidence_ids=[ev_inferred])
+
+            # Record passing equivalence verification + missing quality_gate -> still rejected until all 3 categories pass
             store.record_evidence(
                 sid, kind="equivalence_verification", source="visual_diff", target_ref="/",
                 summary="Eq PASS", payload={"status": "PASS"}, evidence_id=ev_fail_eq, untrusted_target=False,
             )
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 16, "PASS")  # Missing quality_gate category
+
+            ev_qgate = store.record_evidence(
+                sid, kind="quality_gate", source="static_analysis", target_ref="/",
+                summary="Quality gate PASS", payload={"overallStatus": "PASS"}, untrusted_target=False,
+            )["evidenceId"]
+
+            # Wrong-origin Stage 1 authorization scope rejected on a fresh session
+            bad_scope_sid = store.create_session("https://target.example.com/")["session_id"]
+            ev_wrong_scope = store.record_evidence(
+                bad_scope_sid, kind="access_assessment", source="static_analysis", target_ref="https://other.example.com/",
+                summary="Wrong domain", payload={"accessPolicy": {"targetUrl": "https://other.example.com/", "authMode": "public", "antiBotBypassForbidden": True}},
+                untrusted_target=False,
+            )["evidenceId"]
+            with self.assertRaises(DeepClonerError) as ctx_scope:
+                wf.transition(bad_scope_sid, 1, "PASS", evidence_ids=[ev_wrong_scope])
+            self.assertEqual(ctx_scope.exception.tag, ErrorTag.AUTH_BLOCKED)
+
             wf.transition(sid, 16, "PASS")
             wf.transition(sid, 17, "PASS", evidence_ids=[ev_bp])
             self.assertEqual(wf.summary(sid)["sessionStatus"], "COMPLETED")
+
+            # Stale verification rejected: a newer capture invalidates earlier verification on Stage 16 re-check
+            import time
+            time.sleep(0.01)
+            store.record_evidence(sid, kind="browser_capture", source="dom_inspector", target_ref="/updated", summary="Newer capture", payload={"completeness": {"status": "PASS"}})
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 16, "PASS")
 
             # 6. Concurrency safety: parallel transitions serialize cleanly without sqlite locks or corruption
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:

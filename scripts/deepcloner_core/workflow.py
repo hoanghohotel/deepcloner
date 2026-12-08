@@ -4,9 +4,15 @@ from __future__ import annotations
 import json
 import threading
 from typing import Any
+from urllib.parse import urlsplit
 
 from .errors import DeepClonerError, ErrorTag
 from .store import DeepClonerStore, _utc_now
+
+VERIFIED_ONLY_STAGES = frozenset({1, 9, 13, 14, 15, 16, 17})
+MANDATORY_STAGE16_CATEGORIES: tuple[str, ...] = ("visual_diff", "equivalence_verification", "quality_gate")
+INDEPENDENT_VERIFIER_SOURCES = frozenset({"visual_diff", "playwright_runtime", "static_analysis"})
+UPSTREAM_ARTIFACT_KINDS: tuple[str, ...] = ("browser_capture", "dom_capture", "reconstruction_artifact", "route_discovery")
 
 MODES = ("foundation", "selective", "full", "extend")
 
@@ -161,6 +167,12 @@ class WorkflowEngine:
                     f"Evidence {eid!r} has status {rec['verificationStatus']!r} and cannot verify stage PASS.",
                     context={"evidenceId": eid},
                 )
+            if stage_num in VERIFIED_ONLY_STAGES and rec["verificationStatus"] != "VERIFIED":
+                raise DeepClonerError(
+                    ErrorTag.STATE_TRANSITION_ERROR,
+                    f"Stage {stage_num} requires VERIFIED evidence, got {rec['verificationStatus']!r} ({eid!r}).",
+                    context={"evidenceId": eid},
+                )
             if rec["kind"] not in contract["kinds"] or rec["source"] not in contract["sources"]:
                 raise DeepClonerError(
                     ErrorTag.VALIDATION_ERROR,
@@ -170,54 +182,96 @@ class WorkflowEngine:
             loaded_records.append(rec)
         return loaded_records
 
-    def _compute_stage1_auth(self, session_id: str, records: list[dict[str, Any]]) -> str:
-        # Check provided or session-stored access_assessment evidence
+    def _compute_stage1_auth(self, session_id: str, records: list[dict[str, Any]], *, session_target_url: str = "") -> str:
         candidates = records
         if not candidates:
             search = self.store.search_evidence(session_id, kind="access_assessment", limit=50)
             candidates = [self.store.get_evidence(item["evidenceId"], include_payload=True) for item in search["items"]]
         if not candidates:
             return "BLOCKED"
+        sess_origin = urlsplit(session_target_url).netloc.lower() if "://" in session_target_url else ""
         for rec in candidates:
+            if rec.get("verificationStatus") != "VERIFIED":
+                continue
             content = (rec.get("payload") or {}).get("content", {})
             policy = content.get("accessPolicy") or {}
+            caps = content.get("capabilities") or {}
+            if caps.get("accessStatus") == "BLOCKED_OR_RESTRICTED":
+                continue
+            pol_url = str(policy.get("targetUrl") or rec.get("targetRef") or "")
+            if sess_origin and "://" in pol_url and urlsplit(pol_url).netloc.lower() != sess_origin:
+                continue
             if policy.get("antiBotBypassForbidden") is True and policy.get("authMode") in ("public", "interactive", "resume", "manual_bundle"):
                 return "PASS"
         return "BLOCKED"
 
     def _compute_stage9_gate(self, session_id: str, explicit_records: list[dict[str, Any]]) -> tuple[str, list[str]]:
-        """Compute Stage 9 Evidence Completeness deterministically from session captures."""
-        candidates = [r for r in explicit_records if r["kind"] == "browser_capture"]
+        """Compute Stage 9 Evidence Completeness deterministically across ALL session captures."""
+        found = self.store.search_evidence(session_id, kind="browser_capture", limit=100)
+        candidates = [self.store.get_evidence(it["evidenceId"], include_payload=True) for it in found["items"]]
         if not candidates:
-            found = self.store.search_evidence(session_id, kind="browser_capture", limit=100)
-            candidates = [self.store.get_evidence(it["evidenceId"], include_payload=True) for it in found["items"]]
+            candidates = [r for r in explicit_records if r["kind"] == "browser_capture"]
         if not candidates:
             return "BLOCKED", []
         used_ids: list[str] = []
         for rec in candidates:
+            if rec.get("verificationStatus") != "VERIFIED":
+                return "BLOCKED", [rec["evidenceId"]]
             content = (rec.get("payload") or {}).get("content", {})
             comp = content.get("completeness") or {}
             if comp.get("status") != "PASS":
                 return "BLOCKED", [rec["evidenceId"]]
             used_ids.append(rec["evidenceId"])
+        if explicit_records:
+            explicit_ids = {r["evidenceId"] for r in explicit_records}
+            latest_id = candidates[-1]["evidenceId"]
+            if latest_id not in explicit_ids and any(r["evidenceId"] not in used_ids for r in explicit_records):
+                return "BLOCKED", sorted(explicit_ids)
         return "PASS", used_ids
 
     def _compute_stage16_gate(self, session_id: str, explicit_records: list[dict[str, Any]]) -> tuple[str, list[str]]:
-        """Compute Stage 16 Independent Quality Gate deterministically from verified QA artifacts."""
-        candidates = [r for r in explicit_records if r["kind"] in ("equivalence_verification", "quality_gate", "visual_diff")]
-        if not candidates:
-            for k in ("equivalence_verification", "quality_gate", "visual_diff"):
-                found = self.store.search_evidence(session_id, kind=k, limit=50)
-                candidates.extend(self.store.get_evidence(it["evidenceId"], include_payload=True) for it in found["items"])
-        if not candidates:
-            return "NOT_TESTED", []
+        """Require ALL mandatory independent verification categories (`visual_diff`, `equivalence_verification`, `quality_gate`), VERIFIED & fresh."""
+        # Find latest upstream capture/reconstruction/discovery timestamp so stale verification is rejected cleanly
+        upstream_timestamps: list[str] = []
+        for uk in UPSTREAM_ARTIFACT_KINDS:
+            ufound = self.store.search_evidence(session_id, kind=uk, limit=100)
+            for item in ufound["items"]:
+                if item.get("createdAt"):
+                    upstream_timestamps.append(str(item["createdAt"]))
+        latest_upstream_ts = max(upstream_timestamps) if upstream_timestamps else ""
+
+        latest_by_kind: dict[str, dict[str, Any]] = {}
         used_ids: list[str] = []
-        for rec in candidates:
-            content = (rec.get("payload") or {}).get("content", {})
+        for req_kind in MANDATORY_STAGE16_CATEGORIES:
+            found = self.store.search_evidence(session_id, kind=req_kind, limit=100)
+            if not found["items"]:
+                return "NOT_TESTED", used_ids
+            records = [self.store.get_evidence(it["evidenceId"], include_payload=True) for it in found["items"]]
+            latest = records[-1]
+            latest_by_kind[req_kind] = latest
+            used_ids.append(latest["evidenceId"])
+
+            # Require independently generated, non-inferred, non-self-attested verification artifact
+            if latest.get("verificationStatus") != "VERIFIED":
+                return "FAIL", used_ids
+            if latest.get("source") not in INDEPENDENT_VERIFIER_SOURCES:
+                return "FAIL", used_ids
+            prov = latest.get("provenance") or {}
+            if prov.get("provenance") == "UNTRUSTED_TARGET_CONTENT" or prov.get("provenance") == "manual_bundle":
+                return "FAIL", used_ids
+            if latest_upstream_ts and str(latest.get("createdAt", "")) < latest_upstream_ts:
+                return "FAIL", used_ids
+
+            content = (latest.get("payload") or {}).get("content", {})
             st = content.get("status") or content.get("overallStatus")
-            used_ids.append(rec["evidenceId"])
             if st != "PASS":
                 return (st if st in ("FAIL", "BLOCKED", "NOT_TESTED") else "FAIL"), used_ids
+
+        # Reject caller attempts to pass older/stale or failed explicit IDs from a subset
+        for exp in explicit_records:
+            k = exp.get("kind")
+            if k in latest_by_kind and exp["evidenceId"] != latest_by_kind[k]["evidenceId"]:
+                return "FAIL", used_ids
         return "PASS", used_ids
 
     def transition(
@@ -293,11 +347,11 @@ class WorkflowEngine:
 
                 resolved_gate = gate_status or ("PASS" if to_status == "PASS" else to_status)
                 if stage_num == 1 and to_status == "PASS":
-                    computed_s1 = self._compute_stage1_auth(session_id, loaded_records)
+                    computed_s1 = self._compute_stage1_auth(session_id, loaded_records, session_target_url=sess["target_url"])
                     if computed_s1 != "PASS":
                         raise DeepClonerError(
                             ErrorTag.AUTH_BLOCKED,
-                            "Stage 1 cannot PASS without valid access_assessment evidence in this session.",
+                            "Stage 1 cannot PASS without valid access_assessment evidence matching session target scope.",
                         )
                 elif stage_num == 9 and to_status == "PASS":
                     computed_s9, used_s9 = self._compute_stage9_gate(session_id, loaded_records)
@@ -324,8 +378,10 @@ class WorkflowEngine:
                         (s_num, st["status"])
                         for s_num, st in states.items()
                         if s_num < 17
-                        and st["status"] in ("PENDING", "FAIL", "BLOCKED", "NOT_TESTED")
-                        and not (s_num == 14 and states[13]["status"] == "PASS" and st["status"] == "SKIPPED")
+                        and (
+                            st["status"] not in ("PASS", "SKIPPED")
+                            or (st["status"] == "SKIPPED" and not (s_num == 14 and states[13]["status"] == "PASS"))
+                        )
                     ]
                     # Also ensure no required stage in 1..16 (including 14 unless explicitly SKIPPED or PASS) remains PENDING/FAIL/BLOCKED/NOT_TESTED
                     if incomplete:
