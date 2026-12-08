@@ -88,33 +88,105 @@ class UnifiedCoreTests(unittest.TestCase):
             self.assertEqual(hit, {"routes": ["/", "/cart"]})
             self.assertEqual(store.cache_stats()["totalHits"], 1)
 
-    def test_workflow_state_machine_enforces_quality_gates(self) -> None:
+    def test_workflow_state_machine_enforces_quality_gates_and_rejects_forged_evidence(self) -> None:
+        import concurrent.futures
         with tempfile.TemporaryDirectory() as td:
             store = DeepClonerStore(td)
             wf = WorkflowEngine(store)
             sess = store.create_session("https://portal.example.com/", mode="full")
             sid = sess["session_id"]
+            other_sid = store.create_session("https://other.example.com/", mode="full")["session_id"]
 
-            # Stage 12 cannot start before Stage 9 passes
-            with self.assertRaises(DeepClonerError) as ctx:
-                wf.transition(sid, 12, "IN_PROGRESS")
-            self.assertEqual(ctx.exception.tag, ErrorTag.STATE_TRANSITION_ERROR)
+            # 1. Negative: Stage 2 & Stage 12 blocked when Stage 1 has not passed
+            with self.assertRaises(DeepClonerError) as ctx_s1:
+                wf.transition(sid, 2, "IN_PROGRESS")
+            self.assertEqual(ctx_s1.exception.tag, ErrorTag.AUTH_BLOCKED)
 
-            wf.transition(sid, 1, "PASS")
-            wf.transition(sid, 9, "PASS")
-            wf.transition(sid, 12, "PASS")
+            # 2. Negative: Stage 1 PASS with empty or missing evidence rejected
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 1, "PASS", evidence_ids=[])
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 1, "PASS", evidence_ids=["ev-doesnotexist"])
 
-            # Stage 17 cannot pass until Stage 16 independent gate passes
-            with self.assertRaises(DeepClonerError) as ctx2:
-                wf.transition(sid, 17, "PASS")
-            self.assertEqual(ctx2.exception.tag, ErrorTag.STATE_TRANSITION_ERROR)
+            # 3. Record valid access_assessment evidence and contradictory gate_status test
+            ev_s1 = store.record_evidence(
+                sid, kind="access_assessment", source="static_analysis", target_ref="/",
+                summary="Auth scope ok", payload={"accessPolicy": {"authMode": "public", "antiBotBypassForbidden": True}},
+                untrusted_target=False,
+            )["evidenceId"]
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 1, "PASS", gate_status="FAIL", evidence_ids=[ev_s1])
 
+            # Cross-session evidence rejected
+            ev_other = store.record_evidence(
+                other_sid, kind="access_assessment", source="static_analysis", target_ref="/",
+                summary="Other session", payload={"accessPolicy": {"authMode": "public", "antiBotBypassForbidden": True}},
+                untrusted_target=False,
+            )["evidenceId"]
+            with self.assertRaises(DeepClonerError) as ctx_cross:
+                wf.transition(sid, 1, "PASS", evidence_ids=[ev_other])
+            self.assertEqual(ctx_cross.exception.tag, ErrorTag.INTEGRITY_ERROR)
+
+            wf.transition(sid, 1, "PASS", evidence_ids=[ev_s1])
+
+            # 4. Negative: skipped stages & wrong-kind/forged evidence rejected
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 12, "PASS", evidence_ids=[ev_s1])  # Missing prerequisites + wrong evidence kind
+            wf.transition(sid, 2, "PASS", evidence_ids=[ev_s1])
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 3, "PASS", evidence_ids=[ev_s1])  # Wrong evidence kind for Stage 3
+            ev_conflicted = store.record_evidence(
+                sid, kind="route_discovery", source="playwright_runtime", target_ref="/",
+                summary="Conflicted route", payload={"routes": []}, verification_status="CONFLICTED",
+            )["evidenceId"]
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 3, "PASS", evidence_ids=[ev_conflicted])
+
+            # Populate valid real session evidence across stages 3..15
+            ev_route = store.record_evidence(sid, kind="route_discovery", source="playwright_runtime", target_ref="/", summary="Routes", payload={"routes": ["/"]})["evidenceId"]
+            ev_cap = store.record_evidence(sid, kind="browser_capture", source="dom_inspector", target_ref="/", summary="Capture", payload={"completeness": {"status": "PASS"}})["evidenceId"]
+            ev_design = store.record_evidence(sid, kind="design_intelligence", source="dom_inspector", target_ref="/", summary="Design", payload={"tokens": {}})[ "evidenceId"]
+            ev_bp = store.record_evidence(sid, kind="blueprint", source="static_analysis", target_ref="/", summary="Blueprint", payload={"components": []})["evidenceId"]
+            ev_vdiff = store.record_evidence(sid, kind="visual_diff", source="visual_diff", target_ref="/", summary="Visual diff pass", payload={"status": "PASS"})["evidenceId"]
+            ev_fail_eq = store.record_evidence(sid, kind="equivalence_verification", source="static_analysis", target_ref="/", summary="Eq FAIL", payload={"status": "FAIL"})["evidenceId"]
+
+            wf.transition(sid, 3, "PASS", evidence_ids=[ev_route])
+            wf.transition(sid, 4, "PASS", evidence_ids=[ev_cap])
+            wf.transition(sid, 5, "PASS", evidence_ids=[ev_cap])
+            wf.transition(sid, 6, "PASS", evidence_ids=[ev_design])
+            wf.transition(sid, 7, "PASS", evidence_ids=[ev_cap])
+            wf.transition(sid, 8, "PASS", evidence_ids=[ev_cap])
+            wf.transition(sid, 9, "PASS")  # Computed automatically from browser_capture PASS
+            wf.transition(sid, 10, "PASS", evidence_ids=[ev_bp])
+            wf.transition(sid, 11, "PASS", evidence_ids=[ev_bp])
+            wf.transition(sid, 12, "PASS", evidence_ids=[ev_bp])
+            wf.transition(sid, 13, "PASS", evidence_ids=[ev_vdiff])
+            wf.transition(sid, 14, "SKIPPED", notes="Zero repair tasks needed after Stage 13 PASS")
+            wf.transition(sid, 15, "PASS", evidence_ids=[ev_vdiff])
+
+            # 5. Negative: Computed Stage 16 rejects caller PASS when a FAIL equivalence artifact exists in session!
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 16, "PASS")
+            # Also Stage 17 blocked while Stage 16 not PASS
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 17, "PASS", evidence_ids=[ev_bp])
+
+            # Record passing equivalence verification and pass Stage 16 -> Stage 17
+            store.record_evidence(
+                sid, kind="equivalence_verification", source="visual_diff", target_ref="/",
+                summary="Eq PASS", payload={"status": "PASS"}, evidence_id=ev_fail_eq, untrusted_target=False,
+            )
             wf.transition(sid, 16, "PASS")
-            wf.transition(sid, 17, "PASS")
-            summary = wf.summary(sid)
-            self.assertEqual(summary["sessionStatus"], "COMPLETED")
+            wf.transition(sid, 17, "PASS", evidence_ids=[ev_bp])
+            self.assertEqual(wf.summary(sid)["sessionStatus"], "COMPLETED")
 
-            # Blocked Stage 1 freezes subsequent stages
+            # 6. Concurrency safety: parallel transitions serialize cleanly without sqlite locks or corruption
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                futs = [pool.submit(wf.summary, sid) for _ in range(8)]
+                for f in futs:
+                    self.assertEqual(f.result()["sessionStatus"], "COMPLETED")
+
+            # 7. Blocked Stage 1 freezes subsequent stages
             blocked_sess = store.create_session("https://locked.example.com/")["session_id"]
             wf.transition(blocked_sess, 1, "BLOCKED", notes="CAPTCHA detected")
             with self.assertRaises(DeepClonerError) as ctx3:

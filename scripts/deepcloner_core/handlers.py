@@ -237,8 +237,9 @@ class ToolDispatcher:
             "notes": "DeepCloner never bypasses logins, CAPTCHAs, MFA, or WAF gates.",
         }
         sid = args.get("session_id")
+        ev_id = None
         if sid:
-            self.store.record_evidence(
+            ev = self.store.record_evidence(
                 sid,
                 kind="access_assessment",
                 source="static_analysis",
@@ -247,7 +248,8 @@ class ToolDispatcher:
                 payload={"capabilities": caps, "accessPolicy": policy},
                 untrusted_target=False,
             )
-        return {"capabilities": caps, "accessPolicy": policy}
+            ev_id = ev["evidenceId"]
+        return {"evidenceId": ev_id, "capabilities": caps, "accessPolicy": policy}
 
     def _handle_discover_routes(self, args: dict[str, Any]) -> dict[str, Any]:
         sid = args["session_id"]

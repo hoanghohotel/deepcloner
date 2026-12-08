@@ -1,7 +1,8 @@
-"""Executable 17-Stage Workflow State Machine enforcing DeepCloner quality gates."""
+"""Executable, Atomic 17-Stage Workflow State Machine enforcing Real Evidence & Quality Gates (DC-001)."""
 from __future__ import annotations
 
 import json
+import threading
 from typing import Any
 
 from .errors import DeepClonerError, ErrorTag
@@ -10,7 +11,7 @@ from .store import DeepClonerStore, _utc_now
 MODES = ("foundation", "selective", "full", "extend")
 
 STAGES: tuple[dict[str, Any], ...] = (
-    {"num": 1, "name": "authorization_and_scope", "requiredGate": False},
+    {"num": 1, "name": "authorization_and_scope", "requiredGate": True},
     {"num": 2, "name": "website_survey", "requiredGate": False},
     {"num": 3, "name": "route_discovery", "requiredGate": False},
     {"num": 4, "name": "independent_device_capture", "requiredGate": False},
@@ -26,21 +27,71 @@ STAGES: tuple[dict[str, Any], ...] = (
     {"num": 14, "name": "visual_repair_loop", "requiredGate": False},
     {"num": 15, "name": "functional_verification", "requiredGate": False},
     {"num": 16, "name": "independent_quality_gates", "requiredGate": True},
-    {"num": 17, "name": "documentation_and_delivery", "requiredGate": False},
+    {"num": 17, "name": "documentation_and_delivery", "requiredGate": True},
 )
 
 STAGE_BY_NUM = {s["num"]: s for s in STAGES}
 VALID_TRANSITION_STATUSES = ("PENDING", "IN_PROGRESS", "PASS", "PARTIAL", "BLOCKED", "FAIL", "NOT_TESTED", "SKIPPED")
 
+# Expected evidence kinds & sources per stage (forged/wrong-type evidence rejected).
+STAGE_EVIDENCE_CONTRACT: dict[int, dict[str, set[str]]] = {
+    1: {"kinds": {"access_assessment"}, "sources": {"static_analysis"}},
+    2: {"kinds": {"route_discovery", "browser_capture", "access_assessment"}, "sources": {"playwright_runtime", "dom_inspector", "manual_bundle", "static_analysis"}},
+    3: {"kinds": {"route_discovery", "browser_capture"}, "sources": {"playwright_runtime", "dom_inspector", "manual_bundle"}},
+    4: {"kinds": {"browser_capture"}, "sources": {"dom_inspector", "playwright_runtime", "manual_bundle"}},
+    5: {"kinds": {"browser_capture", "dom_capture", "dom_nodes"}, "sources": {"dom_inspector", "playwright_runtime", "manual_bundle"}},
+    6: {"kinds": {"browser_capture", "design_intelligence"}, "sources": {"dom_inspector", "playwright_runtime", "manual_bundle"}},
+    7: {"kinds": {"browser_capture", "asset_inventory", "design_intelligence"}, "sources": {"dom_inspector", "playwright_runtime", "manual_bundle", "static_analysis"}},
+    8: {"kinds": {"browser_capture", "interaction_states", "javascript_ast"}, "sources": {"playwright_runtime", "dom_inspector", "manual_bundle", "static_analysis"}},
+    9: {"kinds": {"browser_capture", "dom_capture"}, "sources": {"dom_inspector", "playwright_runtime", "manual_bundle"}},
+    10: {"kinds": {"blueprint", "design_intelligence", "javascript_ast", "rea_javascript_application"}, "sources": {"static_analysis", "dom_inspector", "playwright_runtime"}},
+    11: {"kinds": {"blueprint", "design_intelligence", "javascript_ast"}, "sources": {"static_analysis", "dom_inspector"}},
+    12: {"kinds": {"blueprint", "reconstruction_artifact", "browser_capture"}, "sources": {"static_analysis", "dom_inspector", "playwright_runtime"}},
+    13: {"kinds": {"visual_diff", "equivalence_verification", "browser_capture"}, "sources": {"visual_diff", "playwright_runtime", "static_analysis"}},
+    14: {"kinds": {"visual_diff", "repair_loop"}, "sources": {"visual_diff", "static_analysis"}},
+    15: {"kinds": {"equivalence_verification", "visual_diff"}, "sources": {"visual_diff", "playwright_runtime", "static_analysis"}},
+    16: {"kinds": {"equivalence_verification", "quality_gate", "visual_diff"}, "sources": {"visual_diff", "playwright_runtime", "static_analysis"}},
+    17: {"kinds": {"equivalence_verification", "quality_gate", "blueprint"}, "sources": {"visual_diff", "playwright_runtime", "static_analysis"}},
+}
+
+# Prerequisite stages that must already be PASS (or SKIPPED where allowed) before transitioning to PASS.
+REQUIRED_PREDECESSORS: dict[int, tuple[int, ...]] = {
+    1: (),
+    2: (1,),
+    3: (1, 2),
+    4: (1, 3),
+    5: (1, 4),
+    6: (1, 5),
+    7: (1, 5),
+    8: (1, 5),
+    9: (1, 3, 5),
+    10: (1, 9),
+    11: (1, 9, 10),
+    12: (1, 9, 10, 11),
+    13: (1, 9, 12),
+    14: (1, 9, 13),
+    15: (1, 9, 12, 13),
+    16: (1, 9, 13, 15),
+    17: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16),
+}
+
+_WORKFLOW_LOCKS: dict[str, threading.RLock] = {}
+_LOCKS_GUARD = threading.Lock()
+
+
+def _lock_for(db_path: str) -> threading.RLock:
+    with _LOCKS_GUARD:
+        return _WORKFLOW_LOCKS.setdefault(db_path, threading.RLock())
+
 
 class WorkflowEngine:
-    """Persisted 17-stage state machine enforcing Stage 9 and Stage 16 hard gates."""
+    """Persisted atomic 17-stage state machine enforcing verified evidence and quality gates."""
 
     def __init__(self, store: DeepClonerStore) -> None:
         self.store = store
+        self._lock = _lock_for(str(store.db_path))
 
-    def get_stage_states(self, session_id: str) -> dict[int, dict[str, Any]]:
-        self.store.get_session(session_id)
+    def _read_states_in_conn(self, conn: Any, session_id: str) -> dict[int, dict[str, Any]]:
         states = {
             s["num"]: {
                 "stage": s["num"],
@@ -53,11 +104,10 @@ class WorkflowEngine:
             }
             for s in STAGES
         }
-        with self.store._connect() as conn:
-            rows = conn.execute(
-                "SELECT stage_num, to_status, gate_status, evidence_ids_json, notes, created_at FROM stage_transitions WHERE session_id = ? ORDER BY id ASC",
-                (session_id,),
-            ).fetchall()
+        rows = conn.execute(
+            "SELECT stage_num, to_status, gate_status, evidence_ids_json, notes, created_at FROM stage_transitions WHERE session_id = ? ORDER BY id ASC",
+            (session_id,),
+        ).fetchall()
         for r in rows:
             num = int(r["stage_num"])
             if num in states:
@@ -67,6 +117,108 @@ class WorkflowEngine:
                 states[num]["notes"] = r["notes"]
                 states[num]["updatedAt"] = r["created_at"]
         return states
+
+    def get_stage_states(self, session_id: str) -> dict[int, dict[str, Any]]:
+        self.store.get_session(session_id)
+        with self._lock, self.store._connect() as conn:
+            return self._read_states_in_conn(conn, session_id)
+
+    def _verify_supplied_evidence(
+        self,
+        session_id: str,
+        stage_num: int,
+        evidence_ids: list[str],
+        *,
+        require_non_empty: bool,
+    ) -> list[dict[str, Any]]:
+        if require_non_empty and not evidence_ids:
+            raise DeepClonerError(
+                ErrorTag.STATE_TRANSITION_ERROR,
+                f"Stage {stage_num} ({STAGE_BY_NUM[stage_num]['name']}) cannot transition to PASS without verified evidence IDs.",
+                recoverable=True,
+                recovery_hint="Execute the underlying capture/analysis/verification tool first and supply its evidenceId.",
+            )
+        contract = STAGE_EVIDENCE_CONTRACT[stage_num]
+        loaded_records: list[dict[str, Any]] = []
+        for eid in evidence_ids:
+            try:
+                rec = self.store.get_evidence(eid, include_payload=True)
+            except DeepClonerError as exc:
+                raise DeepClonerError(
+                    ErrorTag.STATE_TRANSITION_ERROR,
+                    f"Stage {stage_num} referenced missing or corrupt evidence {eid!r}: {exc.message}",
+                    context={"evidenceId": eid, "innerTag": exc.tag.value},
+                ) from exc
+            if rec["sessionId"] != session_id:
+                raise DeepClonerError(
+                    ErrorTag.INTEGRITY_ERROR,
+                    f"Cross-session evidence rejected: {eid!r} belongs to session {rec['sessionId']!r}, not {session_id!r}.",
+                    context={"evidenceId": eid},
+                )
+            if rec["verificationStatus"] in ("CONFLICTED", "UNKNOWN"):
+                raise DeepClonerError(
+                    ErrorTag.STATE_TRANSITION_ERROR,
+                    f"Evidence {eid!r} has status {rec['verificationStatus']!r} and cannot verify stage PASS.",
+                    context={"evidenceId": eid},
+                )
+            if rec["kind"] not in contract["kinds"] or rec["source"] not in contract["sources"]:
+                raise DeepClonerError(
+                    ErrorTag.VALIDATION_ERROR,
+                    f"Evidence {eid!r} (kind={rec['kind']!r}, source={rec['source']!r}) is not valid proof for Stage {stage_num}.",
+                    context={"evidenceId": eid, "expectedKinds": sorted(contract["kinds"])},
+                )
+            loaded_records.append(rec)
+        return loaded_records
+
+    def _compute_stage1_auth(self, session_id: str, records: list[dict[str, Any]]) -> str:
+        # Check provided or session-stored access_assessment evidence
+        candidates = records
+        if not candidates:
+            search = self.store.search_evidence(session_id, kind="access_assessment", limit=50)
+            candidates = [self.store.get_evidence(item["evidenceId"], include_payload=True) for item in search["items"]]
+        if not candidates:
+            return "BLOCKED"
+        for rec in candidates:
+            content = (rec.get("payload") or {}).get("content", {})
+            policy = content.get("accessPolicy") or {}
+            if policy.get("antiBotBypassForbidden") is True and policy.get("authMode") in ("public", "interactive", "resume", "manual_bundle"):
+                return "PASS"
+        return "BLOCKED"
+
+    def _compute_stage9_gate(self, session_id: str, explicit_records: list[dict[str, Any]]) -> tuple[str, list[str]]:
+        """Compute Stage 9 Evidence Completeness deterministically from session captures."""
+        candidates = [r for r in explicit_records if r["kind"] == "browser_capture"]
+        if not candidates:
+            found = self.store.search_evidence(session_id, kind="browser_capture", limit=100)
+            candidates = [self.store.get_evidence(it["evidenceId"], include_payload=True) for it in found["items"]]
+        if not candidates:
+            return "BLOCKED", []
+        used_ids: list[str] = []
+        for rec in candidates:
+            content = (rec.get("payload") or {}).get("content", {})
+            comp = content.get("completeness") or {}
+            if comp.get("status") != "PASS":
+                return "BLOCKED", [rec["evidenceId"]]
+            used_ids.append(rec["evidenceId"])
+        return "PASS", used_ids
+
+    def _compute_stage16_gate(self, session_id: str, explicit_records: list[dict[str, Any]]) -> tuple[str, list[str]]:
+        """Compute Stage 16 Independent Quality Gate deterministically from verified QA artifacts."""
+        candidates = [r for r in explicit_records if r["kind"] in ("equivalence_verification", "quality_gate", "visual_diff")]
+        if not candidates:
+            for k in ("equivalence_verification", "quality_gate", "visual_diff"):
+                found = self.store.search_evidence(session_id, kind=k, limit=50)
+                candidates.extend(self.store.get_evidence(it["evidenceId"], include_payload=True) for it in found["items"])
+        if not candidates:
+            return "NOT_TESTED", []
+        used_ids: list[str] = []
+        for rec in candidates:
+            content = (rec.get("payload") or {}).get("content", {})
+            st = content.get("status") or content.get("overallStatus")
+            used_ids.append(rec["evidenceId"])
+            if st != "PASS":
+                return (st if st in ("FAIL", "BLOCKED", "NOT_TESTED") else "FAIL"), used_ids
+        return "PASS", used_ids
 
     def transition(
         self,
@@ -78,63 +230,136 @@ class WorkflowEngine:
         evidence_ids: list[str] | None = None,
         notes: str = "",
     ) -> dict[str, Any]:
-        sess = self.store.get_session(session_id)
         if stage_num not in STAGE_BY_NUM:
             raise DeepClonerError(ErrorTag.VALIDATION_ERROR, f"Unknown stage number: {stage_num}")
         if to_status not in VALID_TRANSITION_STATUSES:
             raise DeepClonerError(ErrorTag.VALIDATION_ERROR, f"Invalid stage status: {to_status!r}")
 
-        states = self.get_stage_states(session_id)
-        # Hard Gate Enforcement:
-        # 1. Stage 12+ (reconstruction & verification) cannot run or pass unless Stage 9 is PASS (or Stage 12 explicitly BLOCKED).
-        if stage_num >= 12 and to_status in ("IN_PROGRESS", "PASS") and states[9]["status"] != "PASS":
-            raise DeepClonerError(
-                ErrorTag.STATE_TRANSITION_ERROR,
-                "Cannot proceed to reconstruction/verification before Stage 9 (evidence_completeness_gate) is PASS.",
-                recoverable=True,
-                recovery_hint="Complete evidence capture and pass Stage 9 completeness gate first.",
-                context={"stage9Status": states[9]["status"]},
-            )
-        # 2. Stage 17 (documentation & delivery) cannot PASS unless Stage 16 (independent_quality_gates) is PASS.
-        if stage_num == 17 and to_status == "PASS" and states[16]["status"] != "PASS":
-            raise DeepClonerError(
-                ErrorTag.STATE_TRANSITION_ERROR,
-                "Cannot pass Stage 17 delivery before Stage 16 (independent_quality_gates) is PASS.",
-                recoverable=True,
-                recovery_hint="Run independent verification and ensure Stage 16 gate passes.",
-                context={"stage16Status": states[16]["status"]},
-            )
-        # 3. Stage 1 blocked access freezes reconstruction unless resolved cleanly.
-        if stage_num > 1 and to_status in ("IN_PROGRESS", "PASS") and states[1]["status"] == "BLOCKED":
-            raise DeepClonerError(
-                ErrorTag.AUTH_BLOCKED,
-                "Stage 1 (authorization_and_scope) is BLOCKED; automated progression is halted.",
-                recoverable=True,
-                recovery_hint="Obtain authorized manual capture or resolve scope authorization first.",
-            )
+        # Contradictory gate status rejected cleanly
+        if gate_status is not None:
+            if gate_status not in VALID_TRANSITION_STATUSES:
+                raise DeepClonerError(ErrorTag.VALIDATION_ERROR, f"Invalid gate_status: {gate_status!r}")
+            if (to_status == "PASS" and gate_status != "PASS") or (to_status in ("FAIL", "BLOCKED") and gate_status == "PASS"):
+                raise DeepClonerError(
+                    ErrorTag.STATE_TRANSITION_ERROR,
+                    f"Contradictory transition status {to_status!r} with gate_status {gate_status!r}.",
+                )
 
-        stage_meta = STAGE_BY_NUM[stage_num]
-        from_status = states[stage_num]["status"]
-        resolved_gate = gate_status or ("PASS" if to_status == "PASS" else to_status)
-        now = _utc_now()
-        with self._connect_and_update_session(session_id, stage_num, to_status, now) as conn:
-            conn.execute(
-                """
-                INSERT INTO stage_transitions(session_id, stage_num, stage_name, from_status, to_status, gate_status, evidence_ids_json, notes, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    session_id,
-                    stage_num,
-                    stage_meta["name"],
-                    from_status,
-                    to_status,
-                    resolved_gate,
-                    json.dumps(list(evidence_ids or [])),
-                    notes,
-                    now,
-                ),
-            )
+        ev_list = list(evidence_ids or [])
+
+        with self._lock:
+            sess = self.store.get_session(session_id)
+            with self.store._connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                states = self._read_states_in_conn(conn, session_id)
+
+                # Stage 1 authorization prerequisite for ALL downstream active/passing work
+                if stage_num > 1 and to_status in ("IN_PROGRESS", "PASS", "PARTIAL"):
+                    if states[1]["status"] == "BLOCKED":
+                        raise DeepClonerError(
+                            ErrorTag.AUTH_BLOCKED,
+                            "Stage 1 (authorization_and_scope) is BLOCKED; automated progression is halted.",
+                            recoverable=True,
+                        )
+                    if states[1]["status"] != "PASS":
+                        raise DeepClonerError(
+                            ErrorTag.AUTH_BLOCKED,
+                            f"Stage 1 (authorization_and_scope) must PASS before Stage {stage_num} (current={states[1]['status']!r}).",
+                            recoverable=True,
+                            recovery_hint="Run assess_access and pass Stage 1 authorization first.",
+                        )
+
+                # Enforce stage prerequisites when entering PASS/IN_PROGRESS
+                if to_status == "PASS":
+                    for req_stage in REQUIRED_PREDECESSORS.get(stage_num, ()):
+                        if states[req_stage]["status"] != "PASS":
+                            raise DeepClonerError(
+                                ErrorTag.STATE_TRANSITION_ERROR,
+                                f"Prerequisite Stage {req_stage} ({STAGE_BY_NUM[req_stage]['name']}) must be PASS before Stage {stage_num} can PASS (current={states[req_stage]['status']!r}).",
+                                recoverable=True,
+                                context={"missingStage": req_stage, "currentStatus": states[req_stage]["status"]},
+                            )
+
+                # Never accept caller-only PASS without verified, session-owned evidence & gate computation
+                loaded_records: list[dict[str, Any]] = []
+                if to_status == "PASS" or ev_list:
+                    require_non_empty = to_status == "PASS" and stage_num not in (9, 16)
+                    loaded_records = self._verify_supplied_evidence(
+                        session_id,
+                        stage_num,
+                        ev_list,
+                        require_non_empty=require_non_empty,
+                    )
+
+                resolved_gate = gate_status or ("PASS" if to_status == "PASS" else to_status)
+                if stage_num == 1 and to_status == "PASS":
+                    computed_s1 = self._compute_stage1_auth(session_id, loaded_records)
+                    if computed_s1 != "PASS":
+                        raise DeepClonerError(
+                            ErrorTag.AUTH_BLOCKED,
+                            "Stage 1 cannot PASS without valid access_assessment evidence in this session.",
+                        )
+                elif stage_num == 9 and to_status == "PASS":
+                    computed_s9, used_s9 = self._compute_stage9_gate(session_id, loaded_records)
+                    if computed_s9 != "PASS":
+                        raise DeepClonerError(
+                            ErrorTag.STATE_TRANSITION_ERROR,
+                            "Computed Stage 9 completeness gate did not PASS based on retained browser_capture artifacts.",
+                            context={"computedGate": computed_s9, "evidenceIds": used_s9},
+                        )
+                    if not ev_list:
+                        ev_list = used_s9
+                elif stage_num == 16 and to_status == "PASS":
+                    computed_s16, used_s16 = self._compute_stage16_gate(session_id, loaded_records)
+                    if computed_s16 != "PASS":
+                        raise DeepClonerError(
+                            ErrorTag.STATE_TRANSITION_ERROR,
+                            f"Computed Stage 16 independent quality gate returned {computed_s16!r}; caller PASS rejected.",
+                            context={"computedGate": computed_s16, "evidenceIds": used_s16},
+                        )
+                    if not ev_list:
+                        ev_list = used_s16
+                elif stage_num == 17 and to_status == "PASS":
+                    incomplete = [
+                        (s_num, st["status"])
+                        for s_num, st in states.items()
+                        if s_num < 17
+                        and st["status"] in ("PENDING", "FAIL", "BLOCKED", "NOT_TESTED")
+                        and not (s_num == 14 and states[13]["status"] == "PASS" and st["status"] == "SKIPPED")
+                    ]
+                    # Also ensure no required stage in 1..16 (including 14 unless explicitly SKIPPED or PASS) remains PENDING/FAIL/BLOCKED/NOT_TESTED
+                    if incomplete:
+                        raise DeepClonerError(
+                            ErrorTag.STATE_TRANSITION_ERROR,
+                            f"Cannot complete Stage 17 while prior stages remain incomplete/failing: {incomplete}",
+                            context={"incompleteStages": incomplete},
+                        )
+
+                stage_meta = STAGE_BY_NUM[stage_num]
+                from_status = states[stage_num]["status"]
+                now = _utc_now()
+                session_status = "BLOCKED" if to_status == "BLOCKED" else ("COMPLETED" if stage_num == 17 and to_status == "PASS" else "ACTIVE")
+                conn.execute(
+                    "UPDATE sessions SET current_stage = ?, status = ?, updated_at = ? WHERE session_id = ?",
+                    (stage_num, session_status, now, session_id),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO stage_transitions(session_id, stage_num, stage_name, from_status, to_status, gate_status, evidence_ids_json, notes, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        session_id,
+                        stage_num,
+                        stage_meta["name"],
+                        from_status,
+                        to_status,
+                        resolved_gate,
+                        json.dumps(ev_list),
+                        notes,
+                        now,
+                    ),
+                )
         return {
             "sessionId": session_id,
             "mode": sess["mode"],
@@ -143,28 +368,8 @@ class WorkflowEngine:
             "fromStatus": from_status,
             "toStatus": to_status,
             "gateStatus": resolved_gate,
-            "evidenceIds": list(evidence_ids or []),
+            "evidenceIds": ev_list,
         }
-
-    def _connect_and_update_session(self, session_id: str, stage_num: int, to_status: str, now: str):
-        class _Ctx:
-            def __init__(self, store: DeepClonerStore) -> None:
-                self._ctx = store._connect()
-                self._conn = None
-
-            def __enter__(self):
-                self._conn = self._ctx.__enter__()
-                session_status = "BLOCKED" if to_status == "BLOCKED" else ("COMPLETED" if stage_num == 17 and to_status == "PASS" else "ACTIVE")
-                self._conn.execute(
-                    "UPDATE sessions SET current_stage = ?, status = ?, updated_at = ? WHERE session_id = ?",
-                    (stage_num, session_status, now, session_id),
-                )
-                return self._conn
-
-            def __exit__(self, exc_type, exc, tb):
-                return self._ctx.__exit__(exc_type, exc, tb)
-
-        return _Ctx(self.store)
 
     def summary(self, session_id: str) -> dict[str, Any]:
         sess = self.store.get_session(session_id)
