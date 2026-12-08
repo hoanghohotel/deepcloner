@@ -346,22 +346,28 @@ class ToolDispatcher:
 
         cache_input = {"files": files, "source_dir": source_dir}
         cached = self.store.cache_get("analyze_javascript", cache_input)
+        rea_res: dict[str, Any] | None = None
         if cached is not None:
             ast_res = cached
             cache_hit = True
         else:
             ast_res = js_ast_engine.analyze_javascript_bundle(files=files, source_dir=source_dir)
             if args.get("use_rea_provider"):
-                ast_res["reaProvider"] = rea_provider.enrich_javascript_with_rea(source_dir)
+                rea_res = rea_provider.enrich_javascript_with_rea(source_dir)
+                ast_res["reaProvider"] = {k: v for k, v in rea_res.items() if k != "normalizedEvidence"}
             self.store.cache_put("analyze_javascript", cache_input, ast_res, session_id=sid)
             cache_hit = False
+
+        rea_ev_id = None
+        if rea_res and rea_res.get("used"):
+            rea_ev_id = rea_provider.retain_rea_evidence(self.store, sid, rea_res, target_ref=str(source_dir or "inline-bundle"))
 
         ev = self.store.record_evidence(
             sid,
             kind="javascript_ast",
             source="static_analysis",
             target_ref=str(source_dir or "inline-bundle"),
-            summary=f"JS AST analysis ({ast_res['coverage']['analyzedFileCount']} file(s), status={ast_res['coverage']['status']})",
+            summary=f"JS AST analysis ({ast_res['parserEngine']}, {ast_res['coverage']['analyzedFileCount']} file(s), status={ast_res['coverage']['status']})",
             payload=ast_res,
         )
         for edge in ast_res.get("edges", []):
@@ -380,6 +386,9 @@ class ToolDispatcher:
         )
         return {
             "evidenceId": ev["evidenceId"],
+            "reaEvidenceId": rea_ev_id,
+            "parserEngine": ast_res["parserEngine"],
+            "astBacked": ast_res["astBacked"],
             "cacheHit": cache_hit,
             "coverage": ast_res["coverage"],
             **budgeted,

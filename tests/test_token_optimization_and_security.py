@@ -25,29 +25,30 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         self.assertGreaterEqual(by_name["mcp_catalog_hot_cold_vs_full"]["tokenReductionPercent"], 50.0)
         self.assertGreaterEqual(rep["cacheStats"]["totalHits"], 1)
 
-    def test_js_ast_engine_has_zero_code_execution_or_subprocess_calls_in_ast(self) -> None:
+    def test_js_ast_engine_has_zero_target_code_execution(self) -> None:
         src = (ROOT / "scripts" / "js_ast_engine.py").read_text(encoding="utf-8")
         tree = ast.parse(src)
-        imported_modules = set()
         called_names = set()
         bare_called_names = set()
         for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    imported_modules.add(alias.name)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                imported_modules.add(node.module)
-            elif isinstance(node, ast.Call):
+            if isinstance(node, ast.Call):
                 if isinstance(node.func, ast.Name):
                     bare_called_names.add(node.func.id)
                 elif isinstance(node.func, ast.Attribute):
                     called_names.add(node.func.attr)
-        self.assertNotIn("subprocess", imported_modules)
+                for kw in node.keywords:
+                    if kw.arg == "shell" and isinstance(kw.value, ast.Constant):
+                        self.assertFalse(kw.value.value, "subprocess must never use shell=True")
         self.assertNotIn("eval", bare_called_names)
         self.assertNotIn("exec", bare_called_names)
         self.assertNotIn("compile", bare_called_names)
         self.assertNotIn("eval", called_names)
         self.assertNotIn("exec", called_names)
+
+        worker_src = (ROOT / "scripts" / "js_ast_babel_worker.mjs").read_text(encoding="utf-8")
+        non_comment = "\n".join(ln for ln in worker_src.splitlines() if not ln.strip().startswith(("//", "*", "/*")))
+        for forbidden in ("eval(", "new Function", "node:vm", "child_process", "vm.runIn"):
+            self.assertNotIn(forbidden, non_comment)
 
     def test_untrusted_prompt_injection_and_secrets_isolated_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as td:
