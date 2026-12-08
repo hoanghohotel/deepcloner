@@ -60,6 +60,9 @@ def _parse_semver(raw: str) -> tuple[int, int, int] | None:
     return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
 
 
+_WIN_SHELL_META_RE = re.compile(r"[&|;><^%\r\n]")
+
+
 def _run_rea_cmd(
     cmd_parts: list[str],
     args: list[str],
@@ -71,6 +74,9 @@ def _run_rea_cmd(
     safe_env = _sanitized_subprocess_env(env)
     resolved_cmd = list(cmd_parts)
     if os.name == "nt" and resolved_cmd[0].lower().endswith((".cmd", ".bat")):
+        for tok in [*resolved_cmd, *args]:
+            if _WIN_SHELL_META_RE.search(str(tok)):
+                raise ValueError(f"Refusing unsafe shell metacharacter in Windows .cmd invocation: {tok!r}")
         resolved_cmd = ["cmd.exe", "/d", "/s", "/c", *resolved_cmd]
     return run_cancellable_popen(
         [*resolved_cmd, *args],

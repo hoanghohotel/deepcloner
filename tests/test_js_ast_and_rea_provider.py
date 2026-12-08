@@ -202,6 +202,13 @@ class JsAstAndReaProviderTests(unittest.TestCase):
             self.assertEqual(bad_res["status"], "FALLBACK_NATIVE_ONLY")
             self.assertEqual(bad_res["providerStatus"], "PARSE_OR_TIMEOUT_FALLBACK")
 
+    def test_rea_windows_cmd_shim_rejects_shell_metacharacters(self) -> None:
+        from unittest import mock
+
+        with mock.patch("os.name", "nt"):
+            with self.assertRaises(ValueError):
+                rea_provider._run_rea_cmd(["rea.cmd"], ["analyze-javascript-application", "C:\\tmp&whoami"])
+
     def test_rea_provider_real_installed_cli_integration(self) -> None:
         rea_bin = shutil.which("rea") or shutil.which("rea-agents") or (str(SCRATCH_REA_CMD) if SCRATCH_REA_CMD.is_file() else None)
         if not rea_bin:
