@@ -1,10 +1,10 @@
 # DeepCloner Next Generation — Repository Audit & Gap Analysis
 
-- **Primary Repository**: `https://github.com/hoanghohotel/deepcloner` (`fork: True` of `invisioncode/deepcloner`)
-- **Audited Primary Commits**:
+- **Target Working Repository**: `https://github.com/taxvui/deepcloner` (branch `feat/deepcloner-next-gen`; fork of `invisioncode/deepcloner`, aligned with `https://github.com/hoanghohotel/deepcloner`)
+- **Audited Baseline Commits**:
   - `master`: `b09c7bf998c2585ee945ee6704e6c5419a7ed13e` (`v1.6.1`)
   - Starting branch base (`origin/qa/independent-validation-20261205` building cleanly on `origin/feat/skill-intelligence-upgrade`): `2a7425b` (with prior `d3918d9`, `9266198`, `ceb73d5`, `f925621`)
-- **Technical Reference Repository**: `https://github.com/morluto/rea` (`main`, MIT License, `Copyright (c) 2026 morluto`)
+- **Technical Reference Repository**: `https://github.com/morluto/rea` (`main`, `rea-agents@7.0.0`, MIT License, `Copyright (c) 2026 morluto`)
 - **Local Verification Baseline**: `132 passed in 22.84s` via `pytest` (Python `3.15.2`, Pillow `13.0.0`, Playwright `1.65.2`), Node `v26.13.1`.
 - **Audit Standard**: Only capabilities backed by inspected source code, schemas, scripts, and executed test outputs are marked Implemented / Verified. Documented-only capabilities or unexercised hosts are explicitly marked Missing, Partial, or `NOT_TESTED`.
 

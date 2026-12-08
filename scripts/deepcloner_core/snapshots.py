@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,6 +12,9 @@ from .errors import DeepClonerError, ErrorTag
 from .store import DeepClonerStore, sha256_json
 
 SCHEMA_SNAPSHOT = "deepcloner-analysis-snapshot/v1"
+MAX_SNAPSHOT_BYTES = 25 * 1024 * 1024
+MAX_SNAPSHOT_RECORDS = 5000
+SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _compute_snapshot_digest(snapshot: dict[str, Any]) -> str:
@@ -193,19 +197,34 @@ class SnapshotManager:
 
     def export_snapshot(self, snapshot_id: str, out_path: str | Path) -> Path:
         snap = self.get_snapshot(snapshot_id)
-        dest = Path(out_path).resolve()
+        raw_dest = Path(out_path)
+        if raw_dest.is_symlink():
+            raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, "Refusing to export snapshot to symlink target")
+        dest = raw_dest.resolve()
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return dest
 
     def import_snapshot(self, bundle_path: str | Path, *, target_session_id: str | None = None) -> dict[str, Any]:
-        src = Path(bundle_path).resolve()
+        raw_src = Path(bundle_path)
+        if raw_src.is_symlink():
+            raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, "Refusing to import snapshot from symlink")
+        src = raw_src.resolve()
         if not src.is_file():
             raise DeepClonerError(ErrorTag.NOT_FOUND, f"Snapshot file not found: {src}")
+        if src.stat().st_size > MAX_SNAPSHOT_BYTES:
+            raise DeepClonerError(ErrorTag.RESOURCE_LIMIT, f"Snapshot exceeds {MAX_SNAPSHOT_BYTES} byte limit")
         try:
             snap = json.loads(src.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise DeepClonerError(ErrorTag.VALIDATION_ERROR, f"Malformed snapshot JSON: {exc}") from exc
+        if not isinstance(snap, dict):
+            raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "Snapshot root must be a JSON object")
+        if len(snap.get("evidence") or []) > MAX_SNAPSHOT_RECORDS or len(snap.get("blobs") or {}) > MAX_SNAPSHOT_RECORDS:
+            raise DeepClonerError(ErrorTag.RESOURCE_LIMIT, "Snapshot record or blob count exceeds limit")
+        for sha_key in (snap.get("blobs") or {}):
+            if not SHA256_HEX_RE.match(str(sha_key)):
+                raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, f"Invalid blob digest key in snapshot: {sha_key!r}")
         self.verify_snapshot(snap)
 
         sess = self.store.create_session(

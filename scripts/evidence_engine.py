@@ -39,13 +39,14 @@ RUBRIC_WEIGHTS = {
 INFERRED_CONFIDENCE_CAP = 0.65
 
 SENSITIVE_PARAM_RE = re.compile(
-    r"(?i)^(?:token|access_token|refresh_token|id_token|auth|authorization|secret|client_secret|private_key|api[_-]?key|apikey|x[-_]api[-_]key|password|passwd|session|sessionid|sid|cookie|csrf[_-]?token|jwt|sig|signature|ticket|code)$"
+    r"(?i)^(?:token|access_token|refresh_token|id_token|auth|authorization|secret|client_secret|private_key|api[_-]?key|apikey|x[-_]api[-_]key|x[-_]auth[-_]token|password|passwd|session|sessionid|sid|cookie|csrf[_-]?token|jwt|sig|signature|ticket|code|connection_string|database_url)$"
 )
 SENSITIVE_TEXT_PATTERNS = (
-    re.compile(r"(?i)\bbearer\s+[a-z0-9\-._~+/]+=*"),
+    re.compile(r"(?i)\b(?:bearer|basic)\s+[a-z0-9\-._~+/]+=*"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"),
-    re.compile(r"(?i)\b(?:ghp|gho|github_pat|sk_live|sk_test|pk_live|AIza)[A-Za-z0-9_-]{8,}\b"),
-    re.compile(r"(?i)(?:cookie|set-cookie|authorization)\s*[:=]\s*[^\s,;]{4,}"),
+    re.compile(r"(?i)\b(?:ghp|gho|github_pat|sk_live|sk_test|pk_live|rk_live|whsec|AIza)[A-Za-z0-9_-]{8,}\b"),
+    re.compile(r"(?i)\b[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@"),
+    re.compile(r"(?i)(?:cookie|set-cookie|authorization|x-api-key|x-auth-token)\s*[:=]\s*(?!(?:\[REDACTED\]|%5BREDACTED%5D))[^\s,;]{4,}"),
     re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
 )
 

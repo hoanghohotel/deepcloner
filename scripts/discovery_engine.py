@@ -249,16 +249,74 @@ def _origin_of(raw_url: str) -> str:
     return f"{p.scheme.lower()}://{p.hostname.lower()}{port}"
 
 
+def validate_outbound_url(raw_url: str, *, allow_loopback: bool = False, resolve_dns: bool = False) -> tuple[bool, str]:
+    """Block SSRF against cloud metadata, link-local, private RFC1918/ULA networks, and non-HTTP schemes."""
+    import ipaddress
+    import socket
+
+    try:
+        parsed = urlsplit(str(raw_url).strip())
+    except ValueError:
+        return False, "malformed_url"
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        return False, "unsupported_scheme_or_host"
+    host = parsed.hostname.lower().rstrip(".")
+    if host in {"metadata.google.internal", "metadata.goog", "instance-data"}:
+        return False, "blocked_metadata_hostname"
+
+    def _check_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple[bool, str]:
+        if ip_obj.is_link_local or str(ip_obj).startswith("169.254."):
+            return False, "blocked_link_local_metadata"
+        if ip_obj.is_loopback:
+            return (True, "ok") if allow_loopback else (False, "blocked_loopback")
+        if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
+            return False, "blocked_private_or_reserved_network"
+        return True, "ok"
+
+    try:
+        ip_lit = ipaddress.ip_address(host)
+        return _check_ip(ip_lit)
+    except ValueError:
+        pass
+
+    if host == "localhost" and not allow_loopback:
+        return False, "blocked_loopback"
+
+    if resolve_dns and host != "localhost":
+        try:
+            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+            for info in infos:
+                addr_str = info[4][0].split("%")[0]
+                ok, reason = _check_ip(ipaddress.ip_address(addr_str))
+                if not ok:
+                    return False, reason
+        except OSError:
+            return False, "dns_resolution_failed"
+    return True, "ok"
+
+
 def _default_http_fetcher(url: str, timeout: float = 8.0, allowed_origins: set[str] | None = None) -> dict[str, Any]:
+    import ipaddress
     from urllib.request import HTTPRedirectHandler, build_opener
 
     origins = allowed_origins or {_origin_of(url)}
+    # Allow loopback ONLY when origin explicitly targets localhost/127.0.0.1/::1 (e.g., local dev server or test fixture)
+    allow_loop = any(
+        (urlsplit(o).hostname or "").lower() in {"127.0.0.1", "localhost", "::1"}
+        for o in origins
+    )
+    ok_start, reason_start = validate_outbound_url(url, allow_loopback=allow_loop, resolve_dns=True)
+    if not ok_start:
+        return {"status": 403, "finalUrl": url, "contentType": "", "body": "", "blockedReason": f"ssrf_blocked:{reason_start}"}
 
     class _ScopeRedirectHandler(HTTPRedirectHandler):
         def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
             target = urljoin(req.full_url, newurl)
             if _origin_of(target) not in origins:
                 raise PermissionError(f"blocked_cross_origin_redirect:{_origin_of(target)}")
+            ok_redir, reason_redir = validate_outbound_url(target, allow_loopback=allow_loop, resolve_dns=True)
+            if not ok_redir:
+                raise PermissionError(f"ssrf_blocked_redirect:{reason_redir}")
             return super().redirect_request(req, fp, code, msg, headers, target)
 
     opener = build_opener(_ScopeRedirectHandler)

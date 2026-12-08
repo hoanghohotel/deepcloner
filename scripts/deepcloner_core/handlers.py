@@ -305,9 +305,14 @@ class ToolDispatcher:
         self.store.get_session(sid)
         raw = args.get("capture_json")
         if raw is None and args.get("capture_path"):
-            p = Path(args["capture_path"]).resolve()
+            raw_p = Path(args["capture_path"])
+            if raw_p.is_symlink():
+                raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, "Refusing symlinked capture_path")
+            p = raw_p.resolve()
             if not p.is_file():
                 raise DeepClonerError(ErrorTag.NOT_FOUND, f"Capture file not found: {p}")
+            if p.stat().st_size > 25 * 1024 * 1024:
+                raise DeepClonerError(ErrorTag.RESOURCE_LIMIT, "capture_path exceeds 25 MiB limit")
             raw = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
             raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "Provide capture_json object or valid capture_path")
