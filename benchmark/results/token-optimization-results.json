@@ -1,0 +1,51 @@
+{
+  "schema": "deepcloner-token-benchmark/v1",
+  "bytesPerTokenAssumption": 3,
+  "cacheStats": {
+    "entries": 1,
+    "totalHits": 1
+  },
+  "scenarios": [
+    {
+      "scenario": "large_dom_summary_vs_raw",
+      "rawBytes": 79123,
+      "rawEstimatedTokens": 26375,
+      "optimizedBytes": 1368,
+      "optimizedEstimatedTokens": 456,
+      "tokenReductionPercent": 98.27
+    },
+    {
+      "scenario": "large_dom_page_10_vs_raw",
+      "rawBytes": 79123,
+      "rawEstimatedTokens": 26375,
+      "optimizedBytes": 3664,
+      "optimizedEstimatedTokens": 1222,
+      "tokenReductionPercent": 95.37
+    },
+    {
+      "scenario": "large_dom_feature_scoped_vs_raw",
+      "rawBytes": 79123,
+      "rawEstimatedTokens": 26375,
+      "optimizedBytes": 4377,
+      "optimizedEstimatedTokens": 1459,
+      "tokenReductionPercent": 94.47
+    },
+    {
+      "scenario": "js_ast_30_modules_summary_vs_raw",
+      "rawBytes": 35980,
+      "rawEstimatedTokens": 11994,
+      "optimizedBytes": 3191,
+      "optimizedEstimatedTokens": 1064,
+      "tokenReductionPercent": 91.13,
+      "cacheHitOnRepeat": true
+    },
+    {
+      "scenario": "mcp_catalog_hot_cold_vs_full",
+      "rawBytes": 12342,
+      "rawEstimatedTokens": 4114,
+      "optimizedBytes": 4639,
+      "optimizedEstimatedTokens": 1547,
+      "tokenReductionPercent": 62.4
+    }
+  ]
+}
