@@ -191,10 +191,32 @@ class UnifiedCoreTests(unittest.TestCase):
             with self.assertRaises(DeepClonerError):
                 wf.transition(sid, 16, "PASS")  # Missing quality_gate category
 
+            # Reject VERIFIED evidence carrying payload status == FAIL on Stage 13/15
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 13, "PASS", evidence_ids=[
+                    store.record_evidence(sid, kind="visual_diff", source="visual_diff", target_ref="/bad", summary="VD FAIL", payload={"status": "FAIL"}, untrusted_target=False)["evidenceId"]
+                ])
+
+            # Restore clean latest PASS visual_diff (distinct payload from earlier ev_vdiff) before Stage 16
+            ev_vdiff2 = store.record_evidence(sid, kind="visual_diff", source="visual_diff", target_ref="/", summary="VD PASS latest", payload={"status": "PASS", "run": 2}, untrusted_target=False)["evidenceId"]
+            self.assertNotEqual(ev_vdiff, ev_vdiff2)
+
+            # Reject self-attested manual_bundle source on Stage 16
+            ev_manual_fake = store.record_evidence(
+                sid, kind="quality_gate", source="manual_bundle", target_ref="/",
+                summary="Fake self-attested", payload={"overallStatus": "PASS"}, untrusted_target=True,
+            )["evidenceId"]
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 16, "PASS", evidence_ids=[ev_vdiff2, ev_fail_eq, ev_manual_fake])
+
             ev_qgate = store.record_evidence(
                 sid, kind="quality_gate", source="static_analysis", target_ref="/",
                 summary="Quality gate PASS", payload={"overallStatus": "PASS"}, untrusted_target=False,
             )["evidenceId"]
+
+            # Reject reusing an older superseded Stage 16 ID when a newer PASS exists
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 16, "PASS", evidence_ids=[ev_vdiff, ev_fail_eq, ev_qgate])
 
             # Wrong-origin Stage 1 authorization scope rejected on a fresh session
             bad_scope_sid = store.create_session("https://target.example.com/")["session_id"]
@@ -211,12 +233,14 @@ class UnifiedCoreTests(unittest.TestCase):
             wf.transition(sid, 17, "PASS", evidence_ids=[ev_bp])
             self.assertEqual(wf.summary(sid)["sessionStatus"], "COMPLETED")
 
-            # Stale verification rejected: a newer capture invalidates earlier verification on Stage 16 re-check
+            # Stale verification rejected: a newer capture invalidates BOTH Stage 16 AND Stage 17 re-check!
             import time
             time.sleep(0.01)
             store.record_evidence(sid, kind="browser_capture", source="dom_inspector", target_ref="/updated", summary="Newer capture", payload={"completeness": {"status": "PASS"}})
             with self.assertRaises(DeepClonerError):
                 wf.transition(sid, 16, "PASS")
+            with self.assertRaises(DeepClonerError):
+                wf.transition(sid, 17, "PASS", evidence_ids=[ev_bp])
 
             # 6. Concurrency safety: parallel transitions serialize cleanly without sqlite locks or corruption
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:

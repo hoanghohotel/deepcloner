@@ -421,7 +421,7 @@ class DeepClonerStore:
         with self._connect() as conn:
             total = conn.execute(f"SELECT COUNT(*) AS c FROM evidence WHERE {where}", params).fetchone()["c"]
             rows = conn.execute(
-                f"SELECT evidence_id, kind, source, verification_status, confidence, target_ref, summary, payload_sha256, created_at FROM evidence WHERE {where} ORDER BY created_at ASC, evidence_id ASC LIMIT ? OFFSET ?",
+                f"SELECT evidence_id, kind, source, verification_status, confidence, target_ref, summary, payload_sha256, created_at FROM evidence WHERE {where} ORDER BY created_at ASC, rowid ASC LIMIT ? OFFSET ?",
                 [*params, safe_limit, safe_offset],
             ).fetchall()
         items = [

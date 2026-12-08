@@ -179,6 +179,29 @@ class WorkflowEngine:
                     f"Evidence {eid!r} (kind={rec['kind']!r}, source={rec['source']!r}) is not valid proof for Stage {stage_num}.",
                     context={"evidenceId": eid, "expectedKinds": sorted(contract["kinds"])},
                 )
+            content = (rec.get("payload") or {}).get("content", {})
+            prov = rec.get("provenance") or {}
+            if stage_num in (13, 14, 15, 16):
+                if rec["source"] not in INDEPENDENT_VERIFIER_SOURCES or prov.get("provenance") in ("manual_bundle", "UNTRUSTED_TARGET_CONTENT"):
+                    raise DeepClonerError(
+                        ErrorTag.STATE_TRANSITION_ERROR,
+                        f"Stage {stage_num} requires independent verifier proof, rejecting {eid!r} ({rec['source']!r}).",
+                        context={"evidenceId": eid},
+                    )
+                p_status = content.get("status") or content.get("overallStatus")
+                if p_status != "PASS":
+                    raise DeepClonerError(
+                        ErrorTag.STATE_TRANSITION_ERROR,
+                        f"Stage {stage_num} rejected evidence {eid!r} whose payload status is {p_status!r} (expected 'PASS').",
+                        context={"evidenceId": eid, "payloadStatus": p_status},
+                    )
+            elif stage_num == 3:
+                if content.get("status") in ("FAIL", "BLOCKED"):
+                    raise DeepClonerError(
+                        ErrorTag.STATE_TRANSITION_ERROR,
+                        f"Stage 3 cannot PASS with {content.get('status')!r} route discovery {eid!r}.",
+                        context={"evidenceId": eid},
+                    )
             loaded_records.append(rec)
         return loaded_records
 
@@ -383,12 +406,23 @@ class WorkflowEngine:
                             or (st["status"] == "SKIPPED" and not (s_num == 14 and states[13]["status"] == "PASS"))
                         )
                     ]
-                    # Also ensure no required stage in 1..16 (including 14 unless explicitly SKIPPED or PASS) remains PENDING/FAIL/BLOCKED/NOT_TESTED
                     if incomplete:
                         raise DeepClonerError(
                             ErrorTag.STATE_TRANSITION_ERROR,
                             f"Cannot complete Stage 17 while prior stages remain incomplete/failing: {incomplete}",
                             context={"incompleteStages": incomplete},
+                        )
+                    # Live re-check Stage 1, Stage 9, and Stage 16 computed gates so later capture/failure cannot slip into COMPLETED
+                    if self._compute_stage1_auth(session_id, [], session_target_url=sess["target_url"]) != "PASS":
+                        raise DeepClonerError(ErrorTag.AUTH_BLOCKED, "Stage 17 blocked: Stage 1 authorization no longer passes.")
+                    if self._compute_stage9_gate(session_id, [])[0] != "PASS":
+                        raise DeepClonerError(ErrorTag.STATE_TRANSITION_ERROR, "Stage 17 blocked: Stage 9 completeness gate no longer passes.")
+                    s16_now, s16_ids = self._compute_stage16_gate(session_id, [])
+                    if s16_now != "PASS":
+                        raise DeepClonerError(
+                            ErrorTag.STATE_TRANSITION_ERROR,
+                            f"Stage 17 blocked: Stage 16 quality gate is now {s16_now!r} (stale or failing).",
+                            context={"computedGate": s16_now, "evidenceIds": s16_ids},
                         )
 
                 stage_meta = STAGE_BY_NUM[stage_num]
