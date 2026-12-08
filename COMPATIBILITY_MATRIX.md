@@ -49,7 +49,7 @@ All browser extension packages are built from `browser-extension/build.py` as **
 | OS | CI Runner | Python Universal Installer (`universal_installer.py`) | Node.js Scripts (`scripts/*.mjs`) | Browser Extensions (MV3) | Notes |
 |----|-----------|-------------------------------------------------------|-----------------------------------|--------------------------|-------|
 | **Windows** | `windows-2025` | Supported (Python 3.11+, `PYTHONUTF8=1`) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Symlinked target paths and path-traversal entries are rejected by installer & validator. |
-| **macOS** | `macos-14` | Supported (Python 3.11+) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Temporary paths normalized for `/private/var` vs `/var` in CI. |
+| **macOS** | `macos-15-intel` | Supported (Python 3.11+) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Temporary paths normalized for `/private/var` vs `/var` in CI. |
 | **Linux** | `ubuntu-24.04` | Supported (Python 3.11 / 3.12) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Primary release build and security QA runner. |
 
 ---
