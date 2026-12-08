@@ -159,3 +159,19 @@ python scripts/adaptive_ui.py snapshots.json --out out/multi-device
 python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale fr --target-locales ja,ar
 ```
 
+
+## v2.0.0 — 统一内核、本地 MCP 服务器与深度 JS AST 分析
+
+DeepCloner v2.0.0 引入本地优先的 SQLite 内核 (`.deepcloner/core.sqlite`)、SHA-256 内容寻址工件存储、统一 CLI (`scripts/deepcloner_cli.py`)、纯标准库 `stdio` JSON-RPC 2.0 MCP 服务器 (`scripts/mcp_server.py`)、渐进式 `hot-cold` 工具发现 (`discover_tools`)、零执行静态 JavaScript AST / Source Map / 特性追踪引擎 (`scripts/js_ast_engine.py`)、可选 REA 提供方 (`scripts/rea_provider.py`)、快照对比和实测 Token 预算优化。
+
+```bash
+# 一并安装 Skill 与项目级 MCP 配置
+python universal_installer.py install --platform claude,codex,cursor,gemini --project . --mcp
+python universal_installer.py mcp-doctor --platform claude,codex,cursor,gemini --project .
+
+# 统一 CLI 与 Token 优化基准测试
+python scripts/deepcloner_cli.py mcp-doctor --profile hot-cold
+python benchmark/run_token_benchmark.py
+```
+
+另请参阅 [MCP_TOOLS.md](../MCP_TOOLS.md)、[ARCHITECTURE.md](../ARCHITECTURE.md)、[MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md) 与 [SECURITY_REPORT.md](../SECURITY_REPORT.md)。

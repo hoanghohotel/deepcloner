@@ -159,3 +159,19 @@ python scripts/adaptive_ui.py snapshots.json --out out/multi-device
 python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale fr --target-locales ja,ar
 ```
 
+
+## v2.0.0 — Lõi hợp nhất, MCP Server & Phân tích JS AST chuyên sâu
+
+DeepCloner v2.0.0 bổ sung lõi SQLite cục bộ (`.deepcloner/core.sqlite`), kho blob xác thực bằng SHA-256, CLI hợp nhất (`scripts/deepcloner_cli.py`), MCP server chuẩn `stdio` JSON-RPC 2.0 (`scripts/mcp_server.py`), khám phá tool theo nhu cầu `hot-cold` (`discover_tools`), bộ phân tích AST JavaScript không thực thi mã + source map (`scripts/js_ast_engine.py`), provider REA tùy chọn (`scripts/rea_provider.py`), so sánh snapshot bất biến và tối ưu token theo ngân sách.
+
+```bash
+# Cài đặt skill + cấu hình MCP cục bộ cho các AI agent
+python universal_installer.py install --platform claude,codex,cursor,gemini --project . --mcp
+python universal_installer.py mcp-doctor --platform claude,codex,cursor,gemini --project .
+
+# Chạy CLI hợp nhất và đo hiệu quả giảm token
+python scripts/deepcloner_cli.py mcp-doctor --profile hot-cold
+python benchmark/run_token_benchmark.py
+```
+
+Xem thêm [MCP_TOOLS.md](../MCP_TOOLS.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md) và [SECURITY_REPORT.md](../SECURITY_REPORT.md).

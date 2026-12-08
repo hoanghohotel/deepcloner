@@ -1,4 +1,13 @@
-## [Unreleased] — Comprehensive Skill Intelligence Upgrade
+## [2.0.0] — DeepCloner Next Generation (Unified Core, MCP Server & Deep JS AST) — 2026-12-08
+
+### Added
+- `GAP_ANALYSIS.md`, `ARCHITECTURE.md`, `MCP_TOOLS.md`, `MIGRATION_GUIDE.md`, `SECURITY_REPORT.md`, `BENCHMARK_REPORT.md`: Complete repository audit, architecture blueprint, generated MCP contract manual, migration steps, security verification, and measured token optimization benchmarks.
+- `scripts/deepcloner_core/`: Local-first SQLite index (`.deepcloner/core.sqlite`), SHA-256 content-addressed artifact store, retained sessions, resumable jobs with cooperative cancellation & progress callbacks, relationship graphs, structured tagged errors, 17-stage workflow state machine (`WorkflowEngine`), immutable snapshot export/import/diff (`SnapshotManager`), untrusted-target provenance framing (`_meta.provenance`), and token budget optimization (`TokenBudgetManager`).
+- `scripts/mcp_server.py`, `scripts/deepcloner_cli.py`, `scripts/mcp_doctor.py`: Shared contract catalog powering both unified CLI and zero-dependency `stdio` JSON-RPC 2.0 MCP server (`full` & progressive `hot-cold` `discover_tools` profile) plus live stdio verification and host MCP config installation (`universal_installer.py install --mcp`, `mcp-doctor`).
+- `scripts/js_ast_engine.py`, `scripts/rea_provider.py`, `scripts/equivalence_verifier.py`: Zero-execution static JS/TS/JSX/Vue/Svelte AST/module/component/event/source-map analyzer, optional `morluto/rea` provider with graceful fallback, and functional equivalence verifier.
+- `benchmark/run_token_benchmark.py`: Measured pre-vs-post token reduction suite demonstrating `62.40%`–`98.27%` token savings across DOM summaries, pagination, feature scoping, JS AST summaries, and `hot-cold` MCP catalogs.
+
+## [1.6.2-branch] — Prior Intelligence Upgrade Baseline
 
 ### Added
 - `docs/architecture/current-state-audit.md` and `benchmark/baselines/v1.6.1-baseline.json`: Audited repository state and pre-upgrade baseline metrics.

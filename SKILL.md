@@ -41,4 +41,5 @@ description: Reusable, platform-independent AI Agent Skill for website inspectio
 
 ## Distribution & Ecosystem
 - **Guides:** [English](docs/guide-en.md) | [Tiếng Việt](docs/guide-vi.md) | [简体中文](docs/guide-zh.md)
-- **Packaging & Install:** `python scripts/build_distributions.py` (18 archives across 12 AI agents & 4 MV3 extensions) and `python universal_installer.py`.
+- **Unified Runtime, MCP & JS AST (v2.0.0):** `python scripts/deepcloner_cli.py` + local `stdio` MCP server (`scripts/mcp_server.py`, [MCP_TOOLS.md](MCP_TOOLS.md)) backed by `.deepcloner/core.sqlite`, progressive `hot-cold` discovery (`discover_tools`), zero-execution `scripts/js_ast_engine.py`, and optional `scripts/rea_provider.py`.
+- **Packaging & Install:** `python scripts/build_distributions.py` (18 archives across 12 AI agents & 4 MV3 extensions) and `python universal_installer.py install --platform all --mcp`.
