@@ -1,6 +1,6 @@
 # DeepCloner MCP Tools & Shared Contract Reference
 
-- **Catalog Digest (SHA-256)**: `b37a8dd2cbb17c8f9394d95fa0efc26dba302916a5678150c2bf09f2531e0144`
+- **Catalog Digest (SHA-256)**: `0509267efd376550851e3d51345f925ddac3b4c981cb8b6ab75f1599d3c255b6`
 - **Total Contracts**: `14`
 - **Hot Startup Tools (`profile=hot-cold`)**: `5` (`assess_access, discover_tools, inspect_evidence_view, inspect_session, search_evidence`)
 - **Default Transport**: Local `stdio` JSON-RPC 2.0 (`python scripts/mcp_server.py` or `python scripts/deepcloner_cli.py mcp-serve`)
@@ -30,7 +30,7 @@ Create, open, list, check workflow stages, or advance verified stage transitions
 
 - **Family**: `session`
 - **Required Inputs**: `action`
-- **Input Properties**: `action, evidence_ids, fidelity, limit, mode, notes, session_id, stage_num, target_url, to_status`
+- **Input Properties**: `action, evidence_ids, fidelity, job_id, limit, mode, notes, operation, progress_message, progress_pct, session_id, stage_num, target_url, to_status`
 
 ### `search_evidence` (`cli: search-evidence`)
 

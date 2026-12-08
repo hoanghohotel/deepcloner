@@ -23,7 +23,8 @@ from deepcloner_core.errors import DeepClonerError  # noqa: E402
 from deepcloner_core.handlers import ToolDispatcher  # noqa: E402
 from deepcloner_core.token_budget import DEFAULT_AGENT_BYTE_BUDGET  # noqa: E402
 
-PROTOCOL_VERSION = "2024-11-05"
+PROTOCOL_VERSION = "2025-03-26"
+SUPPORTED_PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 SERVER_INFO = {"name": "deepcloner", "version": "2.0.0"}
 
 
@@ -61,11 +62,15 @@ class DeepClonerMcpServer:
             return None
 
         if method == "initialize":
-            client_proto = params.get("protocolVersion") or PROTOCOL_VERSION
+            client_proto = params.get("protocolVersion")
+            if client_proto is not None and not isinstance(client_proto, str):
+                return self._error(req_id, -32602, "protocolVersion must be a string")
+            negotiated = client_proto if client_proto in SUPPORTED_PROTOCOL_VERSIONS else PROTOCOL_VERSION
             return self._result(
                 req_id,
                 {
-                    "protocolVersion": client_proto,
+                    "protocolVersion": negotiated,
+                    "supportedProtocolVersions": list(SUPPORTED_PROTOCOL_VERSIONS),
                     "capabilities": {"tools": {"listChanged": True}},
                     "serverInfo": {"name": SERVER_INFO["name"], "version": _read_server_version()},
                     "instructions": (

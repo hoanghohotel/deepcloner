@@ -43,7 +43,10 @@ TOOL_CONTRACTS: tuple[ToolContract, ...] = (
         description="Create, open, list, check workflow stages, or advance verified stage transitions in a retained SQLite analysis session.",
         input_schema=_obj_schema(
             {
-                "action": {"type": "string", "enum": ["create", "get", "list", "workflow_status", "advance_stage", "jobs"]},
+                "action": {
+                    "type": "string",
+                    "enum": ["create", "get", "list", "workflow_status", "advance_stage", "jobs", "job_create", "job_progress", "job_cancel"],
+                },
                 "session_id": {"type": "string", "minLength": 1},
                 "target_url": {"type": "string", "minLength": 1},
                 "mode": {"type": "string", "enum": ["foundation", "selective", "full", "extend"]},
@@ -52,6 +55,10 @@ TOOL_CONTRACTS: tuple[ToolContract, ...] = (
                 "to_status": {"type": "string", "enum": ["PENDING", "IN_PROGRESS", "PASS", "PARTIAL", "BLOCKED", "FAIL", "NOT_TESTED", "SKIPPED"]},
                 "evidence_ids": {"type": "array", "items": {"type": "string"}},
                 "notes": {"type": "string"},
+                "job_id": {"type": "string", "minLength": 1},
+                "operation": {"type": "string", "minLength": 1},
+                "progress_pct": {"type": "integer", "minimum": 0, "maximum": 100},
+                "progress_message": {"type": "string"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200},
             },
             required=["action"],

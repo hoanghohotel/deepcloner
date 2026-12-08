@@ -115,6 +115,26 @@ class ToolDispatcher:
             return {"status": "OK", **self.workflow.summary(sid)}
         if action == "jobs":
             return {"status": "OK", "sessionId": sid, "resumableJobs": self.store.list_resumable_jobs(sid)}
+        if action == "job_create":
+            op = args.get("operation") or "analysis_job"
+            return {"status": "OK", "job": self.store.create_job(sid, op, job_id=args.get("job_id"))}
+        if action == "job_progress":
+            jid = args.get("job_id")
+            if not jid:
+                raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "job_id is required for action='job_progress'")
+            job = self.store.update_job_progress(
+                jid,
+                progress_pct=args.get("progress_pct", 0),
+                message=args.get("progress_message", "progress update"),
+            )
+            return {"status": "OK", "job": job}
+        if action == "job_cancel":
+            jid = args.get("job_id")
+            if not jid:
+                raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "job_id is required for action='job_cancel'")
+            self.store.request_cancel(jid)
+            cancelled = self.store.cancel_job(jid, reason=args.get("notes") or "Cancelled via MCP client")
+            return {"status": "OK", "job": cancelled}
         if action == "advance_stage":
             if "stage_num" not in args or "to_status" not in args:
                 raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "stage_num and to_status are required for advance_stage")
