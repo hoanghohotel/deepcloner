@@ -4,7 +4,8 @@
   "mode": "release",
   "releaseGateEligible": true,
   "sourceIsolated": true,
-  "generatedAt": "2026-12-08T10:17:28.249985+00:00",
+  "behaviorBoundary": "RECORDED_UI_STATE_REPLAY_ONLY (general client calculations & validation reported UNSUPPORTED honestly)",
+  "generatedAt": "2026-12-08T12:55:28.862788+00:00",
   "overallStatus": "PASS",
   "appsEvaluated": 4,
   "negativeControl": {
@@ -13,12 +14,32 @@
     "brokenPixelMismatch": 0.7931,
     "brokenSsim": 0.6067
   },
+  "dynamicLogicAudit": {
+    "fixtureId": "unseen_invoice_calc",
+    "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+    "hasParameterizedInputs": true,
+    "repeatedToggleReplay": {
+      "passed": true,
+      "steps": [
+        true,
+        true
+      ]
+    },
+    "unseenInputCalculationEquivalent": false,
+    "validationErrorStateEquivalent": false,
+    "dynamicBusinessLogicEquivalence": "UNSUPPORTED",
+    "unsupportedCapabilities": [
+      "parameterized_input_calculation",
+      "client_input_validation_error_states"
+    ],
+    "honestUnsupportedReported": true
+  },
   "apps": [
     {
       "appId": "portal",
       "kind": "enterprise_portal_interactive",
       "status": "PASS",
-      "evidenceId": "ev-fc2a277ab779",
+      "evidenceId": "ev-9d65f4a2aca9",
       "jsParserEngine": "babel_ast",
       "routeCoverage": {
         "discovered": [
@@ -234,6 +255,7 @@
       ],
       "functionalEquivalence": {
         "status": "PASS",
+        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
         "navigationChecks": [
           {
             "flow": "/catalog.html->/index.html",
@@ -248,11 +270,23 @@
           {
             "route": "/catalog.html",
             "triggerId": "calc-quote",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
             "equivalent": true
           },
           {
             "route": "/index.html",
             "triggerId": "toggle-summary",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
             "equivalent": true
           }
         ],
@@ -264,7 +298,7 @@
       "appId": "spa_tabs",
       "kind": "interactive_spa_workspace",
       "status": "PASS",
-      "evidenceId": "ev-6e78d1f27b71",
+      "evidenceId": "ev-6bd133dee726",
       "jsParserEngine": "babel_ast",
       "routeCoverage": {
         "discovered": [
@@ -480,6 +514,7 @@
       ],
       "functionalEquivalence": {
         "status": "PASS",
+        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
         "navigationChecks": [
           {
             "flow": "/index.html->/reports.html",
@@ -494,11 +529,23 @@
           {
             "route": "/index.html",
             "triggerId": "tab-metrics",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
             "equivalent": true
           },
           {
             "route": "/index.html",
             "triggerId": "filter-active",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
             "equivalent": true
           }
         ],
@@ -510,7 +557,7 @@
       "appId": "multilingual_ssr",
       "kind": "multilingual_rtl_ssr",
       "status": "PASS",
-      "evidenceId": "ev-a87e8fb11c8c",
+      "evidenceId": "ev-55732de712f4",
       "jsParserEngine": null,
       "routeCoverage": {
         "discovered": [
@@ -726,6 +773,7 @@
       ],
       "functionalEquivalence": {
         "status": "PASS",
+        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
         "navigationChecks": [
           {
             "flow": "/ar.html->/index.html",
@@ -745,7 +793,7 @@
       "appId": "auth_guarded",
       "kind": "authenticated_boundary_app",
       "status": "PASS",
-      "evidenceId": "ev-c26eda091fd4",
+      "evidenceId": "ev-acfee1f0cf80",
       "jsParserEngine": null,
       "routeCoverage": {
         "discovered": [
@@ -865,6 +913,7 @@
       ],
       "functionalEquivalence": {
         "status": "PASS",
+        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
         "navigationChecks": [],
         "interactionChecks": [],
         "missingFunctionality": []

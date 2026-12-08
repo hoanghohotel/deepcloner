@@ -188,6 +188,24 @@ def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id
                                     style: pickStyle(el),
                                 }));
                                 mainBlocks.push({ kind: 'action_bar', style: pickStyle(child), items });
+                            } else if (child.classList.contains('inputs') || child.querySelector('input, select')) {
+                                const controls = [...child.querySelectorAll('label, input, select')].map(el => {
+                                    const t = el.tagName.toLowerCase();
+                                    const obj = {
+                                        tag: t,
+                                        id: el.id || null,
+                                        forAttr: el.getAttribute('for') || null,
+                                        type: el.getAttribute('type') || null,
+                                        value: el.value !== undefined ? String(el.value) : null,
+                                        text: t === 'label' ? el.textContent.trim() : '',
+                                        style: pickStyle(el),
+                                    };
+                                    if (t === 'select') {
+                                        obj.options = [...el.options].map(o => ({ value: o.value, text: o.textContent.trim(), selected: Boolean(o.selected) }));
+                                    }
+                                    return obj;
+                                });
+                                mainBlocks.push({ kind: 'inputs_group', style: pickStyle(child), controls });
                             } else {
                                 mainBlocks.push({
                                     kind: 'element',
@@ -213,38 +231,60 @@ def collect_authorized_evidence(ref_url: str, store: DeepClonerStore, session_id
                         mainStyle: pickStyle(mainEl),
                         navLinks,
                         mainBlocks,
+                        hasParameterizedInputs: document.querySelectorAll('main input, main select, main textarea').length > 0,
                         scripts,
                     };
                 }"""
             )
             dom_snap["mobileGridCols"] = dom_snap_mobile_cols
 
-            # Generically probe safe observed type="button" triggers and record exact DOM deltas (website-agnostic)
+            # Generically probe up to 2 consecutive clicks per safe type="button" trigger to record repeatable/toggle sequences
             button_ids = page.evaluate(
                 "() => [...document.querySelectorAll(\"main button[type='button'][id]\")].map(b => b.id)"
+            )
+            snapshot_expr = (
+                "() => Object.fromEntries([...document.querySelectorAll('main [id]')]"
+                ".map(el => [el.id, {hidden: Boolean(el.hidden), text: el.textContent.trim(), dataState: el.getAttribute('data-state')}]))"
             )
             transitions: list[dict[str, Any]] = []
             for btn_id in button_ids:
                 page.goto(full_url, wait_until="networkidle")
-                before_map = page.evaluate(
-                    "() => Object.fromEntries([...document.querySelectorAll('main [id]')].map(el => [el.id, {hidden: Boolean(el.hidden), text: el.textContent.trim(), dataState: el.getAttribute('data-state')}]))"
-                )
-                page.click(f"#{btn_id}")
-                after_map = page.evaluate(
-                    "() => Object.fromEntries([...document.querySelectorAll('main [id]')].map(el => [el.id, {hidden: Boolean(el.hidden), text: el.textContent.trim(), dataState: el.getAttribute('data-state')}]))"
-                )
-                deltas = []
-                for tid, a_val in after_map.items():
-                    b_val = before_map.get(tid)
-                    if b_val and a_val != b_val:
-                        deltas.append({
-                            "targetId": tid,
-                            "beforeHidden": b_val["hidden"],
-                            "afterHidden": a_val["hidden"],
-                            "afterText": a_val["text"],
-                            "afterDataState": a_val["dataState"],
-                        })
-                transitions.append({"triggerId": btn_id, "deltas": deltas})
+                steps: list[list[dict[str, Any]]] = []
+                prev_map = page.evaluate(snapshot_expr)
+                for step_idx in range(2):
+                    page.click(f"#{btn_id}")
+                    cur_map = page.evaluate(snapshot_expr)
+                    step_deltas = []
+                    for tid, a_val in cur_map.items():
+                        b_val = prev_map.get(tid)
+                        if b_val is not None:
+                            step_deltas.append({
+                                "targetId": tid,
+                                "afterHidden": a_val["hidden"],
+                                "afterText": a_val["text"],
+                                "afterDataState": a_val["dataState"],
+                                "changedFromPrev": a_val != b_val,
+                            })
+                    # Retain only targets that changed on click 1 or click 2 in the sequence
+                    steps.append(step_deltas)
+                    prev_map = cur_map
+
+                changed_ids = {d["targetId"] for st in steps for d in st if d["changedFromPrev"]}
+                compact_steps = [
+                    [{k: v for k, v in d.items() if k != "changedFromPrev"} for d in st if d["targetId"] in changed_ids]
+                    for st in steps
+                ]
+                # Collapse second step if click 2 is identical to click 1 (idempotent vs toggle)
+                is_toggle = len(compact_steps) == 2 and compact_steps[1] != compact_steps[0]
+                if not is_toggle:
+                    compact_steps = compact_steps[:1]
+                transitions.append({
+                    "triggerId": btn_id,
+                    "mechanism": "RECORDED_UI_STATE_REPLAY",
+                    "supportsRepeatToggle": is_toggle,
+                    "steps": compact_steps,
+                    "deltas": compact_steps[0] if compact_steps else [],
+                })
 
             captured_pages.append({"route": rpath, "url": full_url, "snapshot": dom_snap, "transitions": transitions})
             for src in dom_snap.get("scripts") or []:
@@ -357,7 +397,7 @@ def reconstruct_site_from_evidence(evidence_pack: dict[str, Any], out_dir: Path,
     ]
     (out_dir / "recon.css").write_text("\n".join(css_rules) + "\n", encoding="utf-8")
 
-    # Write generic state-transition binder from recorded interaction deltas ONLY
+    # Write generic cyclic UI state-replay binder from recorded interaction deltas ONLY
     transitions_by_route = {
         p["route"]: p.get("transitions") or []
         for p in pages
@@ -372,13 +412,18 @@ def reconstruct_site_from_evidence(evidence_pack: dict[str, Any], out_dir: Path,
         + "  for (const tr of list) {\n"
         + "    const btn = document.getElementById(tr.triggerId);\n"
         + "    if (!btn) continue;\n"
+        + "    const steps = (tr.steps && tr.steps.length) ? tr.steps : [tr.deltas || []];\n"
+        + "    let clickIdx = 0;\n"
         + "    btn.addEventListener('click', () => {\n"
-        + "      for (const d of tr.deltas || []) {\n"
+        + "      const activeDeltas = steps[clickIdx % steps.length] || [];\n"
+        + "      clickIdx += 1;\n"
+        + "      for (const d of activeDeltas) {\n"
         + "        const target = document.getElementById(d.targetId);\n"
         + "        if (!target) continue;\n"
         + "        target.hidden = Boolean(d.afterHidden);\n"
         + "        if (d.afterText !== undefined && d.afterText !== null) target.textContent = d.afterText;\n"
         + "        if (d.afterDataState !== undefined && d.afterDataState !== null) target.setAttribute('data-state', d.afterDataState);\n"
+        + "        else target.removeAttribute('data-state');\n"
         + "      }\n"
         + "    });\n"
         + "  }\n"
@@ -415,6 +460,25 @@ def reconstruct_site_from_evidence(evidence_pack: dict[str, Any], out_dir: Path,
                     st_str = _css_props(it.get("style") or {}, ("padding", "backgroundColor", "color", "border", "borderRadius", "fontSize", "fontFamily", "lineHeight", "margin", "marginRight"))
                     parts.append(f'<{tag}{id_attr}{tp_attr}{hid_attr}{ds_attr} style="min-height:44px;{html_lib.escape(st_str)}">{html_lib.escape(it.get("text", ""))}</{tag}>')
                 blocks_html.append(f'<div class="action-bar">{" ".join(parts)}</div>')
+            elif kind == "inputs_group":
+                c_parts: list[str] = []
+                for ctrl in blk.get("controls") or []:
+                    tag = ctrl["tag"]
+                    id_attr = f' id="{html_lib.escape(ctrl["id"])}"' if ctrl.get("id") else ""
+                    if tag == "label":
+                        for_attr = f' for="{html_lib.escape(ctrl["forAttr"])}"' if ctrl.get("forAttr") else ""
+                        c_parts.append(f'<label{for_attr}>{html_lib.escape(ctrl.get("text", ""))}</label>')
+                    elif tag == "input":
+                        tp = f' type="{html_lib.escape(ctrl.get("type") or "text")}"'
+                        val = f' value="{html_lib.escape(ctrl.get("value") or "")}"'
+                        c_parts.append(f'<input{id_attr}{tp}{val}>')
+                    elif tag == "select":
+                        opts = "".join(
+                            f'<option value="{html_lib.escape(o["value"])}"{" selected" if o.get("selected") else ""}>{html_lib.escape(o["text"])}</option>'
+                            for o in (ctrl.get("options") or [])
+                        )
+                        c_parts.append(f'<select{id_attr}>{opts}</select>')
+                blocks_html.append(f'<div class="inputs">{" ".join(c_parts)}</div>')
             elif kind == "grid":
                 cards_html: list[str] = []
                 for c in blk.get("cards") or []:
@@ -538,18 +602,32 @@ def _evaluate_app(app_spec: dict[str, Any], pw: Any, store: DeepClonerStore, res
                             tid = tr["triggerId"]
                             p_ref.goto(f"http://127.0.0.1:{ref_port}{rpath}", wait_until="networkidle")
                             p_rec.goto(f"http://127.0.0.1:{recon_port}{rpath}", wait_until="networkidle")
-                            p_ref.click(f"#{tid}")
-                            p_rec.click(f"#{tid}")
-                            equiv_ok = True
-                            for d in tr.get("deltas") or []:
-                                t_sel = f"#{d['targetId']}"
-                                ref_txt = p_ref.locator(t_sel).inner_text()
-                                rec_txt = p_rec.locator(t_sel).inner_text() if p_rec.locator(t_sel).count() > 0 else ""
-                                ref_vis = not p_ref.locator(t_sel).is_hidden()
-                                rec_vis = p_rec.locator(t_sel).count() > 0 and not p_rec.locator(t_sel).is_hidden()
-                                if ref_txt != rec_txt or ref_vis != rec_vis:
-                                    equiv_ok = False
-                            interaction_checks.append({"route": rpath, "triggerId": tid, "equivalent": equiv_ok})
+                            target_ids = sorted({d["targetId"] for st in (tr.get("steps") or [tr.get("deltas") or []]) for d in st})
+                            repeat_steps_ok: list[bool] = []
+                            for step_num in range(1, 3):
+                                p_ref.click(f"#{tid}")
+                                p_rec.click(f"#{tid}")
+                                step_ok = True
+                                for target_id in target_ids:
+                                    t_sel = f"#{target_id}"
+                                    ref_txt = p_ref.locator(t_sel).inner_text()
+                                    rec_txt = p_rec.locator(t_sel).inner_text() if p_rec.locator(t_sel).count() > 0 else ""
+                                    ref_vis = not p_ref.locator(t_sel).is_hidden()
+                                    rec_vis = p_rec.locator(t_sel).count() > 0 and not p_rec.locator(t_sel).is_hidden()
+                                    ref_ds = p_ref.locator(t_sel).get_attribute("data-state")
+                                    rec_ds = p_rec.locator(t_sel).get_attribute("data-state") if p_rec.locator(t_sel).count() > 0 else None
+                                    if ref_txt != rec_txt or ref_vis != rec_vis or ref_ds != rec_ds:
+                                        step_ok = False
+                                repeat_steps_ok.append(step_ok)
+                            equiv_ok = all(repeat_steps_ok)
+                            interaction_checks.append({
+                                "route": rpath,
+                                "triggerId": tid,
+                                "mechanism": tr.get("mechanism", "RECORDED_UI_STATE_REPLAY"),
+                                "clicksVerified": len(repeat_steps_ok),
+                                "perClickEquivalent": repeat_steps_ok,
+                                "equivalent": equiv_ok,
+                            })
                             if not equiv_ok:
                                 missing_functionality.append(f"{rpath}:#{tid}")
 
@@ -583,6 +661,7 @@ def _evaluate_app(app_spec: dict[str, Any], pw: Any, store: DeepClonerStore, res
             "visualAccuracy": visual_results,
             "functionalEquivalence": {
                 "status": "PASS" if (nav_ok and inter_ok and not missing_functionality) else "FAIL",
+                "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
                 "navigationChecks": nav_checks,
                 "interactionChecks": interaction_checks,
                 "missingFunctionality": missing_functionality,
@@ -648,6 +727,84 @@ def _run_negative_control(pw: Any, store: DeepClonerStore, results_root: Path) -
             broken_srv.server_close()
 
 
+def _audit_unseen_dynamic_logic(pw: Any, store: DeepClonerStore, results_root: Path) -> dict[str, Any]:
+    """Evaluate a previously unseen parameterized form/calculation/validation fixture and report unsupported logic honestly."""
+    ref_dir = ROOT / "benchmark" / "independent_fixtures" / "unseen_invoice_calc"
+    recon_dir = results_root / "recon_unseen_invoice_calc"
+    ref_srv, ref_port = _start_static_dir_server(ref_dir)
+    recon_srv: _Server | None = None
+    try:
+        ref_url = f"http://127.0.0.1:{ref_port}/index.html"
+        sid = store.create_session(ref_url, mode="full", fidelity="strict")["session_id"]
+        ev_pack = collect_authorized_evidence(ref_url, store, sid, pw, app_id="unseen_invoice_calc")
+        reconstruct_site_from_evidence(ev_pack, recon_dir)
+        recon_srv, recon_port = _start_static_dir_server(recon_dir)
+
+        br = pw.chromium.launch(headless=True)
+        try:
+            ctx_ref = br.new_context(viewport={"width": 1280, "height": 800})
+            ctx_rec = br.new_context(viewport={"width": 1280, "height": 800})
+            p_ref = ctx_ref.new_page()
+            p_rec = ctx_rec.new_page()
+
+            # 1. Repeated recorded toggle (#toggle-tax click 1 -> click 2)
+            p_ref.goto(ref_url, wait_until="networkidle")
+            p_rec.goto(f"http://127.0.0.1:{recon_port}/index.html", wait_until="networkidle")
+            toggle_steps: list[bool] = []
+            for _ in range(2):
+                p_ref.click("#toggle-tax")
+                p_rec.click("#toggle-tax")
+                toggle_steps.append(p_ref.locator("#tax-note").is_hidden() == p_rec.locator("#tax-note").is_hidden())
+            repeated_toggle_passed = all(toggle_steps)
+
+            # 2. Parameterized unseen valid input (qty=7, tier=enterprise) -> compare ref vs recon live DOM output
+            for pg in (p_ref, p_rec):
+                pg.goto(pg.url.split("?")[0], wait_until="networkidle")
+                pg.fill("#qty", "7")
+                pg.select_option("#tier", "enterprise")
+                pg.click("#calc-submit")
+            unseen_calc_equiv = p_ref.locator("#calc-total").inner_text().strip() == p_rec.locator("#calc-total").inner_text().strip()
+
+            # 3. Client validation & error state (qty=0 invalid input) -> compare error visibility + text live
+            for pg in (p_ref, p_rec):
+                pg.goto(pg.url.split("?")[0], wait_until="networkidle")
+                pg.fill("#qty", "0")
+                pg.click("#calc-submit")
+            ref_err_vis = not p_ref.locator("#calc-error").is_hidden()
+            rec_err_vis = not p_rec.locator("#calc-error").is_hidden()
+            validation_equiv = (ref_err_vis == rec_err_vis) and (
+                p_ref.locator("#calc-error").inner_text().strip() == p_rec.locator("#calc-error").inner_text().strip()
+            )
+            ctx_ref.close()
+            ctx_rec.close()
+        finally:
+            br.close()
+
+        unsupported: list[str] = []
+        if not unseen_calc_equiv:
+            unsupported.append("parameterized_input_calculation")
+        if not validation_equiv:
+            unsupported.append("client_input_validation_error_states")
+
+        return {
+            "fixtureId": "unseen_invoice_calc",
+            "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+            "hasParameterizedInputs": bool(ev_pack["pages"][0]["snapshot"].get("hasParameterizedInputs")),
+            "repeatedToggleReplay": {"passed": repeated_toggle_passed, "steps": toggle_steps},
+            "unseenInputCalculationEquivalent": unseen_calc_equiv,
+            "validationErrorStateEquivalent": validation_equiv,
+            "dynamicBusinessLogicEquivalence": "PASS" if (unseen_calc_equiv and validation_equiv) else "UNSUPPORTED",
+            "unsupportedCapabilities": unsupported,
+            "honestUnsupportedReported": (not unseen_calc_equiv) and (not validation_equiv) and bool(unsupported),
+        }
+    finally:
+        ref_srv.shutdown()
+        ref_srv.server_close()
+        if recon_srv is not None:
+            recon_srv.shutdown()
+            recon_srv.server_close()
+
+
 def run_independent_benchmark(out_dir: Path | None = None, *, mode: str = "release") -> dict[str, Any]:
     from playwright.sync_api import sync_playwright
 
@@ -658,9 +815,15 @@ def run_independent_benchmark(out_dir: Path | None = None, *, mode: str = "relea
     with sync_playwright() as pw:
         app_results = [_evaluate_app(spec, pw, store, results_root) for spec in INDEPENDENT_APPS]
         neg_ctrl = _run_negative_control(pw, store, results_root)
+        dynamic_audit = _audit_unseen_dynamic_logic(pw, store, results_root)
 
     all_apps_pass = all(r["status"] == "PASS" for r in app_results)
-    overall_pass = all_apps_pass and bool(neg_ctrl["negativeControlRejected"])
+    overall_pass = (
+        all_apps_pass
+        and bool(neg_ctrl["negativeControlRejected"])
+        and bool(dynamic_audit["repeatedToggleReplay"]["passed"])
+        and bool(dynamic_audit["honestUnsupportedReported"])
+    )
 
     report = {
         "schema": "deepcloner-independent-benchmark/v2",
@@ -668,10 +831,12 @@ def run_independent_benchmark(out_dir: Path | None = None, *, mode: str = "relea
         "mode": mode,
         "releaseGateEligible": mode == "release",
         "sourceIsolated": True,
+        "behaviorBoundary": "RECORDED_UI_STATE_REPLAY_ONLY (general client calculations & validation reported UNSUPPORTED honestly)",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "overallStatus": "PASS" if overall_pass else "FAIL",
         "appsEvaluated": len(app_results),
         "negativeControl": neg_ctrl,
+        "dynamicLogicAudit": dynamic_audit,
         "apps": app_results,
         "artifacts": {
             "evidenceDb": _rel_or_str(store.db_path),

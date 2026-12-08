@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apex Billing Estimator</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="inv-header">
+    <strong class="brand-name">ApexBilling</strong>
+    <nav class="main-nav">
+      <a href="/index.html">Estimator</a>
+    </nav>
+  </header>
+  <main class="inv-main">
+    <h1>Seat & Invoice Calculator</h1>
+    <p>Configure seats and tier to compute monthly billing.</p>
+    <div class="inputs">
+      <label for="qty">Seats</label>
+      <input id="qty" type="number" value="2" min="0" step="1">
+      <label for="tier">Tier</label>
+      <select id="tier">
+        <option value="standard" selected>Standard ($25)</option>
+        <option value="enterprise">Enterprise ($60)</option>
+      </select>
+    </div>
+    <div class="action-bar">
+      <button id="calc-submit" class="btn-calc" type="button">Calculate</button>
+      <button id="toggle-tax" class="btn-calc" type="button">Toggle Tax Note</button>
+    </div>
+    <p id="calc-error" class="err-text" hidden></p>
+    <p id="calc-total" data-state="ready">Total: $50</p>
+    <p id="tax-note" hidden>Estimated regional VAT applied at checkout.</p>
+  </main>
+  <script type="module" src="/calc.js"></script>
+</body>
+</html>

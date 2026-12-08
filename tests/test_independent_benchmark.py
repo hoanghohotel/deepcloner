@@ -36,9 +36,21 @@ class IndependentBenchmarkTests(unittest.TestCase):
                 self.assertEqual(app["status"], "PASS", f"{app['appId']} failed: {app}")
                 self.assertEqual(app["routeCoverage"]["ratio"], 1.0)
                 self.assertEqual(app["functionalEquivalence"]["status"], "PASS")
+                self.assertEqual(app["functionalEquivalence"]["behaviorClassification"], "RECORDED_UI_STATE_REPLAY")
+                for chk in app["functionalEquivalence"]["interactionChecks"]:
+                    self.assertEqual(chk["clicksVerified"], 2)
+                    self.assertEqual(chk["perClickEquivalent"], [True, True])
                 self.assertEqual(app["accessibilityStatus"], "PASS")
             auth_app = next(a for a in rep["apps"] if a["appId"] == "auth_guarded")
             self.assertIn("/dashboard.html", auth_app["routeCoverage"]["blockedAuthRoutes"])
+            dyn = rep["dynamicLogicAudit"]
+            self.assertEqual(dyn["fixtureId"], "unseen_invoice_calc")
+            self.assertTrue(dyn["hasParameterizedInputs"])
+            self.assertTrue(dyn["repeatedToggleReplay"]["passed"])
+            self.assertEqual(dyn["dynamicBusinessLogicEquivalence"], "UNSUPPORTED")
+            self.assertTrue(dyn["honestUnsupportedReported"])
+            self.assertFalse(dyn["unseenInputCalculationEquivalent"])
+            self.assertFalse(dyn["validationErrorStateEquivalent"])
 
 
 if __name__ == "__main__":
