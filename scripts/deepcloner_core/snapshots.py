@@ -46,31 +46,56 @@ def _compute_snapshot_digest(snapshot: dict[str, Any]) -> str:
     return sha256_json(core)
 
 
-def _index_evidence_by_kind_ref(snapshot: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
-    idx: dict[tuple[str, str], dict[str, Any]] = {}
+def _index_evidence_records(snapshot: dict[str, Any]) -> dict[tuple[Any, ...], dict[str, Any]]:
+    """Index every evidence record deterministically without collapsing duplicate (kind, targetRef) entries."""
+    idx: dict[tuple[Any, ...], dict[str, Any]] = {}
+    counts: dict[tuple[Any, ...], int] = {}
     for item in snapshot.get("evidence", []):
-        key = (str(item.get("kind", "")), str(item.get("targetRef", "")))
-        idx[key] = item
+        eid = str(item.get("evidenceId") or "").strip()
+        kind = str(item.get("kind", ""))
+        target_ref = str(item.get("targetRef", ""))
+        payload_sha = str(item.get("payloadSha256") or "")
+        base_key: tuple[Any, ...] = ("id", eid) if eid else ("anon", kind, target_ref, payload_sha)
+        occ = counts.get(base_key, 0)
+        counts[base_key] = occ + 1
+        idx[(base_key, occ)] = item
     return idx
+
+
+def _evidence_sort_key(item: dict[str, Any]) -> tuple[str, str, str, str]:
+    return (
+        str(item.get("kind", "")),
+        str(item.get("targetRef", "")),
+        str(item.get("evidenceId") or ""),
+        str(item.get("payloadSha256") or ""),
+    )
 
 
 def compare_snapshots(base_snapshot: dict[str, Any], target_snapshot: dict[str, Any]) -> dict[str, Any]:
     """Compare two sealed or imported snapshots across evidence items, graph edges, and stage statuses."""
-    base_idx = _index_evidence_by_kind_ref(base_snapshot)
-    target_idx = _index_evidence_by_kind_ref(target_snapshot)
+    base_idx = _index_evidence_records(base_snapshot)
+    target_idx = _index_evidence_records(target_snapshot)
 
-    added = [target_idx[k] for k in sorted(target_idx.keys() - base_idx.keys())]
-    removed = [base_idx[k] for k in sorted(base_idx.keys() - target_idx.keys())]
+    added = sorted((target_idx[k] for k in (target_idx.keys() - base_idx.keys())), key=_evidence_sort_key)
+    removed = sorted((base_idx[k] for k in (base_idx.keys() - target_idx.keys())), key=_evidence_sort_key)
     changed: list[dict[str, Any]] = []
     unchanged_count = 0
 
     for key in sorted(base_idx.keys() & target_idx.keys()):
         b_item = base_idx[key]
         t_item = target_idx[key]
-        if b_item.get("payloadSha256") != t_item.get("payloadSha256") or b_item.get("verificationStatus") != t_item.get("verificationStatus"):
+        if (
+            b_item.get("payloadSha256") != t_item.get("payloadSha256")
+            or b_item.get("verificationStatus") != t_item.get("verificationStatus")
+            or b_item.get("kind") != t_item.get("kind")
+            or b_item.get("targetRef") != t_item.get("targetRef")
+        ):
             changed.append({
-                "kind": key[0],
-                "targetRef": key[1],
+                "evidenceId": t_item.get("evidenceId") or b_item.get("evidenceId"),
+                "kind": str(t_item.get("kind", "")),
+                "targetRef": str(t_item.get("targetRef", "")),
+                "beforeKind": str(b_item.get("kind", "")),
+                "beforeTargetRef": str(b_item.get("targetRef", "")),
                 "beforeSha256": b_item.get("payloadSha256"),
                 "afterSha256": t_item.get("payloadSha256"),
                 "beforeStatus": b_item.get("verificationStatus"),
@@ -79,6 +104,8 @@ def compare_snapshots(base_snapshot: dict[str, Any], target_snapshot: dict[str, 
             })
         else:
             unchanged_count += 1
+
+    changed.sort(key=_evidence_sort_key)
 
     base_edges = {(e["from"], e["relation"], e["to"]) for e in base_snapshot.get("edges", [])}
     target_edges = {(e["from"], e["relation"], e["to"]) for e in target_snapshot.get("edges", [])}
@@ -95,8 +122,24 @@ def compare_snapshots(base_snapshot: dict[str, Any], target_snapshot: dict[str, 
             "changed": len(changed),
             "unchanged": unchanged_count,
         },
-        "addedEvidence": [{"kind": e["kind"], "targetRef": e["targetRef"], "evidenceId": e["evidenceId"]} for e in added],
-        "removedEvidence": [{"kind": e["kind"], "targetRef": e["targetRef"], "evidenceId": e["evidenceId"]} for e in removed],
+        "addedEvidence": [
+            {
+                "kind": e.get("kind", ""),
+                "targetRef": e.get("targetRef", ""),
+                "evidenceId": e.get("evidenceId"),
+                "payloadSha256": e.get("payloadSha256"),
+            }
+            for e in added
+        ],
+        "removedEvidence": [
+            {
+                "kind": e.get("kind", ""),
+                "targetRef": e.get("targetRef", ""),
+                "evidenceId": e.get("evidenceId"),
+                "payloadSha256": e.get("payloadSha256"),
+            }
+            for e in removed
+        ],
         "changedEvidence": changed,
         "graphDelta": {
             "addedEdges": sorted(list(target_edges - base_edges)),

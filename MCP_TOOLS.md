@@ -1,6 +1,6 @@
 # DeepCloner MCP Tools & Shared Contract Reference
 
-- **Catalog Digest (SHA-256)**: `0509267efd376550851e3d51345f925ddac3b4c981cb8b6ab75f1599d3c255b6`
+- **Catalog Digest (SHA-256)**: `b1367062b8d33e3c45546af33e81222ee31649948b90ad2960aab744b225718a`
 - **Total Contracts**: `14`
 - **Hot Startup Tools (`profile=hot-cold`)**: `5` (`assess_access, discover_tools, inspect_evidence_view, inspect_session, search_evidence`)
 - **Default Transport**: Local `stdio` JSON-RPC 2.0 (`python scripts/mcp_server.py` or `python scripts/deepcloner_cli.py mcp-serve`)
@@ -94,7 +94,7 @@ Perform zero-execution static AST/module/component/event/network analysis on Jav
 
 - **Family**: `analysis`
 - **Required Inputs**: `session_id`
-- **Input Properties**: `byte_budget, detail, files, session_id, source_dir, use_rea_provider`
+- **Input Properties**: `byte_budget, detail, files, max_bytes_per_file, max_files, semantic_analysis, session_id, source_dir, use_fallback, use_rea_provider`
 
 ### `inspect_network` (`cli: inspect-network`)
 

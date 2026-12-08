@@ -264,6 +264,83 @@ class JsAstAndReaProviderTests(unittest.TestCase):
         }
         self.assertEqual(equivalence_verifier.verify_functional_equivalence(orig, good_recon)["status"], "PASS")
 
+    def test_analyze_javascript_cache_invalidation_for_dir_options_and_rea(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            app_dir = ws / "app"
+            app_dir.mkdir(parents=True)
+            entry_file = app_dir / "index.js"
+            entry_file.write_text("export function alpha() { return 1; }\n", encoding="utf-8")
+
+            disp = ToolDispatcher(ws)
+            sid = disp.dispatch("inspect_session", {"action": "create", "target_url": "https://cache.example.invalid/"})["session"]["session_id"]
+
+            # 1. First native run is a cache miss; identical second call is a cache hit
+            r1 = disp.dispatch("analyze_javascript", {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": False})
+            self.assertFalse(r1["cacheHit"])
+            r2 = disp.dispatch("analyze_javascript", {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": False})
+            self.assertTrue(r2["cacheHit"])
+
+            # 2. Modifying a file inside source_dir must invalidate cache
+            entry_file.write_text("export function alpha() { return 2; }\n", encoding="utf-8")
+            r3 = disp.dispatch("analyze_javascript", {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": False})
+            self.assertFalse(r3["cacheHit"])
+
+            # Adding a new file inside source_dir must also invalidate cache
+            extra_file = app_dir / "extra.js"
+            extra_file.write_text("export const beta = 42;\n", encoding="utf-8")
+            r4 = disp.dispatch("analyze_javascript", {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": False})
+            self.assertFalse(r4["cacheHit"])
+
+            # Deleting a file from a fresh cached directory state must invalidate cache
+            ws_del = Path(td) / "ws_del"
+            app_del = ws_del / "app"
+            app_del.mkdir(parents=True)
+            (app_del / "main.js").write_text("export const main = 1;\n", encoding="utf-8")
+            to_remove = app_del / "temp.js"
+            to_remove.write_text("export const tmp = 2;\n", encoding="utf-8")
+            disp_del = ToolDispatcher(ws_del)
+            sid_del = disp_del.dispatch("inspect_session", {"action": "create", "target_url": "https://del.example.invalid/"})["session"]["session_id"]
+            self.assertFalse(disp_del.dispatch("analyze_javascript", {"session_id": sid_del, "source_dir": str(app_del), "use_rea_provider": False})["cacheHit"])
+            to_remove.unlink()
+            self.assertFalse(disp_del.dispatch("analyze_javascript", {"session_id": sid_del, "source_dir": str(app_del), "use_rea_provider": False})["cacheHit"])
+
+            # 3. Changing analysis options must invalidate cache
+            r5 = disp.dispatch(
+                "analyze_javascript",
+                {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": False, "use_fallback": True},
+            )
+            self.assertFalse(r5["cacheHit"])
+            self.assertEqual(r5["parserEngine"], "python_lexical_fallback")
+
+            # 4. Enabling use_rea_provider must NOT reuse native-only cached result (even on unchanged source_dir -> r3)
+            fake_rea = {
+                "status": "REA_LIVE_VERIFIED",
+                "used": True,
+                "fallback": False,
+                "providerStatus": "PASS",
+                "reaVersion": "7.0.0",
+                "normalizedEvidence": {
+                    "schema": "rea-js-app-normalized/v1",
+                    "counts": {"applicationNodes": 1, "applicationEdges": 0},
+                    "nodes": [{"id": "n1", "label": "index.js"}],
+                    "edges": [],
+                },
+            }
+            with mock.patch("rea_provider.enrich_javascript_with_rea", return_value=fake_rea) as m_rea:
+                r_rea_1 = disp.dispatch("analyze_javascript", {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": True})
+                self.assertFalse(r_rea_1["cacheHit"])
+                self.assertIsNotNone(r_rea_1["reaEvidenceId"])
+                self.assertEqual(m_rea.call_count, 1)
+
+                # Identical use_rea_provider=True call hits cache and still retains REA evidence
+                r_rea_2 = disp.dispatch("analyze_javascript", {"session_id": sid, "source_dir": str(app_dir), "use_rea_provider": True})
+                self.assertTrue(r_rea_2["cacheHit"])
+                self.assertIsNotNone(r_rea_2["reaEvidenceId"])
+                self.assertEqual(m_rea.call_count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -301,6 +301,132 @@ class UnifiedCoreTests(unittest.TestCase):
             self.assertEqual(diff["evidenceSummary"]["unchanged"], 1)
             self.assertEqual(diff["addedEvidence"][0]["targetRef"], "/pricing")
 
+    def test_snapshot_comparison_preserves_duplicate_kind_target_and_detects_all_deltas(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            store = DeepClonerStore(base / "store")
+            snaps = SnapshotManager(store)
+
+            # 1. Baseline with two distinct evidence items sharing the exact same (kind, targetRef)
+            s_base = store.create_session("https://app.example.com/")["session_id"]
+            ev_dup_1 = store.record_evidence(
+                s_base,
+                kind="route",
+                source="playwright_runtime",
+                target_ref="/home",
+                summary="Home SSR",
+                payload={"render": "ssr", "version": 1},
+            )
+            ev_dup_2 = store.record_evidence(
+                s_base,
+                kind="route",
+                source="dom_inspector",
+                target_ref="/home",
+                summary="Home Hydrated",
+                payload={"render": "hydrated", "version": 2},
+            )
+            ev_keep = store.record_evidence(
+                s_base,
+                kind="route",
+                source="dom_inspector",
+                target_ref="/mutable",
+                summary="Mutable item",
+                payload={"state": "initial"},
+                verification_status="INFERRED",
+                confidence=0.5,
+                evidence_id="ev-fixed-mutable",
+            )
+            snap_base = snaps.create_snapshot(s_base, label="base")
+            self.assertEqual(len(snap_base["evidence"]), 3)
+
+            # Identical self-comparison must preserve both duplicate (kind, targetRef) entries (never collapse to 2)
+            same_diff = compare_snapshots(snap_base, snap_base)
+            self.assertEqual(same_diff["evidenceSummary"], {"added": 0, "removed": 0, "changed": 0, "unchanged": 3})
+
+            # 2. Target session tests deletion, addition on same (kind, targetRef), replacement, and in-place payload/status change
+            snap_deleted_one = json.loads(json.dumps(snap_base))
+            snap_deleted_one["evidence"] = [e for e in snap_deleted_one["evidence"] if e["evidenceId"] != ev_dup_2["evidenceId"]]
+            del_diff = compare_snapshots(snap_base, snap_deleted_one)
+            self.assertEqual(del_diff["evidenceSummary"], {"added": 0, "removed": 1, "changed": 0, "unchanged": 2})
+            self.assertEqual(del_diff["removedEvidence"][0]["evidenceId"], ev_dup_2["evidenceId"])
+
+            # Replacement on the same (kind, targetRef): ev_dup_2 replaced by ev_dup_3 + ev_fixed-mutable payload changed
+            s_extra = store.create_session("https://app.example.com/")["session_id"]
+            ev_dup_3 = store.record_evidence(
+                s_extra,
+                kind="route",
+                source="dom_inspector",
+                target_ref="/home",
+                summary="Home Replaced",
+                payload={"render": "hydrated", "version": 3},
+            )
+            ev_changed = store.record_evidence(
+                s_extra,
+                kind="route",
+                source="dom_inspector",
+                target_ref="/mutable",
+                summary="Mutable item updated",
+                payload={"state": "updated"},
+                verification_status="VERIFIED",
+                confidence=0.95,
+                evidence_id="ev-fixed-mutable",
+            )
+            snap_next = json.loads(json.dumps(snap_deleted_one))
+            for item in snap_next["evidence"]:
+                if item["evidenceId"] == ev_keep["evidenceId"]:
+                    item["payloadSha256"] = ev_changed["payloadSha256"]
+                    item["verificationStatus"] = "VERIFIED"
+                    item["confidence"] = 0.95
+            snap_next["evidence"].append({
+                "evidenceId": ev_dup_3["evidenceId"],
+                "kind": "route",
+                "source": "dom_inspector",
+                "verificationStatus": "VERIFIED",
+                "confidence": 0.85,
+                "targetRef": "/home",
+                "summary": "Home Replaced",
+                "payloadSha256": ev_dup_3["payloadSha256"],
+                "provenance": {},
+                "createdAt": ev_dup_3["createdAt"],
+            })
+
+            rep_diff = compare_snapshots(snap_base, snap_next)
+            self.assertEqual(rep_diff["evidenceSummary"], {"added": 1, "removed": 1, "changed": 1, "unchanged": 1})
+            self.assertEqual(rep_diff["addedEvidence"][0]["evidenceId"], ev_dup_3["evidenceId"])
+            self.assertEqual(rep_diff["removedEvidence"][0]["evidenceId"], ev_dup_2["evidenceId"])
+            self.assertEqual(rep_diff["changedEvidence"][0]["evidenceId"], "ev-fixed-mutable")
+            self.assertNotEqual(rep_diff["changedEvidence"][0]["beforeSha256"], rep_diff["changedEvidence"][0]["afterSha256"])
+            self.assertEqual(rep_diff["changedEvidence"][0]["beforeStatus"], "INFERRED")
+            self.assertEqual(rep_diff["changedEvidence"][0]["afterStatus"], "VERIFIED")
+            self.assertEqual(rep_diff["changedEvidence"][0]["confidenceDelta"], 0.45)
+
+            # Pure addition of a 3rd item with the same (kind, targetRef)
+            s_add = store.create_session("https://app.example.com/")["session_id"]
+            ev_dup_add = store.record_evidence(
+                s_add,
+                kind="route",
+                source="dom_inspector",
+                target_ref="/home",
+                summary="Home Extra",
+                payload={"render": "extra", "version": 4},
+            )
+            snap_added = json.loads(json.dumps(snap_base))
+            snap_added["evidence"].append({
+                "evidenceId": ev_dup_add["evidenceId"],
+                "kind": "route",
+                "source": "dom_inspector",
+                "verificationStatus": "VERIFIED",
+                "confidence": 0.85,
+                "targetRef": "/home",
+                "summary": "Home Extra",
+                "payloadSha256": ev_dup_add["payloadSha256"],
+                "provenance": {},
+                "createdAt": ev_dup_add["createdAt"],
+            })
+            add_diff = compare_snapshots(snap_base, snap_added)
+            self.assertEqual(add_diff["evidenceSummary"], {"added": 1, "removed": 0, "changed": 0, "unchanged": 3})
+            self.assertEqual(add_diff["addedEvidence"][0]["evidenceId"], ev_dup_add["evidenceId"])
+
     def test_token_budget_summary_pagination_and_feature_scope(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             store = DeepClonerStore(td)

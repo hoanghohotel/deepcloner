@@ -1,7 +1,11 @@
 """Shared contract-backed execution dispatcher for DeepCloner CLI and MCP Server."""
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
+import os
+import shutil
 import sys
 import threading
 from pathlib import Path
@@ -32,7 +36,7 @@ from .contracts import (
 )
 from .errors import CancellationToken, DeepClonerError, ErrorTag
 from .snapshots import SnapshotManager, assert_no_symlink_components, compare_snapshots
-from .store import DeepClonerStore
+from .store import DeepClonerStore, sha256_json
 from .token_budget import DEFAULT_AGENT_BYTE_BUDGET, TokenBudgetManager
 from .workflow import WorkflowEngine
 
@@ -398,6 +402,52 @@ class ToolDispatcher:
         budgeted = self._deliver_budgeted(res, evidence_id=ev["evidenceId"], detail=args.get("detail", "auto"))
         return {"evidenceId": ev["evidenceId"], "designMode": mode, **budgeted}
 
+    @staticmethod
+    def _compute_js_source_digest(*, files: list[dict[str, Any]] | None, source_dir: str | None) -> str:
+        """Compute deterministic content digest for inline files or source_dir tree."""
+        if files:
+            normalized_files = []
+            for item in files:
+                p = str(item.get("path") or "inline.js").replace("\\", "/").lstrip("/")
+                content_bytes = str(item.get("content") or "").encode("utf-8")
+                normalized_files.append({
+                    "path": p,
+                    "size": len(content_bytes),
+                    "sha256": hashlib.sha256(content_bytes).hexdigest(),
+                })
+            return sha256_json({"mode": "inline", "files": normalized_files})
+
+        if not source_dir:
+            return sha256_json({"mode": "empty"})
+
+        root = Path(source_dir).resolve()
+        if not root.is_dir():
+            return sha256_json({"mode": "dir", "exists": False})
+
+        entries: list[dict[str, Any]] = []
+        skipped_dirs = {"node_modules", ".git", ".venv", "dist"}
+        for fp in sorted(root.rglob("*")):
+            if fp.is_symlink() or any(par.is_symlink() for par in fp.parents if par != root and root in par.parents):
+                entries.append({"path": fp.name, "kind": "symlink_rejected"})
+                continue
+            if not fp.is_file():
+                continue
+            resolved_fp = fp.resolve()
+            if not resolved_fp.is_relative_to(root):
+                entries.append({"path": fp.name, "kind": "outside_root_rejected"})
+                continue
+            rel = resolved_fp.relative_to(root).as_posix()
+            if any(part in skipped_dirs for part in Path(rel).parts):
+                continue
+            h = hashlib.sha256()
+            size = 0
+            with resolved_fp.open("rb") as fh:
+                for chunk in iter(lambda: fh.read(65536), b""):
+                    size += len(chunk)
+                    h.update(chunk)
+            entries.append({"path": rel, "kind": "file", "size": size, "sha256": h.hexdigest()})
+        return sha256_json({"mode": "dir", "exists": True, "entries": entries})
+
     def _handle_analyze_javascript(self, args: dict[str, Any]) -> dict[str, Any]:
         sid = args["session_id"]
         self.store.get_session(sid)
@@ -409,23 +459,64 @@ class ToolDispatcher:
         if not files and not source_dir:
             raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "Provide 'files' array or 'source_dir' path")
 
-        cache_input = {"files": files, "source_dir": source_dir}
+        use_rea = bool(args.get("use_rea_provider", False))
+        use_fallback = bool(args.get("use_fallback", False))
+        max_files = int(args.get("max_files", js_ast_engine.MAX_JS_FILES))
+        max_bytes_per_file = int(args.get("max_bytes_per_file", js_ast_engine.MAX_JS_BYTES_PER_FILE))
+        semantic_analysis = str(args.get("semantic_analysis") or "structure-only")
+        analysis_options = {
+            "schema": js_ast_engine.SCHEMA_JS_ANALYSIS,
+            "use_fallback": use_fallback,
+            "max_files": max_files,
+            "max_bytes_per_file": max_bytes_per_file,
+            "semantic_analysis": semantic_analysis,
+        }
+        source_digest = self._compute_js_source_digest(files=files, source_dir=source_dir)
+        cache_input: dict[str, Any] = {
+            "source_dir": source_dir,
+            "source_digest": source_digest,
+            "analysis_options": analysis_options,
+            "use_rea_provider": use_rea,
+        }
+        if use_rea:
+            cache_input["rea_bin"] = str(os.environ.get("REA_CLI_BIN") or shutil.which("rea") or "")
+
         cached = self.store.cache_get("analyze_javascript", cache_input)
         rea_res: dict[str, Any] | None = None
         ct = getattr(self._tls, "cancel_token", None)
         if cached is not None:
-            ast_res = cached
+            if isinstance(cached, dict) and cached.get("__cacheWrapper") == "analyze_javascript/v2":
+                ast_res = copy.deepcopy(cached["ast"])
+                rea_res = copy.deepcopy(cached.get("reaResult"))
+            else:
+                ast_res = copy.deepcopy(cached)
             cache_hit = True
         else:
             if ct is not None:
                 ct.report_progress(35, total=100, message="Running Babel AST parser")
-            ast_res = js_ast_engine.analyze_javascript_bundle(files=files, source_dir=source_dir, cancel_token=ct)
-            if args.get("use_rea_provider"):
+            ast_res = js_ast_engine.analyze_javascript_bundle(
+                files=files,
+                source_dir=source_dir,
+                max_files=max_files,
+                max_bytes_per_file=max_bytes_per_file,
+                use_fallback=use_fallback,
+                cancel_token=ct,
+            )
+            if use_rea:
                 if ct is not None:
                     ct.report_progress(70, total=100, message="Querying REA provider")
-                rea_res = rea_provider.enrich_javascript_with_rea(source_dir, cancel_token=ct)
+                rea_res = rea_provider.enrich_javascript_with_rea(
+                    source_dir,
+                    semantic_analysis=semantic_analysis,
+                    cancel_token=ct,
+                )
                 ast_res["reaProvider"] = {k: v for k, v in rea_res.items() if k != "normalizedEvidence"}
-            self.store.cache_put("analyze_javascript", cache_input, ast_res, session_id=sid)
+            self.store.cache_put(
+                "analyze_javascript",
+                cache_input,
+                {"__cacheWrapper": "analyze_javascript/v2", "ast": ast_res, "reaResult": rea_res},
+                session_id=sid,
+            )
             cache_hit = False
 
         rea_ev_id = None
