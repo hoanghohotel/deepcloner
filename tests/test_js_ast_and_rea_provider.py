@@ -341,6 +341,25 @@ class JsAstAndReaProviderTests(unittest.TestCase):
                 self.assertIsNotNone(r_rea_2["reaEvidenceId"])
                 self.assertEqual(m_rea.call_count, 1)
 
+    def test_babel_sfc_handles_closing_tag_whitespace(self) -> None:
+        res = js_ast_engine.analyze_javascript_bundle(
+            files=[
+                {
+                    "path": "src/Widget.vue",
+                    "content": (
+                        '<template><button @click="submitForm">Go</button></template>\n'
+                        '<script lang="ts">\n'
+                        'export function submitForm(count: number): number { return count + 1; }\n'
+                        '</script >\n'
+                    ),
+                }
+            ]
+        )
+        self.assertEqual(res["parserEngine"], "babel_ast")
+        self.assertTrue(res["astBacked"])
+        self.assertIn("submitForm", res["files"][0]["exports"])
+        self.assertTrue(any(ev["event"] == "click" for ev in res["files"][0]["events"]))
+
 
 if __name__ == "__main__":
     unittest.main()

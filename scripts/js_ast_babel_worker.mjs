@@ -31,22 +31,87 @@ try {
 
 const MAX_AST_NODES = 120000;
 
+function findTagOpenEnd(src, fromIdx) {
+  let quote = null;
+  for (let i = fromIdx; i < src.length; i += 1) {
+    const ch = src[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+    } else if (ch === '>') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function extractSfcTagBlocks(src, tagName) {
+  const blocks = [];
+  const lower = src.toLowerCase();
+  const openNeedle = `<${tagName}`;
+  const closeNeedle = `</${tagName}`;
+  let cursor = 0;
+  while (cursor < lower.length) {
+    const openIdx = lower.indexOf(openNeedle, cursor);
+    if (openIdx === -1) break;
+    const afterName = openIdx + openNeedle.length;
+    const nextCh = lower[afterName] || '';
+    if (nextCh && ![' ', '\t', '\r', '\n', '>', '/'].includes(nextCh)) {
+      cursor = afterName;
+      continue;
+    }
+    const openEnd = findTagOpenEnd(src, afterName);
+    if (openEnd === -1) break;
+    if (src[openEnd - 1] === '/') {
+      cursor = openEnd + 1;
+      continue;
+    }
+    const attrs = src.slice(afterName, openEnd);
+    let closeSearch = openEnd + 1;
+    let closeStart = -1;
+    let closeEnd = -1;
+    while (closeSearch < lower.length) {
+      const idx = lower.indexOf(closeNeedle, closeSearch);
+      if (idx === -1) break;
+      const afterClose = idx + closeNeedle.length;
+      const cCh = lower[afterClose] || '';
+      if (cCh && ![' ', '\t', '\r', '\n', '>'].includes(cCh)) {
+        closeSearch = afterClose;
+        continue;
+      }
+      const endGt = src.indexOf('>', afterClose);
+      if (endGt === -1) break;
+      closeStart = idx;
+      closeEnd = endGt;
+      break;
+    }
+    if (closeStart === -1) {
+      blocks.push({ attrs, inner: src.slice(openEnd + 1) });
+      break;
+    }
+    blocks.push({ attrs, inner: src.slice(openEnd + 1, closeStart) });
+    cursor = closeEnd + 1;
+  }
+  return blocks;
+}
+
 function extractSfcBlocks(relPath, content) {
   const lower = relPath.toLowerCase();
   if (!lower.endsWith('.vue') && !lower.endsWith('.svelte')) {
     return { code: content, templateEvents: [], sfcKind: null };
   }
   const scripts = [];
-  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-  let m;
   let isTs = false;
-  while ((m = scriptRe.exec(content)) !== null) {
-    if (/\blang\s*=\s*['"](?:ts|tsx)['"]/i.test(m[1])) isTs = true;
-    scripts.push(m[2]);
+  for (const blk of extractSfcTagBlocks(content, 'script')) {
+    if (/\blang\s*=\s*['"](?:ts|tsx)['"]/i.test(blk.attrs)) isTs = true;
+    scripts.push(blk.inner);
   }
   const templateEvents = [];
-  const tplMatch = content.match(/<template\b[^>]*>([\s\S]*?)<\/template>/i);
-  const templateSrc = tplMatch ? tplMatch[1] : content;
+  const tplBlocks = extractSfcTagBlocks(content, 'template');
+  const templateSrc = tplBlocks.length > 0 ? tplBlocks[0].inner : content;
   if (lower.endsWith('.vue')) {
     const vueEv = /(?:@|v-on:)([a-zA-Z0-9_:-]+)\s*=\s*['"]([^'"]+)['"]/g;
     let em;

@@ -1,9 +1,9 @@
 name: Independent QA
 on:
   push:
-    branches: ['qa/**']
+    branches: ['master', 'main', 'feature/**', 'feat/**']
   pull_request:
-    branches: ['feat/skill-intelligence-upgrade']
+    branches: ['master', 'main']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,9 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          node-version: '24'
+          node-version: '22'
+      - name: Install pinned Babel AST parser from lockfile
+        run: npm ci --ignore-scripts
       - run: python -m pip install Pillow==11.1.0 playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
       - name: Run functional and packaging checks
