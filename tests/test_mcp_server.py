@@ -402,6 +402,51 @@ class McpServerAndCliTests(unittest.TestCase):
                     proc.stdin.close()
                 proc.wait(timeout=5)
 
+    def test_mcp_crash_recovery_and_concurrent_tool_dispatch(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            srv_cmd = [sys.executable, str(ROOT / "scripts" / "mcp_server.py"), "--stdio", "--workspace", str(ws)]
+            p1 = subprocess.Popen(srv_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+            try:
+                _rpc(p1, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}})
+                sid = _rpc(p1, {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "create", "target_url": "https://crash.example.com/"}}})["result"]["structuredContent"]["session"]["session_id"]
+                jid = _rpc(p1, {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "job_create", "session_id": sid, "operation": "capture_browser"}}})["result"]["structuredContent"]["job"]["job_id"]
+                _rpc(p1, {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "job_progress", "session_id": sid, "job_id": jid, "progress_pct": 65, "progress_message": "mid-flight"}}})
+                # Abrupt process kill simulating crash without shutdown
+                p1.kill()
+                p1.wait(timeout=5)
+            finally:
+                if p1.poll() is None:
+                    p1.kill()
+
+            p2 = subprocess.Popen(srv_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+            try:
+                assert p2.stdin is not None and p2.stdout is not None
+                _rpc(p2, {"jsonrpc": "2.0", "id": 10, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}})
+                jobs_res = _rpc(p2, {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "jobs", "session_id": sid}}})["result"]["structuredContent"]
+                self.assertEqual(jobs_res["resumableJobs"][0]["job_id"], jid)
+                self.assertEqual(jobs_res["resumableJobs"][0]["progress_pct"], 65)
+
+                # Send two overlapping tools/call requests + ping back-to-back
+                p2.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 201, "method": "tools/call", "params": {"name": "analyze_javascript", "arguments": {"session_id": sid, "files": [{"path": "a.js", "content": "export const a = 1;"}]}}}) + "\n")
+                p2.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 202, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "list"}}}) + "\n")
+                p2.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 203, "method": "ping", "params": {}}) + "\n")
+                p2.stdin.flush()
+
+                seen: dict[int, dict] = {}
+                while len(seen) < 3:
+                    msg = json.loads(p2.stdout.readline())
+                    if "id" in msg:
+                        seen[int(msg["id"])] = msg
+                self.assertFalse(seen[201]["result"]["isError"])
+                self.assertFalse(seen[202]["result"]["isError"])
+                self.assertEqual(seen[203]["result"], {})
+                _rpc(p2, {"jsonrpc": "2.0", "id": 204, "method": "shutdown", "params": {}})
+            finally:
+                if p2.stdin and not p2.stdin.closed:
+                    p2.stdin.close()
+                p2.wait(timeout=5)
+
 
 if __name__ == "__main__":
     unittest.main()

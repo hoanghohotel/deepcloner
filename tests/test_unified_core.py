@@ -80,13 +80,15 @@ class UnifiedCoreTests(unittest.TestCase):
             self.assertEqual(ctx.exception.tag, ErrorTag.CANCELLED)
             self.assertEqual(store.get_job(job["job_id"])["status"], "CANCELLED")
 
-            # Incremental SHA-256 cache verification
+            # Incremental SHA-256 cache verification + invalidation on changed input
             key_input = {"url": "https://shop.example.com/", "depth": 2}
             self.assertIsNone(store.cache_get("discover_routes", key_input))
             store.cache_put("discover_routes", key_input, {"routes": ["/", "/cart"]}, session_id=sess["session_id"])
             hit = store.cache_get("discover_routes", key_input)
             self.assertEqual(hit, {"routes": ["/", "/cart"]})
             self.assertEqual(store.cache_stats()["totalHits"], 1)
+            changed_input = {"url": "https://shop.example.com/", "depth": 3}
+            self.assertIsNone(store.cache_get("discover_routes", changed_input))
 
     def test_workflow_state_machine_enforces_quality_gates_and_rejects_forged_evidence(self) -> None:
         import concurrent.futures

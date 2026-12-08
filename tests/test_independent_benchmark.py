@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,8 @@ class IndependentBenchmarkTests(unittest.TestCase):
         try:
             from playwright.sync_api import sync_playwright  # noqa: F401
         except Exception:
+            if os.environ.get("REQUIRE_PLAYWRIGHT") == "1":
+                self.fail("REQUIRE_PLAYWRIGHT=1 is set, but Playwright is not installed")
             self.skipTest("Playwright not installed")
 
         with tempfile.TemporaryDirectory() as td:
