@@ -162,7 +162,7 @@ python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale
 
 ## v2.0.0 — 统一内核、本地 MCP 服务器与深度 JS AST 分析
 
-DeepCloner v2.0.0 引入本地优先的 SQLite 内核 (`.deepcloner/core.sqlite`)、SHA-256 内容寻址工件存储、统一 CLI (`scripts/deepcloner_cli.py`)、纯标准库 `stdio` JSON-RPC 2.0 MCP 服务器 (`scripts/mcp_server.py`)、渐进式 `hot-cold` 工具发现 (`discover_tools`)、零执行静态 JavaScript AST / Source Map / 特性追踪引擎 (`scripts/js_ast_engine.py`)、可选 REA 提供方 (`scripts/rea_provider.py`)、快照对比和实测 Token 预算优化。
+DeepCloner v2.0.0 引入本地优先的 SQLite 内核 (`.deepcloner/core.sqlite`)、原子化 17 阶段证据门禁、SHA-256 内容寻址存储、统一 CLI (`scripts/deepcloner_cli.py`)、支持并发及 `notifications/cancelled` 子进程终止的 `stdio` JSON-RPC 2.0 MCP 服务器 (`scripts/mcp_server.py`)、`hot-cold` 工具按需发现 (`discover_tools`)、锁定 `@babel/parser@8.1.5` 的零执行 JS AST 引擎 (`scripts/js_ast_engine.py`)、防 DNS 重绑定与 Playwright SSRF 隔离、`rea-agents@7.0.0` 可选集成、多浏览器独立基准门禁 (`benchmark/independent_benchmark.py --mode release`) 及实测 Token 预算优化。
 
 ```bash
 # 一并安装 Skill 与项目级 MCP 配置
@@ -172,6 +172,7 @@ python universal_installer.py mcp-doctor --platform claude,codex,cursor,gemini -
 # 统一 CLI 与 Token 优化基准测试
 python scripts/deepcloner_cli.py mcp-doctor --profile hot-cold
 python benchmark/run_token_benchmark.py
+python benchmark/independent_benchmark.py --mode release
 ```
 
-另请参阅 [MCP_TOOLS.md](../MCP_TOOLS.md)、[ARCHITECTURE.md](../ARCHITECTURE.md)、[MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md) 与 [SECURITY_REPORT.md](../SECURITY_REPORT.md)。
+另请参阅 [MCP_TOOLS.md](../MCP_TOOLS.md)、[ARCHITECTURE.md](../ARCHITECTURE.md)、[MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md)、[SECURITY_REPORT.md](../SECURITY_REPORT.md) 与 [AUDIT_REMEDIATION.md](../AUDIT_REMEDIATION.md)。

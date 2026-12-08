@@ -79,15 +79,15 @@
     },
     {
       "scenario": "js_ast_30_modules_summary_vs_raw",
-      "rawBytes": 100766,
-      "optimizedBytes": 3450,
-      "byteReductionPercent": 96.58,
+      "rawBytes": 107730,
+      "optimizedBytes": 3550,
+      "byteReductionPercent": 96.7,
       "byteEstimatedTokens": {
         "measurementMethod": "byte_estimate_div3",
         "estimated": true,
-        "rawEstimatedTokens": 33589,
-        "optimizedEstimatedTokens": 1150,
-        "tokenReductionPercent": 96.58
+        "rawEstimatedTokens": 35910,
+        "optimizedEstimatedTokens": 1184,
+        "tokenReductionPercent": 96.7
       },
       "actualTokenizerTokens": {
         "tokenizerMethod": "NOT_AVAILABLE",
@@ -96,22 +96,22 @@
         "optimizedTokens": null,
         "tokenReductionPercent": null
       },
-      "rawEstimatedTokens": 33589,
-      "optimizedEstimatedTokens": 1150,
-      "tokenReductionPercent": 96.58,
+      "rawEstimatedTokens": 35910,
+      "optimizedEstimatedTokens": 1184,
+      "tokenReductionPercent": 96.7,
       "cacheHitOnRepeat": true
     },
     {
       "scenario": "mcp_catalog_hot_cold_vs_full",
-      "rawBytes": 12342,
-      "optimizedBytes": 4639,
-      "byteReductionPercent": 62.41,
+      "rawBytes": 12565,
+      "optimizedBytes": 4862,
+      "byteReductionPercent": 61.31,
       "byteEstimatedTokens": {
         "measurementMethod": "byte_estimate_div3",
         "estimated": true,
-        "rawEstimatedTokens": 4114,
-        "optimizedEstimatedTokens": 1547,
-        "tokenReductionPercent": 62.4
+        "rawEstimatedTokens": 4189,
+        "optimizedEstimatedTokens": 1621,
+        "tokenReductionPercent": 61.3
       },
       "actualTokenizerTokens": {
         "tokenizerMethod": "NOT_AVAILABLE",
@@ -120,9 +120,9 @@
         "optimizedTokens": null,
         "tokenReductionPercent": null
       },
-      "rawEstimatedTokens": 4114,
-      "optimizedEstimatedTokens": 1547,
-      "tokenReductionPercent": 62.4
+      "rawEstimatedTokens": 4189,
+      "optimizedEstimatedTokens": 1621,
+      "tokenReductionPercent": 61.3
     }
   ]
 }
