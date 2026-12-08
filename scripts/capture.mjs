@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { assertSafeOutboundUrl, installPlaywrightOutboundGuard, isLoopbackHostname } from './outbound_guard.mjs';
+import { assertSafeOutboundUrl, buildPinnedChromiumArgs, installPlaywrightOutboundGuard, isLoopbackHostname } from './outbound_guard.mjs';
 
 const args = process.argv.slice(2);
 const target = args.find(x => /^https?:\/\//i.test(x));
@@ -12,14 +12,14 @@ if (!target) { console.error('Usage: node capture.mjs https://example.com --out 
 const url = new URL(target);
 if (!['http:', 'https:'].includes(url.protocol)) process.exit(2);
 const allowLoopback = isLoopbackHostname(url.hostname);
-await assertSafeOutboundUrl(url.toString(), { allowLoopback });
+const pinnedTarget = await assertSafeOutboundUrl(url.toString(), { allowLoopback });
 const out = path.resolve(opt('--out', 'docs/deepcloner/captures'));
 const [width,height] = opt('--viewport', '1440x900').split('x').map(Number);
 if (![width,height].every(n=>Number.isInteger(n)&&n>=240&&n<=5000)) throw new Error('Invalid viewport');
 await mkdir(out,{recursive:true});
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true, args: buildPinnedChromiumArgs(pinnedTarget)});
 const context = await browser.newContext({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
-await installPlaywrightOutboundGuard(context, { allowLoopback });
+const blockedOutbound = await installPlaywrightOutboundGuard(context, { allowLoopback });
 const page = await context.newPage();
 const resources=[];
 page.on('response', r => {
@@ -56,7 +56,11 @@ try {
       scrollHeight:document.documentElement.scrollHeight
     };
   });
+  const peerViolations = blockedOutbound.filter(b => b.kind === 'actual_peer_ip_violation');
+  if (peerViolations.length > 0) {
+    throw new Error(`Blocked outbound peer IP violation: ${peerViolations[0].reason}`);
+  }
   await page.screenshot({path:path.join(out,'reference.png'),fullPage:true,animations:'disabled'});
-  await writeFile(path.join(out,'inventory.json'),JSON.stringify({target:url.origin+url.pathname,viewport:{width,height},observedAt:new Date().toISOString(),data,resources},null,2));
+  await writeFile(path.join(out,'inventory.json'),JSON.stringify({target:url.origin+url.pathname,viewport:{width,height},observedAt:new Date().toISOString(),blockedOutboundCount:blockedOutbound.length,blockedOutbound,data,resources},null,2));
   console.log(`Saved ${path.join(out,'reference.png')} and inventory.json`);
 } finally { await browser.close(); }

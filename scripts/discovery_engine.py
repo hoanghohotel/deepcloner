@@ -325,6 +325,109 @@ def validate_outbound_url(raw_url: str, *, allow_loopback: bool = False, resolve
     return ok, reason
 
 
+def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = False) -> list[dict[str, str]]:
+    """Attach HTTP, redirect, serviceworker, WebSocket, and actual peer-IP SSRF guards onto a Playwright context."""
+    import ipaddress
+    from urllib.parse import urljoin
+
+    blocked: list[dict[str, str]] = []
+
+    def _is_ip_blocked(ip_str: str) -> tuple[bool, str]:
+        ip_obj = ipaddress.ip_address(str(ip_str).split("%")[0])
+        if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+            ip_obj = ip_obj.ipv4_mapped
+        if ip_obj.is_link_local or str(ip_obj).startswith("169.254."):
+            return True, f"link_local:{ip_obj}"
+        if ip_obj.is_loopback:
+            return (not allow_loopback), f"loopback:{ip_obj}"
+        if isinstance(ip_obj, ipaddress.IPv4Address) and int(ipaddress.IPv4Address("100.64.0.0")) <= int(ip_obj) <= int(ipaddress.IPv4Address("100.127.255.255")):
+            return True, f"cgnat:{ip_obj}"
+        if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
+            return True, f"private_or_reserved:{ip_obj}"
+        return False, "ok"
+
+    def _check_route(route: Any) -> None:
+        req = route.request
+        r_url = req.url
+        if req.resource_type == "serviceworker":
+            blocked.append({"kind": "serviceworker", "url": r_url, "reason": "blocked_serviceworker"})
+            route.abort("blockedbyclient")
+            return
+        if r_url.lower().startswith(("data:", "blob:")):
+            route.continue_()
+            return
+        cur_url = r_url
+        last_status = 0
+        final_resp = None
+        try:
+            for hop in range(6):
+                ok, reason, _ = resolve_and_pin_url(cur_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=False)
+                if not ok:
+                    blocked.append({"kind": "http_request_or_redirect", "url": cur_url, "reason": reason})
+                    route.abort("blockedbyclient")
+                    return
+                fetch_kw: dict[str, Any] = {"url": cur_url, "max_redirects": 0}
+                if hop > 0 and last_status in (301, 302, 303):
+                    fetch_kw["method"] = "GET"
+                resp = route.fetch(**fetch_kw)
+                st = resp.status
+                loc = resp.headers.get("location")
+                if 300 <= st < 400 and loc:
+                    last_status = st
+                    cur_url = urljoin(cur_url, loc)
+                    resp.dispose()
+                    continue
+                final_resp = resp
+                break
+            if final_resp is None:
+                blocked.append({"kind": "redirect_limit", "url": cur_url, "reason": "too_many_redirects"})
+                route.abort("blockedbyclient")
+                return
+            route.fulfill(response=final_resp)
+        except Exception as exc:
+            blocked.append({"kind": "http_request_or_redirect", "url": cur_url, "reason": str(exc)})
+            try:
+                route.abort("blockedbyclient")
+            except Exception:
+                pass
+
+    context.route("**/*", _check_route)
+
+    if hasattr(context, "route_web_socket"):
+        def _check_ws(ws: Any) -> None:
+            ws_url = ws.url
+            ok, reason, _ = resolve_and_pin_url(ws_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=True)
+            if not ok:
+                blocked.append({"kind": "websocket", "url": ws_url, "reason": reason})
+                try:
+                    ws.close(code=1008, reason="ssrf_blocked")
+                except Exception:
+                    pass
+                return
+            ws.connect_to_server()
+
+        context.route_web_socket("**/*", _check_ws)
+
+    def _on_page(pg: Any) -> None:
+        def _on_resp(resp: Any) -> None:
+            try:
+                addr = resp.server_addr()
+            except Exception:
+                addr = None
+            if isinstance(addr, dict) and addr.get("ipAddress"):
+                try:
+                    bad, why = _is_ip_blocked(str(addr["ipAddress"]))
+                    if bad:
+                        blocked.append({"kind": "actual_peer_ip_violation", "url": resp.url, "reason": why})
+                except ValueError:
+                    pass
+
+        pg.on("response", _on_resp)
+
+    context.on("page", _on_page)
+    return blocked
+
+
 def _build_pinned_opener(pinned_ip: str, orig_host: str, orig_netloc: str) -> Any:
     """Build a non-redirecting urllib opener that connects strictly to `pinned_ip` without re-resolving DNS."""
     import http.client

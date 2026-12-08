@@ -237,6 +237,99 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                 disp.dispatch("capture_browser", {"session_id": sid, "capture_path": "../outside.json"})
             self.assertEqual(ctx2.exception.tag, ErrorTag.INTEGRITY_ERROR)
 
+    def test_live_browser_playwright_ssrf_redirects_websocket_and_service_worker_blocked(self) -> None:
+        try:
+            from playwright.sync_api import sync_playwright
+        except Exception:
+            self.skipTest("Playwright not installed")
+
+        import http.server
+        import socketserver
+        import subprocess
+        import threading
+
+        class _MockSsrfPageHandler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:  # noqa: N802
+                if self.path.startswith("/redir-meta"):
+                    self.send_response(302)
+                    self.send_header("Location", "http://169.254.169.254/latest/meta-data/")
+                    self.end_headers()
+                    return
+                if self.path.startswith("/sw.js"):
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/javascript")
+                    self.end_headers()
+                    self.wfile.write(b"self.addEventListener('fetch', () => {});")
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(
+                    b"<!doctype html><html><body><h1>SSRF Test</h1><script>"
+                    b"fetch('http://10.0.0.1/steal').catch(()=>{});"
+                    b"fetch('/redir-meta').catch(()=>{});"
+                    b"try{ new WebSocket('ws://192.168.1.99/ws'); }catch(e){}"
+                    b"if(navigator.serviceWorker){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }"
+                    b"</script></body></html>"
+                )
+
+            def log_message(self, format: str, *args) -> None:  # noqa: A002
+                return
+
+        class _Srv(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        srv = _Srv(("127.0.0.1", 0), _MockSsrfPageHandler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            # 1. Verify Python Playwright outbound guard (also used by access_assess.mjs Python fallback)
+            with sync_playwright() as pw:
+                br = pw.chromium.launch(headless=True)
+                try:
+                    ctx = br.new_context(service_workers="block")
+                    blocked = discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=True)
+                    pg = ctx.new_page()
+                    pg.goto(f"http://127.0.0.1:{srv.server_port}/", wait_until="networkidle")
+                    pg.wait_for_timeout(300)
+                    blocked_urls = " | ".join(b["url"] for b in blocked)
+                    self.assertIn("10.0.0.1", blocked_urls)
+                    self.assertIn("169.254.169.254", blocked_urls)
+                    if hasattr(ctx, "route_web_socket"):
+                        self.assertIn("192.168.1.99", blocked_urls)
+                    # Verify external peer IP check blocks loopback when allow_loopback=False
+                    ctx_ext = br.new_context(service_workers="block")
+                    blocked_ext = discovery_engine.install_playwright_outbound_guard(ctx_ext, allow_loopback=False)
+                    pg_ext = ctx_ext.new_page()
+                    with self.assertRaises(Exception):
+                        pg_ext.goto(f"http://127.0.0.1:{srv.server_port}/", timeout=5000)
+                    self.assertTrue(any("127.0.0.1" in b["url"] for b in blocked_ext))
+                finally:
+                    br.close()
+
+            # 2. Verify buildPinnedChromiumArgs creates --host-resolver-rules in Node outbound_guard.mjs
+            res = subprocess.run(
+                [
+                    "node",
+                    "--input-type=module",
+                    "-e",
+                    (
+                        "import { buildPinnedChromiumArgs } from './scripts/outbound_guard.mjs';"
+                        "const a = buildPinnedChromiumArgs({ hostname: 'example.com', pinnedAddress: '93.184.216.34' });"
+                        "if (a[0] !== '--host-resolver-rules=MAP example.com 93.184.216.34') throw new Error('Bad pinning arg');"
+                        "console.log('PIN_ARGS_OK');"
+                    ),
+                ],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("PIN_ARGS_OK", res.stdout)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

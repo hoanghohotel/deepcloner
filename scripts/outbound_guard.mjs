@@ -97,21 +97,103 @@ export async function assertSafeOutboundUrl(rawUrl, { allowLoopback = false, all
     const reason = isBlockedIpAddress(rec.address, { allowLoopback });
     if (reason) throw new Error(`Blocked DNS-resolved private/metadata IP (${reason}) for ${host}`);
   }
-  return { url: u, pinnedAddress: records[0].address };
+  return { url: u, pinnedAddress: records[0].address, hostname: host };
 }
 
-export async function installPlaywrightOutboundGuard(context, { allowLoopback = false } = {}) {
+export function buildPinnedChromiumArgs(pinned) {
+  if (!pinned || !pinned.hostname || !pinned.pinnedAddress) return [];
+  if (net.isIP(pinned.hostname) || pinned.hostname === 'localhost') return [];
+  return [`--host-resolver-rules=MAP ${pinned.hostname} ${pinned.pinnedAddress}`];
+}
+
+export async function installPlaywrightOutboundGuard(context, { allowLoopback = false, onBlocked = null } = {}) {
+  const blockedEvents = [];
+  const recordBlocked = (kind, urlStr, reason) => {
+    const entry = { kind, url: String(urlStr || ''), reason: String(reason || 'blocked') };
+    blockedEvents.push(entry);
+    if (typeof onBlocked === 'function') onBlocked(entry);
+  };
+
   await context.route('**/*', async (route) => {
-    const reqUrl = route.request().url();
+    const req = route.request();
+    const reqUrl = req.url();
+    if (req.resourceType() === 'serviceworker') {
+      recordBlocked('serviceworker', reqUrl, 'blocked_serviceworker');
+      await route.abort('blockedbyclient');
+      return;
+    }
     if (/^(data|blob):/i.test(reqUrl)) {
       await route.continue();
       return;
     }
     try {
-      await assertSafeOutboundUrl(reqUrl, { allowLoopback, allowWs: true });
-      await route.continue();
-    } catch {
+      let curUrl = reqUrl;
+      let curMethod = req.method();
+      let finalResp = null;
+      for (let hop = 0; hop < 6; hop += 1) {
+        await assertSafeOutboundUrl(curUrl, { allowLoopback, allowWs: false });
+        const fetchOpts = { url: curUrl, maxRedirects: 0 };
+        if (hop > 0 && [301, 302, 303].includes(lastStatus)) {
+          fetchOpts.method = 'GET';
+          fetchOpts.postData = '';
+        }
+        const resp = await route.fetch(fetchOpts);
+        const st = resp.status();
+        const hdrs = resp.headers();
+        const loc = hdrs?.location;
+        if (st >= 300 && st < 400 && loc) {
+          var lastStatus = st;
+          curUrl = new URL(loc, curUrl).toString();
+          await resp.dispose().catch(() => {});
+          continue;
+        }
+        finalResp = resp;
+        break;
+      }
+      if (!finalResp) {
+        recordBlocked('redirect_limit', curUrl, 'too_many_redirects');
+        await route.abort('blockedbyclient');
+        return;
+      }
+      await route.fulfill({ response: finalResp });
+    } catch (err) {
+      recordBlocked(req.isNavigationRequest() ? 'navigation_or_redirect' : 'http_request', reqUrl, err?.message || 'ssrf_blocked');
       await route.abort('blockedbyclient');
     }
   });
+
+  if (typeof context.routeWebSocket === 'function') {
+    await context.routeWebSocket('**/*', async (ws) => {
+      const wsUrl = ws.url();
+      try {
+        await assertSafeOutboundUrl(wsUrl, { allowLoopback, allowWs: true });
+        ws.connectToServer();
+      } catch (err) {
+        recordBlocked('websocket', wsUrl, err?.message || 'ssrf_blocked_ws');
+        try {
+          ws.close({ code: 1008, reason: 'ssrf_blocked' });
+        } catch {
+          // ignore close errors on unestablished socket
+        }
+      }
+    });
+  }
+
+  context.on('page', (pg) => {
+    pg.on('response', async (resp) => {
+      try {
+        const addr = await resp.serverAddr();
+        if (addr?.ipAddress) {
+          const reason = isBlockedIpAddress(addr.ipAddress, { allowLoopback });
+          if (reason) {
+            recordBlocked('actual_peer_ip_violation', resp.url(), `${addr.ipAddress} (${reason})`);
+          }
+        }
+      } catch {
+        // Ignore non-network (cached/data/aborted) responses
+      }
+    });
+  });
+
+  return blockedEvents;
 }
