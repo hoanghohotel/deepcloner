@@ -340,7 +340,15 @@ def _evaluate_archetype(spec: dict[str, Any], playwright_inst: Any, work_root: P
             )
             diag_sess = autonomous_qa.run_bounded_repair_cycle(
                 screen_results=[broken_diff],
-                layer_results={"unit": "PASS", "integration": "PASS", "e2e": "PASS", "responsive": "PASS", "visual": broken_diff["status"], "accessibility": "PASS", "performance": "PASS"},
+                layer_results={
+                    "unit": "NOT_TESTED",
+                    "integration": "NOT_TESTED",
+                    "e2e": "NOT_TESTED",
+                    "responsive": "NOT_TESTED",
+                    "visual": broken_diff["status"],
+                    "accessibility": "NOT_TESTED",
+                    "performance": "NOT_TESTED",
+                },
                 proposed_edits=[{"file": "recon_site/styles.css"}],
                 iteration=1,
                 max_iterations=3,
@@ -512,6 +520,8 @@ def run_benchmark_suite(out_dir: Path) -> dict[str, Any]:
 
     scorecard = {
         "schema": "deepcloner-benchmark-scorecard/v2",
+        "benchmarkKind": "synthetic_component_pipeline",
+        "sharedGeneratorWarning": "Synthetic component suite validates pipeline mechanics cleanly; see benchmark/independent_benchmark.py for strict source-isolated website reconstruction.",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "overallStatus": "PASS" if all_passed else "FAIL",
         "archetypeStatuses": per_archetype_pass,

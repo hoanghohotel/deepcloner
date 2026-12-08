@@ -8,6 +8,7 @@ Adapted from morluto/rea (`src/domain/agentResultBudget.ts`, `src/server/toolRes
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 from typing import Any
 
@@ -22,8 +23,27 @@ def canonical_json_bytes(value: Any) -> int:
 
 
 def estimate_json_tokens(value: Any) -> int:
+    """Conservative byte-based token estimate (bytes / 3). Not a BPE tokenizer count."""
     byte_len = canonical_json_bytes(value)
     return max(1, (byte_len + ESTIMATED_JSON_BYTES_PER_TOKEN - 1) // ESTIMATED_JSON_BYTES_PER_TOKEN)
+
+
+def measure_actual_tokens(value: Any) -> dict[str, Any]:
+    """Measure exact BPE token count with `tiktoken` (`cl100k_base`) when installed; otherwise report unavailable."""
+    raw_str = json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    if importlib.util.find_spec("tiktoken") is not None:
+        import tiktoken  # type: ignore
+        enc = tiktoken.get_encoding("cl100k_base")
+        return {
+            "actualTokenizerTokens": len(enc.encode(raw_str)),
+            "tokenizerMethod": "tiktoken_cl100k_base",
+            "estimated": False,
+        }
+    return {
+        "actualTokenizerTokens": None,
+        "tokenizerMethod": "NOT_AVAILABLE",
+        "estimated": True,
+    }
 
 
 def _summarize_item(item: Any, max_str: int = 160) -> Any:

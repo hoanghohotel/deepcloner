@@ -1,0 +1,117 @@
+{
+  "schema": "deepcloner-independent-benchmark/v1",
+  "benchmarkKind": "independent_evidence_only_reconstruction",
+  "sourceIsolated": true,
+  "generatedAt": "2026-12-08T09:29:22.464072+00:00",
+  "referenceFixture": "benchmark/independent_fixtures/portal/",
+  "evidenceId": "ev-4cadaade9716",
+  "jsAstParserEngine": {
+    "frameworks": [],
+    "functionCount": 3,
+    "callLinkCount": 7,
+    "componentCount": 0,
+    "eventBindingCount": 3,
+    "networkCallCount": 0,
+    "routeCount": 0,
+    "edgeCount": 13
+  },
+  "routeCoverage": {
+    "discovered": [
+      "/catalog.html",
+      "/index.html"
+    ],
+    "reconstructed": [
+      "/catalog.html",
+      "/index.html"
+    ],
+    "ratio": 1.0
+  },
+  "visualAccuracy": [
+    {
+      "route": "/catalog.html",
+      "diffPath": "benchmark/results/independent/artifacts/diff_catalog_html.png",
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "catalog_html",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.004,
+      "pixelMismatchRatio": 0.0747,
+      "ssim": 0.9957,
+      "perceptualSimilarity": 1.0,
+      "components": {},
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    },
+    {
+      "route": "/index.html",
+      "diffPath": "benchmark/results/independent/artifacts/diff_home.png",
+      "profile": "desktop-chromium",
+      "browserEngine": "chromium",
+      "state": "home",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "dpr": 1.0,
+      "meanNormalizedDiff": 0.0037,
+      "pixelMismatchRatio": 0.0741,
+      "ssim": 0.9981,
+      "perceptualSimilarity": 0.9688,
+      "components": {},
+      "thresholds": {
+        "maxMeanDiff": 0.05,
+        "maxPixelMismatch": 0.05,
+        "minSsim": 0.95
+      },
+      "status": "FAIL",
+      "reason": "visual_threshold_exceeded"
+    }
+  ],
+  "functionalEquivalence": {
+    "status": "FAIL",
+    "navigationChecks": [
+      {
+        "flow": "nav:/index.html->/catalog.html",
+        "passed": true
+      }
+    ],
+    "interactionChecks": [
+      {
+        "id": "toggle-summary",
+        "refObserved": true,
+        "reconObserved": false,
+        "equivalent": false
+      },
+      {
+        "id": "calc-quote",
+        "refObserved": "$228/mo",
+        "reconObserved": "",
+        "equivalent": false
+      }
+    ],
+    "passedChecks": 1,
+    "totalChecks": 3,
+    "missingFunctionality": [
+      "home:#toggle-summary reveal behavior (#audit-note DOM state) not recovered from static evidence alone",
+      "catalog:#calc-quote dynamic client calculation not recovered from static DOM/CSS alone"
+    ]
+  },
+  "accessibilityStatus": "PASS",
+  "artifacts": {
+    "evidenceDb": "benchmark/results/independent/.deepcloner/core.sqlite",
+    "reconstructedDir": "benchmark/results/independent/reconstructed_site",
+    "visualDiffs": [
+      "benchmark/results/independent/artifacts/diff_catalog_html.png",
+      "benchmark/results/independent/artifacts/diff_home.png"
+    ]
+  }
+}

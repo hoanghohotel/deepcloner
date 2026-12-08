@@ -1,6 +1,8 @@
 {
-  "schema": "deepcloner-token-benchmark/v1",
+  "schema": "deepcloner-token-benchmark/v2",
   "bytesPerTokenAssumption": 3,
+  "byteEstimateLabel": "Conservative byte-based heuristic (UTF-8 compact JSON bytes / 3)",
+  "tokenizerStatus": "NOT_AVAILABLE",
   "cacheStats": {
     "entries": 1,
     "totalHits": 1
@@ -9,41 +11,116 @@
     {
       "scenario": "large_dom_summary_vs_raw",
       "rawBytes": 79123,
-      "rawEstimatedTokens": 26375,
       "optimizedBytes": 1368,
+      "byteReductionPercent": 98.27,
+      "byteEstimatedTokens": {
+        "measurementMethod": "byte_estimate_div3",
+        "estimated": true,
+        "rawEstimatedTokens": 26375,
+        "optimizedEstimatedTokens": 456,
+        "tokenReductionPercent": 98.27
+      },
+      "actualTokenizerTokens": {
+        "tokenizerMethod": "NOT_AVAILABLE",
+        "estimated": true,
+        "rawTokens": null,
+        "optimizedTokens": null,
+        "tokenReductionPercent": null
+      },
+      "rawEstimatedTokens": 26375,
       "optimizedEstimatedTokens": 456,
       "tokenReductionPercent": 98.27
     },
     {
       "scenario": "large_dom_page_10_vs_raw",
       "rawBytes": 79123,
-      "rawEstimatedTokens": 26375,
       "optimizedBytes": 3664,
+      "byteReductionPercent": 95.37,
+      "byteEstimatedTokens": {
+        "measurementMethod": "byte_estimate_div3",
+        "estimated": true,
+        "rawEstimatedTokens": 26375,
+        "optimizedEstimatedTokens": 1222,
+        "tokenReductionPercent": 95.37
+      },
+      "actualTokenizerTokens": {
+        "tokenizerMethod": "NOT_AVAILABLE",
+        "estimated": true,
+        "rawTokens": null,
+        "optimizedTokens": null,
+        "tokenReductionPercent": null
+      },
+      "rawEstimatedTokens": 26375,
       "optimizedEstimatedTokens": 1222,
       "tokenReductionPercent": 95.37
     },
     {
       "scenario": "large_dom_feature_scoped_vs_raw",
       "rawBytes": 79123,
-      "rawEstimatedTokens": 26375,
       "optimizedBytes": 4377,
+      "byteReductionPercent": 94.47,
+      "byteEstimatedTokens": {
+        "measurementMethod": "byte_estimate_div3",
+        "estimated": true,
+        "rawEstimatedTokens": 26375,
+        "optimizedEstimatedTokens": 1459,
+        "tokenReductionPercent": 94.47
+      },
+      "actualTokenizerTokens": {
+        "tokenizerMethod": "NOT_AVAILABLE",
+        "estimated": true,
+        "rawTokens": null,
+        "optimizedTokens": null,
+        "tokenReductionPercent": null
+      },
+      "rawEstimatedTokens": 26375,
       "optimizedEstimatedTokens": 1459,
       "tokenReductionPercent": 94.47
     },
     {
       "scenario": "js_ast_30_modules_summary_vs_raw",
-      "rawBytes": 35980,
-      "rawEstimatedTokens": 11994,
-      "optimizedBytes": 3191,
-      "optimizedEstimatedTokens": 1064,
-      "tokenReductionPercent": 91.13,
+      "rawBytes": 100766,
+      "optimizedBytes": 3450,
+      "byteReductionPercent": 96.58,
+      "byteEstimatedTokens": {
+        "measurementMethod": "byte_estimate_div3",
+        "estimated": true,
+        "rawEstimatedTokens": 33589,
+        "optimizedEstimatedTokens": 1150,
+        "tokenReductionPercent": 96.58
+      },
+      "actualTokenizerTokens": {
+        "tokenizerMethod": "NOT_AVAILABLE",
+        "estimated": true,
+        "rawTokens": null,
+        "optimizedTokens": null,
+        "tokenReductionPercent": null
+      },
+      "rawEstimatedTokens": 33589,
+      "optimizedEstimatedTokens": 1150,
+      "tokenReductionPercent": 96.58,
       "cacheHitOnRepeat": true
     },
     {
       "scenario": "mcp_catalog_hot_cold_vs_full",
       "rawBytes": 12342,
-      "rawEstimatedTokens": 4114,
       "optimizedBytes": 4639,
+      "byteReductionPercent": 62.41,
+      "byteEstimatedTokens": {
+        "measurementMethod": "byte_estimate_div3",
+        "estimated": true,
+        "rawEstimatedTokens": 4114,
+        "optimizedEstimatedTokens": 1547,
+        "tokenReductionPercent": 62.4
+      },
+      "actualTokenizerTokens": {
+        "tokenizerMethod": "NOT_AVAILABLE",
+        "estimated": true,
+        "rawTokens": null,
+        "optimizedTokens": null,
+        "tokenReductionPercent": null
+      },
+      "rawEstimatedTokens": 4114,
       "optimizedEstimatedTokens": 1547,
       "tokenReductionPercent": 62.4
     }
