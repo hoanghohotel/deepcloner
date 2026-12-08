@@ -15,7 +15,12 @@ run() {
   if [ "$result" -ne 0 ]; then rc=1; fi
 }
 : > "$out/status.txt"
-run tests python -m unittest discover -s tests -v
+export PYTHONUNBUFFERED=1
+if command -v timeout >/dev/null 2>&1; then
+  run tests timeout --foreground 720 python -u -m unittest discover -s tests -v
+else
+  run tests python -u -m unittest discover -s tests -v
+fi
 run build python scripts/build_distributions.py --out "$out/dist"
 run validate python scripts/validate_packages.py --dir "$out/dist" --generate-checksums --verify-checksums
 exit "$rc"

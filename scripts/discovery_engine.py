@@ -546,9 +546,12 @@ class SsrfValidatingProxy:
 
         self.allow_loopback = allow_loopback
         self.blocked_events: list[dict[str, str]] = []
+        self._stop_event = threading.Event()
         proxy_ref = self
 
         class _ProxyHandler(http.server.BaseHTTPRequestHandler):
+            timeout = 5.0
+
             def do_CONNECT(self) -> None:  # noqa: N802
                 host_port = self.path
                 if ":" in host_port and not host_port.endswith("]"):
@@ -570,10 +573,15 @@ class SsrfValidatingProxy:
                 self.end_headers()
                 socks = [self.connection, upstream]
                 try:
-                    while True:
-                        r, _, _ = select.select(socks, [], [], 30.0)
+                    idle_ticks = 0
+                    while not proxy_ref._stop_event.is_set():
+                        r, _, _ = select.select(socks, [], [], 1.0)
                         if not r:
-                            break
+                            idle_ticks += 1
+                            if idle_ticks >= 30:
+                                break
+                            continue
+                        idle_ticks = 0
                         for s in r:
                             data = s.recv(16384)
                             if not data:
@@ -620,13 +628,15 @@ class SsrfValidatingProxy:
         class _ThreadedProxy(socketserver.ThreadingMixIn, http.server.HTTPServer):
             allow_reuse_address = True
             daemon_threads = True
+            block_on_close = False
 
         self._srv = _ThreadedProxy(("127.0.0.1", 0), _ProxyHandler)
         self.server_url = f"http://127.0.0.1:{self._srv.server_port}"
         self.chromium_args = ["--proxy-bypass-list=<-loopback>"]
-        threading.Thread(target=self._srv.serve_forever, daemon=True).start()
+        threading.Thread(target=self._srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
 
     def close(self) -> None:
+        self._stop_event.set()
         self._srv.shutdown()
         self._srv.server_close()
 

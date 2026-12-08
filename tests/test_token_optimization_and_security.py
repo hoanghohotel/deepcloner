@@ -362,6 +362,8 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         import threading
 
         class _MockSsrfPageHandler(http.server.BaseHTTPRequestHandler):
+            timeout = 5.0
+
             def do_GET(self) -> None:  # noqa: N802
                 if self.path.startswith("/redir-meta"):
                     self.send_response(302)
@@ -392,15 +394,18 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         class _Srv(socketserver.ThreadingMixIn, http.server.HTTPServer):
             allow_reuse_address = True
             daemon_threads = True
+            block_on_close = False
 
         srv = _Srv(("127.0.0.1", 0), _MockSsrfPageHandler)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
         try:
             # 1. Verify Python Playwright outbound guard + SsrfValidatingProxy (also used by access_assess.mjs Python fallback)
             import socket
             proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=True)
             with sync_playwright() as pw:
                 br = pw.chromium.launch(headless=True, proxy={"server": proxy.server_url}, args=proxy.chromium_args)
+                ctx = None
+                ctx_ext = None
                 try:
                     ctx = br.new_context(service_workers="block")
                     blocked = discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=True)
@@ -432,6 +437,14 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                         pg_ext.goto(f"http://127.0.0.1:{srv.server_port}/", timeout=5000)
                     self.assertTrue(any("127.0.0.1" in b["url"] for b in blocked_ext))
                 finally:
+                    for c_obj in (ctx_ext, ctx):
+                        if c_obj is not None:
+                            try:
+                                if hasattr(c_obj, "unroute_all"):
+                                    c_obj.unroute_all(behavior="ignoreErrors")
+                                c_obj.close()
+                            except Exception:
+                                pass
                     br.close()
                     proxy.close()
 
