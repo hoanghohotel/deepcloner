@@ -19,7 +19,7 @@ run() {
 export PYTHONUNBUFFERED=1
 export PYTHONFAULTHANDLER=1
 if command -v timeout >/dev/null 2>&1; then
-  run tests timeout -k 10 -s ABRT 540 python -X faulthandler -u -m unittest discover -s tests -v
+  run tests timeout -k 10 -s ABRT 360 python -X faulthandler -u -m unittest discover -s tests -v
 else
   run tests python -X faulthandler -u -m unittest discover -s tests -v
 fi

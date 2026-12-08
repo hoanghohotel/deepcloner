@@ -32,6 +32,18 @@ jobs:
         env:
           REQUIRE_PLAYWRIGHT: '1'
         run: bash ci/independent_qa.sh "$RUNNER_TEMP/independent-qa"
+      - name: Emit failure diagnostics annotation
+        if: ${{ failure() }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          log = Path(os.environ["RUNNER_TEMP"]) / "independent-qa" / "tests.log"
+          if log.is_file():
+              tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-80:])
+              escaped = tail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=Independent QA tail::{escaped}")
+          PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: ${{ !cancelled() }}
         with:
