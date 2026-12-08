@@ -400,53 +400,60 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
         try:
             # 1. Verify Python Playwright outbound guard + SsrfValidatingProxy (also used by access_assess.mjs Python fallback)
+            import faulthandler
             import socket
             proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=True)
-            with sync_playwright() as pw:
-                br = pw.chromium.launch(headless=True, proxy={"server": proxy.server_url}, args=proxy.chromium_args)
-                ctx = None
-                ctx_ext = None
-                try:
-                    ctx = br.new_context(service_workers="block")
-                    blocked = discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=True)
-                    pg = ctx.new_page()
-                    pg.goto(f"http://127.0.0.1:{srv.server_port}/", wait_until="networkidle")
-                    pg.wait_for_timeout(300)
-                    blocked_blob = " | ".join(f"{b['url']} {b['reason']}" for b in blocked)
-                    self.assertIn("10.0.0.1", blocked_blob)
-                    self.assertIn("blocked_link_local_metadata", blocked_blob)
-                    if hasattr(ctx, "route_web_socket"):
-                        self.assertIn("192.168.1.99", blocked_blob)
-
-                    # Verify external proxy rejects CONNECT to abnormal/metadata IPs
-                    ext_proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=False)
+            faulthandler.dump_traceback_later(60, repeat=False)
+            try:
+                with sync_playwright() as pw:
+                    br = pw.chromium.launch(headless=True, proxy={"server": proxy.server_url}, args=proxy.chromium_args)
+                    ctx = None
+                    ctx_ext = None
                     try:
-                        for conn_dest in (b"169.254.169.254:80", b"0177.0.0.1:80", b"2130706433:80"):
-                            with socket.create_connection(("127.0.0.1", ext_proxy._srv.server_port), timeout=5) as sock:
-                                sock.sendall(b"CONNECT " + conn_dest + b" HTTP/1.1\r\nHost: x\r\n\r\n")
-                                head = sock.recv(256).decode("utf-8", errors="replace")
-                                self.assertIn("403", head, f"Proxy did not block {conn_dest!r}: {head!r}")
-                    finally:
-                        ext_proxy.close()
+                        ctx = br.new_context(service_workers="block")
+                        ctx.set_default_timeout(8000)
+                        blocked = discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=True)
+                        pg = ctx.new_page()
+                        pg.goto(f"http://127.0.0.1:{srv.server_port}/", wait_until="networkidle", timeout=8000)
+                        pg.wait_for_timeout(300)
+                        blocked_blob = " | ".join(f"{b['url']} {b['reason']}" for b in blocked)
+                        self.assertIn("10.0.0.1", blocked_blob)
+                        self.assertIn("blocked_link_local_metadata", blocked_blob)
+                        if hasattr(ctx, "route_web_socket"):
+                            self.assertIn("192.168.1.99", blocked_blob)
 
-                    # Verify external context blocks loopback navigation when allow_loopback=False
-                    ctx_ext = br.new_context(service_workers="block")
-                    blocked_ext = discovery_engine.install_playwright_outbound_guard(ctx_ext, allow_loopback=False)
-                    pg_ext = ctx_ext.new_page()
-                    with self.assertRaises(Exception):
-                        pg_ext.goto(f"http://127.0.0.1:{srv.server_port}/", timeout=5000)
-                    self.assertTrue(any("127.0.0.1" in b["url"] for b in blocked_ext))
-                finally:
-                    for c_obj in (ctx_ext, ctx):
-                        if c_obj is not None:
-                            try:
-                                if hasattr(c_obj, "unroute_all"):
-                                    c_obj.unroute_all(behavior="ignoreErrors")
-                                c_obj.close()
-                            except Exception:
-                                pass
-                    br.close()
-                    proxy.close()
+                        # Verify external proxy rejects CONNECT to abnormal/metadata IPs
+                        ext_proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=False)
+                        try:
+                            for conn_dest in (b"169.254.169.254:80", b"0177.0.0.1:80", b"2130706433:80"):
+                                with socket.create_connection(("127.0.0.1", ext_proxy._srv.server_port), timeout=5) as sock:
+                                    sock.sendall(b"CONNECT " + conn_dest + b" HTTP/1.1\r\nHost: x\r\n\r\n")
+                                    head = sock.recv(256).decode("utf-8", errors="replace")
+                                    self.assertIn("403", head, f"Proxy did not block {conn_dest!r}: {head!r}")
+                        finally:
+                            ext_proxy.close()
+
+                        # Verify external context blocks loopback navigation when allow_loopback=False
+                        ctx_ext = br.new_context(service_workers="block")
+                        ctx_ext.set_default_timeout(5000)
+                        blocked_ext = discovery_engine.install_playwright_outbound_guard(ctx_ext, allow_loopback=False)
+                        pg_ext = ctx_ext.new_page()
+                        with self.assertRaises(Exception):
+                            pg_ext.goto(f"http://127.0.0.1:{srv.server_port}/", timeout=5000)
+                        self.assertTrue(any("127.0.0.1" in b["url"] for b in blocked_ext))
+                    finally:
+                        for c_obj in (ctx_ext, ctx):
+                            if c_obj is not None:
+                                try:
+                                    if hasattr(c_obj, "unroute_all"):
+                                        c_obj.unroute_all(behavior="ignoreErrors")
+                                    c_obj.close()
+                                except Exception:
+                                    pass
+                        br.close()
+                        proxy.close()
+            finally:
+                faulthandler.cancel_dump_traceback_later()
 
             # 2. Verify buildPinnedChromiumArgs creates --host-resolver-rules in Node outbound_guard.mjs
             res = subprocess.run(

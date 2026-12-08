@@ -9,17 +9,19 @@ rc=0
 run() {
   local name="$1"
   shift
-  "$@" 2>&1 | tee "$out/$name.log"
-  local result=${PIPESTATUS[0]}
+  "$@" > "$out/$name.log" 2>&1
+  local result=$?
+  cat "$out/$name.log"
   printf '%s=%s\n' "$name" "$result" | tee -a "$out/status.txt"
   if [ "$result" -ne 0 ]; then rc=1; fi
 }
 : > "$out/status.txt"
 export PYTHONUNBUFFERED=1
+export PYTHONFAULTHANDLER=1
 if command -v timeout >/dev/null 2>&1; then
-  run tests timeout --foreground 720 python -u -m unittest discover -s tests -v
+  run tests timeout -k 10 -s ABRT 540 python -X faulthandler -u -m unittest discover -s tests -v
 else
-  run tests python -u -m unittest discover -s tests -v
+  run tests python -X faulthandler -u -m unittest discover -s tests -v
 fi
 run build python scripts/build_distributions.py --out "$out/dist"
 run validate python scripts/validate_packages.py --dir "$out/dist" --generate-checksums --verify-checksums
