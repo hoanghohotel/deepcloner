@@ -5,7 +5,8 @@
   "releaseGateEligible": true,
   "sourceIsolated": true,
   "behaviorBoundary": "RECORDED_UI_STATE_REPLAY_ONLY (general client calculations & validation reported UNSUPPORTED honestly)",
-  "generatedAt": "2026-12-08T12:55:28.862788+00:00",
+  "generalBusinessLogicStatus": "UNSUPPORTED",
+  "generatedAt": "2026-12-08T13:18:10.513268+00:00",
   "overallStatus": "PASS",
   "appsEvaluated": 4,
   "negativeControl": {
@@ -39,7 +40,7 @@
       "appId": "portal",
       "kind": "enterprise_portal_interactive",
       "status": "PASS",
-      "evidenceId": "ev-9d65f4a2aca9",
+      "evidenceId": "ev-99a4bcca7ecc",
       "jsParserEngine": "babel_ast",
       "routeCoverage": {
         "discovered": [
@@ -253,8 +254,40 @@
           "reason": null
         }
       ],
-      "functionalEquivalence": {
+      "uiStateReplay": {
         "status": "PASS",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": [
+          {
+            "route": "/catalog.html",
+            "triggerId": "calc-quote",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          },
+          {
+            "route": "/index.html",
+            "triggerId": "toggle-summary",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          }
+        ]
+      },
+      "businessLogicReconstruction": {
+        "status": "UNSUPPORTED",
+        "reason": "Interactive behavior uses recorded click-sequence replay only; general arbitrary client/server business logic is not synthesized."
+      },
+      "functionalEquivalence": {
+        "status": "REPLAY_ONLY",
         "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
         "navigationChecks": [
           {
@@ -298,7 +331,7 @@
       "appId": "spa_tabs",
       "kind": "interactive_spa_workspace",
       "status": "PASS",
-      "evidenceId": "ev-6bd133dee726",
+      "evidenceId": "ev-a93738ff2807",
       "jsParserEngine": "babel_ast",
       "routeCoverage": {
         "discovered": [
@@ -512,8 +545,40 @@
           "reason": null
         }
       ],
-      "functionalEquivalence": {
+      "uiStateReplay": {
         "status": "PASS",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": [
+          {
+            "route": "/index.html",
+            "triggerId": "tab-metrics",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          },
+          {
+            "route": "/index.html",
+            "triggerId": "filter-active",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          }
+        ]
+      },
+      "businessLogicReconstruction": {
+        "status": "UNSUPPORTED",
+        "reason": "Interactive behavior uses recorded click-sequence replay only; general arbitrary client/server business logic is not synthesized."
+      },
+      "functionalEquivalence": {
+        "status": "REPLAY_ONLY",
         "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
         "navigationChecks": [
           {
@@ -557,7 +622,7 @@
       "appId": "multilingual_ssr",
       "kind": "multilingual_rtl_ssr",
       "status": "PASS",
-      "evidenceId": "ev-55732de712f4",
+      "evidenceId": "ev-14ff566096b4",
       "jsParserEngine": null,
       "routeCoverage": {
         "discovered": [
@@ -771,9 +836,18 @@
           "reason": null
         }
       ],
+      "uiStateReplay": {
+        "status": "NOT_APPLICABLE",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": []
+      },
+      "businessLogicReconstruction": {
+        "status": "NOT_APPLICABLE_STATIC_SITE",
+        "reason": "Pure static/SSR HTML navigation app without client JS state calculations."
+      },
       "functionalEquivalence": {
         "status": "PASS",
-        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+        "behaviorClassification": "STATIC_NAVIGATION_ONLY",
         "navigationChecks": [
           {
             "flow": "/ar.html->/index.html",
@@ -793,7 +867,7 @@
       "appId": "auth_guarded",
       "kind": "authenticated_boundary_app",
       "status": "PASS",
-      "evidenceId": "ev-acfee1f0cf80",
+      "evidenceId": "ev-cfb0226b7cc0",
       "jsParserEngine": null,
       "routeCoverage": {
         "discovered": [
@@ -911,9 +985,18 @@
           "reason": null
         }
       ],
+      "uiStateReplay": {
+        "status": "NOT_APPLICABLE",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": []
+      },
+      "businessLogicReconstruction": {
+        "status": "NOT_APPLICABLE_STATIC_SITE",
+        "reason": "Pure static/SSR HTML navigation app without client JS state calculations."
+      },
       "functionalEquivalence": {
         "status": "PASS",
-        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+        "behaviorClassification": "STATIC_NAVIGATION_ONLY",
         "navigationChecks": [],
         "interactionChecks": [],
         "missingFunctionality": []

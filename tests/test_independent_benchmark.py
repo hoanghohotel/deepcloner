@@ -35,11 +35,18 @@ class IndependentBenchmarkTests(unittest.TestCase):
             self.assertEqual(rep["appsEvaluated"], 4)
             self.assertTrue(rep["negativeControl"]["negativeControlRejected"])
             self.assertEqual(rep["overallStatus"], "PASS", json.dumps(rep, indent=2))
+            self.assertEqual(rep["generalBusinessLogicStatus"], "UNSUPPORTED")
             for app in rep["apps"]:
                 self.assertEqual(app["status"], "PASS", f"{app['appId']} failed: {app}")
                 self.assertEqual(app["routeCoverage"]["ratio"], 1.0)
-                self.assertEqual(app["functionalEquivalence"]["status"], "PASS")
-                self.assertEqual(app["functionalEquivalence"]["behaviorClassification"], "RECORDED_UI_STATE_REPLAY")
+                if app["appId"] in ("portal", "spa_tabs"):
+                    self.assertEqual(app["uiStateReplay"]["status"], "PASS")
+                    self.assertEqual(app["functionalEquivalence"]["status"], "REPLAY_ONLY")
+                    self.assertEqual(app["businessLogicReconstruction"]["status"], "UNSUPPORTED")
+                else:
+                    self.assertEqual(app["uiStateReplay"]["status"], "NOT_APPLICABLE")
+                    self.assertEqual(app["functionalEquivalence"]["status"], "PASS")
+                    self.assertEqual(app["businessLogicReconstruction"]["status"], "NOT_APPLICABLE_STATIC_SITE")
                 for chk in app["functionalEquivalence"]["interactionChecks"]:
                     self.assertEqual(chk["clicksVerified"], 2)
                     self.assertEqual(chk["perClickEquivalent"], [True, True])

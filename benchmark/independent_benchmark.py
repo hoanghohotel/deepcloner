@@ -643,12 +643,18 @@ def _evaluate_app(app_spec: dict[str, Any], pw: Any, store: DeepClonerStore, res
                 if bp not in evidence_pack["blockedRoutes"]:
                     missing_functionality.append(f"auth_boundary_not_detected:{bp}")
 
+        has_js_logic = bool(interaction_checks) or bool(evidence_pack.get("jsParserEngine"))
         a11y = a11y_perf_intel.analyze_accessibility(html=(recon_dir / "index.html").read_text(encoding="utf-8"))
         visual_ok = bool(visual_results) and all(v["status"] == "PASS" for v in visual_results)
         nav_ok = all(n["passed"] for n in nav_checks) if nav_checks else True
         inter_ok = all(c["equivalent"] for c in interaction_checks) if interaction_checks else True
         route_ratio = round(len(recon_routes_seen) / max(1, len(evidence_pack["discoveredRoutes"])), 4)
         app_ok = visual_ok and nav_ok and inter_ok and route_ratio == 1.0 and a11y["status"] == "PASS" and not missing_functionality
+
+        # Honest separation: recorded UI replay never masquerades as general business logic equivalence!
+        ui_replay_status = "NOT_APPLICABLE" if not interaction_checks else ("PASS" if inter_ok else "FAIL")
+        biz_logic_status = "UNSUPPORTED" if has_js_logic else "NOT_APPLICABLE_STATIC_SITE"
+        func_status = ("REPLAY_ONLY" if has_js_logic else "PASS") if (nav_ok and inter_ok and not missing_functionality) else "FAIL"
 
         return {
             "appId": app_id,
@@ -659,9 +665,22 @@ def _evaluate_app(app_spec: dict[str, Any], pw: Any, store: DeepClonerStore, res
             "routeCoverage": {"discovered": evidence_pack["discoveredRoutes"], "blockedAuthRoutes": evidence_pack["blockedRoutes"], "reconstructed": recon_routes_seen, "ratio": route_ratio},
             "browserMatrix": browser_matrix,
             "visualAccuracy": visual_results,
+            "uiStateReplay": {
+                "status": ui_replay_status,
+                "mechanism": "RECORDED_UI_STATE_REPLAY",
+                "interactionChecks": interaction_checks,
+            },
+            "businessLogicReconstruction": {
+                "status": biz_logic_status,
+                "reason": (
+                    "Interactive behavior uses recorded click-sequence replay only; general arbitrary client/server business logic is not synthesized."
+                    if has_js_logic
+                    else "Pure static/SSR HTML navigation app without client JS state calculations."
+                ),
+            },
             "functionalEquivalence": {
-                "status": "PASS" if (nav_ok and inter_ok and not missing_functionality) else "FAIL",
-                "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+                "status": func_status,
+                "behaviorClassification": "RECORDED_UI_STATE_REPLAY" if has_js_logic else "STATIC_NAVIGATION_ONLY",
                 "navigationChecks": nav_checks,
                 "interactionChecks": interaction_checks,
                 "missingFunctionality": missing_functionality,
@@ -832,6 +851,7 @@ def run_independent_benchmark(out_dir: Path | None = None, *, mode: str = "relea
         "releaseGateEligible": mode == "release",
         "sourceIsolated": True,
         "behaviorBoundary": "RECORDED_UI_STATE_REPLAY_ONLY (general client calculations & validation reported UNSUPPORTED honestly)",
+        "generalBusinessLogicStatus": "UNSUPPORTED",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "overallStatus": "PASS" if overall_pass else "FAIL",
         "appsEvaluated": len(app_results),
