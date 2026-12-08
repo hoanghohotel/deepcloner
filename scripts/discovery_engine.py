@@ -249,33 +249,87 @@ def _origin_of(raw_url: str) -> str:
     return f"{p.scheme.lower()}://{p.hostname.lower()}{port}"
 
 
-def resolve_and_pin_url(
-    raw_url: str,
+def _parse_ip_part(part: str) -> int | None:
+    s = part.strip()
+    if not s:
+        return None
+    try:
+        if s.lower().startswith("0x"):
+            val = int(s[2:], 16) if len(s) > 2 else -1
+        elif s.startswith("0") and len(s) > 1:
+            if not all(c in "01234567" for c in s):
+                return None
+            val = int(s, 8)
+        elif s.isdigit():
+            val = int(s, 10)
+        else:
+            return None
+        return val if val >= 0 else None
+    except ValueError:
+        return None
+
+
+def _normalize_abnormal_ipv4(raw_host: str) -> str | None:
+    """Normalize dotted, octal, hex, shorthand (`127.1`), or integer (`2130706433`) IPv4 forms."""
+    import ipaddress
+
+    h = str(raw_host or "").strip().lower().rstrip(".")
+    if not h or ":" in h:
+        return None
+    try:
+        return str(ipaddress.IPv4Address(h))
+    except ValueError:
+        pass
+    parts = h.split(".")
+    if not (1 <= len(parts) <= 4):
+        return None
+    nums = [_parse_ip_part(p) for p in parts]
+    if any(n is None for n in nums):
+        return None
+    n_list = [int(n) for n in nums if n is not None]
+    if len(n_list) == 1:
+        if n_list[0] > 0xFFFFFFFF:
+            return None
+        ip_int = n_list[0]
+    elif len(n_list) == 2:
+        if n_list[0] > 0xFF or n_list[1] > 0xFFFFFF:
+            return None
+        ip_int = (n_list[0] << 24) | n_list[1]
+    elif len(n_list) == 3:
+        if n_list[0] > 0xFF or n_list[1] > 0xFF or n_list[2] > 0xFFFF:
+            return None
+        ip_int = (n_list[0] << 24) | (n_list[1] << 16) | n_list[2]
+    else:
+        if any(n > 0xFF for n in n_list):
+            return None
+        ip_int = (n_list[0] << 24) | (n_list[1] << 16) | (n_list[2] << 8) | n_list[3]
+    return str(ipaddress.IPv4Address(ip_int))
+
+
+def resolve_and_pin_host(
+    raw_host: str,
+    port: int,
     *,
     allow_loopback: bool = False,
     resolve_dns: bool = False,
-    allow_ws: bool = False,
 ) -> tuple[bool, str, str | None]:
-    """Validate outbound URL & optionally resolve DNS once, returning a pinned IP immune to TOCTOU rebinding."""
+    """Validate normalized/abnormal IP or hostname and resolve DNS once cleanly."""
     import ipaddress
     import socket
 
-    try:
-        parsed = urlsplit(str(raw_url).strip())
-    except ValueError:
-        return False, "malformed_url", None
-    allowed_schemes = ("http", "https", "ws", "wss") if allow_ws else ("http", "https")
-    if parsed.scheme.lower() not in allowed_schemes or not parsed.hostname:
-        return False, "unsupported_scheme_or_host", None
-    if parsed.username or parsed.password:
-        return False, "blocked_embedded_credentials", None
-    host = parsed.hostname.lower().rstrip(".")
-    if host in {"metadata.google.internal", "metadata.goog", "instance-data"}:
-        return False, "blocked_metadata_hostname", None
+    host = str(raw_host or "").strip().lower().rstrip(".").strip("[]")
+    if not host or host in {"metadata.google.internal", "metadata.goog", "instance-data"} or host.endswith(".internal"):
+        return False, "blocked_metadata_or_internal_hostname", None
 
     def _check_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple[bool, str]:
-        if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
-            ip_obj = ip_obj.ipv4_mapped
+        if isinstance(ip_obj, ipaddress.IPv6Address):
+            if ip_obj.ipv4_mapped is not None:
+                ip_obj = ip_obj.ipv4_mapped
+            else:
+                v6_int = int(ip_obj)
+                # Extract embedded IPv4 from NAT64 (64:ff9b::/96) or IPv4-compatible (::/96)
+                if (v6_int >> 32) in (0x0064FF9B0000000000000000, 0) and v6_int > 1:
+                    ip_obj = ipaddress.IPv4Address(v6_int & 0xFFFFFFFF)
         if ip_obj.is_link_local or str(ip_obj).startswith("169.254."):
             return False, "blocked_link_local_metadata"
         if ip_obj.is_loopback:
@@ -287,6 +341,11 @@ def resolve_and_pin_url(
             return False, "blocked_private_or_reserved_network"
         return True, "ok"
 
+    norm_v4 = _normalize_abnormal_ipv4(host)
+    if norm_v4:
+        ok, reason = _check_ip(ipaddress.IPv4Address(norm_v4))
+        return ok, reason, (norm_v4 if ok else None)
+
     try:
         ip_lit = ipaddress.ip_address(host)
         ok, reason = _check_ip(ip_lit)
@@ -295,14 +354,11 @@ def resolve_and_pin_url(
         pass
 
     if host == "localhost":
-        if allow_loopback:
-            return True, "ok", "127.0.0.1"
-        return False, "blocked_loopback", None
+        return (True, "ok", "127.0.0.1") if allow_loopback else (False, "blocked_loopback", None)
 
     if resolve_dns:
         try:
-            default_port = 443 if parsed.scheme.lower() in ("https", "wss") else 80
-            infos = socket.getaddrinfo(host, parsed.port or default_port, proto=socket.IPPROTO_TCP)
+            infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
             pinned: str | None = None
             for info in infos:
                 addr_str = info[4][0].split("%")[0]
@@ -319,32 +375,186 @@ def resolve_and_pin_url(
     return True, "ok", None
 
 
+def resolve_and_pin_url(
+    raw_url: str,
+    *,
+    allow_loopback: bool = False,
+    resolve_dns: bool = False,
+    allow_ws: bool = False,
+) -> tuple[bool, str, str | None]:
+    """Validate outbound URL (including abnormal IP forms) & resolve DNS once cleanly."""
+    try:
+        parsed = urlsplit(str(raw_url).strip())
+    except ValueError:
+        return False, "malformed_url", None
+    allowed_schemes = ("http", "https", "ws", "wss") if allow_ws else ("http", "https")
+    if parsed.scheme.lower() not in allowed_schemes or not parsed.hostname:
+        return False, "unsupported_scheme_or_host", None
+    if parsed.username or parsed.password:
+        return False, "blocked_embedded_credentials", None
+    default_port = 443 if parsed.scheme.lower() in ("https", "wss") else 80
+    return resolve_and_pin_host(
+        parsed.hostname,
+        parsed.port or default_port,
+        allow_loopback=allow_loopback,
+        resolve_dns=resolve_dns,
+    )
+
+
 def validate_outbound_url(raw_url: str, *, allow_loopback: bool = False, resolve_dns: bool = False, allow_ws: bool = False) -> tuple[bool, str]:
     """Block SSRF against cloud metadata, link-local, CGNAT, private RFC1918/ULA networks, and non-HTTP schemes."""
     ok, reason, _ = resolve_and_pin_url(raw_url, allow_loopback=allow_loopback, resolve_dns=resolve_dns, allow_ws=allow_ws)
     return ok, reason
 
 
+def _pinned_http_bytes_fetch(
+    raw_url: str,
+    *,
+    allow_loopback: bool = False,
+    method: str = "GET",
+    headers: dict[str, str] | None = None,
+    body_bytes: bytes | None = None,
+    timeout: float = 12.0,
+) -> tuple[int, dict[str, str], bytes]:
+    """Single-DNS-lookup pinned HTTP/HTTPS fetch returning raw bytes + headers for browser route fulfillment."""
+    from urllib.error import HTTPError
+
+    cur_url = str(raw_url)
+    cur_method = method.upper()
+    cur_body = body_bytes
+    for hop in range(6):
+        ok, reason, pinned_ip = resolve_and_pin_url(cur_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=False)
+        if not ok or not pinned_ip:
+            raise PermissionError(f"ssrf_blocked:{reason}")
+        u = urlsplit(cur_url)
+        opener = _build_pinned_opener(pinned_ip, u.hostname or "", u.netloc)
+        req_hdrs = {k: v for k, v in (headers or {}).items() if k.lower() not in ("host", "content-length")}
+        req_hdrs["Host"] = u.netloc
+        req = Request(
+            cur_url,
+            data=(cur_body if cur_method not in ("GET", "HEAD") else None),
+            headers=req_hdrs,
+            method=cur_method,
+        )
+        try:
+            with opener.open(req, timeout=timeout) as resp:
+                raw = resp.read(8 * 1024 * 1024)
+                out_hdrs = {k: v for k, v in resp.headers.items() if k.lower() not in ("transfer-encoding", "content-encoding")}
+                return int(resp.status), out_hdrs, raw
+        except HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308):
+                loc = exc.headers.get("Location") if exc.headers else None
+                if loc:
+                    cur_url = urljoin(cur_url, loc)
+                    if exc.code in (301, 302, 303):
+                        cur_method = "GET"
+                        cur_body = None
+                    continue
+            out_hdrs = {k: v for k, v in (exc.headers.items() if exc.headers else []) if k.lower() not in ("transfer-encoding", "content-encoding")}
+            return int(exc.code), out_hdrs, exc.read(1024 * 1024)
+    raise PermissionError("blocked_too_many_redirects")
+
+
+class SsrfValidatingProxy:
+    """Local 127.0.0.1 HTTP + CONNECT egress proxy enforcing single-lookup IP pinning on actual sockets."""
+
+    def __init__(self, *, allow_loopback: bool = False) -> None:
+        import http.server
+        import select
+        import socket
+        import socketserver
+        import threading
+
+        self.allow_loopback = allow_loopback
+        self.blocked_events: list[dict[str, str]] = []
+        proxy_ref = self
+
+        class _ProxyHandler(http.server.BaseHTTPRequestHandler):
+            def do_CONNECT(self) -> None:  # noqa: N802
+                host_port = self.path
+                if ":" in host_port and not host_port.endswith("]"):
+                    host, port_s = host_port.rsplit(":", 1)
+                    port = int(port_s)
+                else:
+                    host, port = host_port, 443
+                ok, reason, pinned_ip = resolve_and_pin_host(host, port, allow_loopback=proxy_ref.allow_loopback, resolve_dns=True)
+                if not ok or not pinned_ip:
+                    proxy_ref.blocked_events.append({"kind": "proxy_connect_or_ws", "url": host_port, "reason": reason})
+                    self.send_error(403, f"SSRF blocked: {reason}")
+                    return
+                try:
+                    upstream = socket.create_connection((pinned_ip, port), timeout=10.0)
+                except OSError as exc:
+                    self.send_error(502, f"Connect failed: {exc}")
+                    return
+                self.send_response(200, "Connection Established")
+                self.end_headers()
+                socks = [self.connection, upstream]
+                try:
+                    while True:
+                        r, _, _ = select.select(socks, [], [], 30.0)
+                        if not r:
+                            break
+                        for s in r:
+                            data = s.recv(16384)
+                            if not data:
+                                return
+                            target = upstream if s is self.connection else self.connection
+                            target.sendall(data)
+                except OSError:
+                    pass
+                finally:
+                    upstream.close()
+
+            def _proxy_http(self) -> None:
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                    body = self.rfile.read(length) if length > 0 else None
+                    st, hdrs, raw = _pinned_http_bytes_fetch(
+                        self.path,
+                        allow_loopback=proxy_ref.allow_loopback,
+                        method=self.command,
+                        headers=dict(self.headers),
+                        body_bytes=body,
+                    )
+                    self.send_response(st)
+                    for k, v in hdrs.items():
+                        self.send_header(k, v)
+                    self.end_headers()
+                    self.wfile.write(raw)
+                except PermissionError as exc:
+                    proxy_ref.blocked_events.append({"kind": "proxy_http", "url": self.path, "reason": str(exc)})
+                    self.send_error(403, str(exc))
+                except Exception as exc:
+                    self.send_error(502, str(exc))
+
+            do_GET = _proxy_http  # noqa: N815
+            do_POST = _proxy_http  # noqa: N815
+            do_HEAD = _proxy_http  # noqa: N815
+            do_PUT = _proxy_http  # noqa: N815
+            do_DELETE = _proxy_http  # noqa: N815
+            do_OPTIONS = _proxy_http  # noqa: N815
+
+            def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+                return
+
+        class _ThreadedProxy(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        self._srv = _ThreadedProxy(("127.0.0.1", 0), _ProxyHandler)
+        self.server_url = f"http://127.0.0.1:{self._srv.server_port}"
+        self.chromium_args = ["--proxy-bypass-list=<-loopback>"]
+        threading.Thread(target=self._srv.serve_forever, daemon=True).start()
+
+    def close(self) -> None:
+        self._srv.shutdown()
+        self._srv.server_close()
+
+
 def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = False) -> list[dict[str, str]]:
-    """Attach HTTP, redirect, serviceworker, WebSocket, and actual peer-IP SSRF guards onto a Playwright context."""
-    import ipaddress
-    from urllib.parse import urljoin
-
+    """Attach pinned HTTP/redirect fulfill, serviceworker abort, and WebSocket SSRF guards onto a Playwright context."""
     blocked: list[dict[str, str]] = []
-
-    def _is_ip_blocked(ip_str: str) -> tuple[bool, str]:
-        ip_obj = ipaddress.ip_address(str(ip_str).split("%")[0])
-        if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
-            ip_obj = ip_obj.ipv4_mapped
-        if ip_obj.is_link_local or str(ip_obj).startswith("169.254."):
-            return True, f"link_local:{ip_obj}"
-        if ip_obj.is_loopback:
-            return (not allow_loopback), f"loopback:{ip_obj}"
-        if isinstance(ip_obj, ipaddress.IPv4Address) and int(ipaddress.IPv4Address("100.64.0.0")) <= int(ip_obj) <= int(ipaddress.IPv4Address("100.127.255.255")):
-            return True, f"cgnat:{ip_obj}"
-        if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
-            return True, f"private_or_reserved:{ip_obj}"
-        return False, "ok"
 
     def _check_route(route: Any) -> None:
         req = route.request
@@ -356,36 +566,18 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
         if r_url.lower().startswith(("data:", "blob:")):
             route.continue_()
             return
-        cur_url = r_url
-        last_status = 0
-        final_resp = None
         try:
-            for hop in range(6):
-                ok, reason, _ = resolve_and_pin_url(cur_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=False)
-                if not ok:
-                    blocked.append({"kind": "http_request_or_redirect", "url": cur_url, "reason": reason})
-                    route.abort("blockedbyclient")
-                    return
-                fetch_kw: dict[str, Any] = {"url": cur_url, "max_redirects": 0}
-                if hop > 0 and last_status in (301, 302, 303):
-                    fetch_kw["method"] = "GET"
-                resp = route.fetch(**fetch_kw)
-                st = resp.status
-                loc = resp.headers.get("location")
-                if 300 <= st < 400 and loc:
-                    last_status = st
-                    cur_url = urljoin(cur_url, loc)
-                    resp.dispose()
-                    continue
-                final_resp = resp
-                break
-            if final_resp is None:
-                blocked.append({"kind": "redirect_limit", "url": cur_url, "reason": "too_many_redirects"})
-                route.abort("blockedbyclient")
-                return
-            route.fulfill(response=final_resp)
+            body_bytes = req.post_data_buffer if hasattr(req, "post_data_buffer") else None
+            st, hdrs, raw = _pinned_http_bytes_fetch(
+                r_url,
+                allow_loopback=allow_loopback,
+                method=req.method,
+                headers=dict(req.headers),
+                body_bytes=body_bytes,
+            )
+            route.fulfill(status=st, headers=hdrs, body=raw)
         except Exception as exc:
-            blocked.append({"kind": "http_request_or_redirect", "url": cur_url, "reason": str(exc)})
+            blocked.append({"kind": "http_request_or_redirect", "url": r_url, "reason": str(exc)})
             try:
                 route.abort("blockedbyclient")
             except Exception:
@@ -408,23 +600,6 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
 
         context.route_web_socket("**/*", _check_ws)
 
-    def _on_page(pg: Any) -> None:
-        def _on_resp(resp: Any) -> None:
-            try:
-                addr = resp.server_addr()
-            except Exception:
-                addr = None
-            if isinstance(addr, dict) and addr.get("ipAddress"):
-                try:
-                    bad, why = _is_ip_blocked(str(addr["ipAddress"]))
-                    if bad:
-                        blocked.append({"kind": "actual_peer_ip_violation", "url": resp.url, "reason": why})
-                except ValueError:
-                    pass
-
-        pg.on("response", _on_resp)
-
-    context.on("page", _on_page)
     return blocked
 
 

@@ -144,12 +144,23 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         import subprocess
         from unittest import mock
 
-        # 1. CGNAT, IPv4-mapped IPv6, and restricted WebSocket URLs blocked cleanly
+        # 1. CGNAT, abnormal IPv4 (octal/hex/int/shorthand), NAT64, IPv4-mapped IPv6, multicast, and WS URLs blocked cleanly
         for bad_url in (
             "http://100.64.0.1/internal",
             "http://[::ffff:169.254.169.254]/latest/meta-data/",
+            "http://[64:ff9b::169.254.169.254]/latest/meta-data/",
+            "http://2130706433/admin",
+            "http://2852039166/latest/meta-data/",
+            "http://0x7f000001/admin",
+            "http://0xa9fea9fe/latest/meta-data/",
+            "http://0177.0.0.1/admin",
+            "http://127.1/admin",
+            "http://224.0.0.1/",
+            "http://0.0.0.0/",
             "ws://169.254.169.254/ws",
             "wss://10.0.0.5/socket",
+            "ws://0x7f.0.0.1/ws",
+            "wss://[64:ff9b::10.0.0.1]/ws",
         ):
             ok, reason = discovery_engine.validate_outbound_url(bad_url, allow_loopback=False, allow_ws=True)
             self.assertFalse(ok, f"Expected SSRF block for {bad_url}, got ok=True ({reason})")
@@ -188,19 +199,48 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         self.assertEqual(len(lookup_calls), 1, "Must resolve DNS exactly once per hop to prevent rebinding")
         self.assertEqual(pinned_connect_targets, ["93.184.216.34"])
 
-        # 3. Verify Node outbound_guard.mjs enforces identical SSRF & WS guards in Playwright scripts
+        # 3. Verify Node outbound_guard.mjs enforces abnormal IPs, DNS-rebinding pinning, and CONNECT proxy blocking
         node_check = subprocess.run(
             [
                 "node",
                 "--input-type=module",
                 "-e",
                 (
-                    "import { assertSafeOutboundUrl } from './scripts/outbound_guard.mjs';"
-                    "for (const bad of ['http://169.254.169.254/', 'http://100.64.1.1/', 'http://[::ffff:10.0.0.1]/', 'ws://192.168.1.1/']) {"
+                    "import net from 'node:net';"
+                    "import { assertSafeOutboundUrl, pinnedHttpFetch, startSsrfValidatingProxy } from './scripts/outbound_guard.mjs';"
+                    "for (const bad of ["
+                    "  'http://169.254.169.254/', 'http://100.64.1.1/', 'http://[::ffff:10.0.0.1]/',"
+                    "  'http://[64:ff9b::169.254.169.254]/', 'http://2130706433/', 'http://0x7f000001/',"
+                    "  'http://0177.0.0.1/', 'http://127.1/', 'http://0xa9fea9fe/', 'ws://192.168.1.1/',"
+                    "  'wss://0x7f.0.0.1/ws'"
+                    "]) {"
                     "  let blocked = false; try { await assertSafeOutboundUrl(bad, { allowWs: true }); } catch { blocked = true; }"
                     "  if (!blocked) throw new Error('Failed to block: ' + bad);"
                     "}"
-                    "console.log('NODE_GUARD_OK');"
+                    "let dnsCalls = 0;"
+                    "const proxy = await startSsrfValidatingProxy({ allowLoopback: false, dnsLookup: async () => {"
+                    "  dnsCalls += 1;"
+                    "  if (dnsCalls === 1) return [{ address: '93.184.216.34', family: 4 }];"
+                    "  return [{ address: '169.254.169.254', family: 4 }];"
+                    "} });"
+                    "const resp403 = await new Promise((resolve, reject) => {"
+                    "  const s = net.connect({ host: '127.0.0.1', port: proxy.port }, () => {"
+                    "    s.write('CONNECT 169.254.169.254:80 HTTP/1.1\\r\\nHost: 169.254.169.254:80\\r\\n\\r\\n');"
+                    "  });"
+                    "  s.once('data', (d) => { resolve(d.toString('utf8')); s.destroy(); });"
+                    "  s.once('error', reject);"
+                    "});"
+                    "if (!resp403.startsWith('HTTP/1.1 403')) throw new Error('Proxy failed to reject CONNECT: ' + resp403);"
+                    "const respAbnormal = await new Promise((resolve, reject) => {"
+                    "  const s = net.connect({ host: '127.0.0.1', port: proxy.port }, () => {"
+                    "    s.write('CONNECT 2130706433:80 HTTP/1.1\\r\\nHost: 2130706433:80\\r\\n\\r\\n');"
+                    "  });"
+                    "  s.once('data', (d) => { resolve(d.toString('utf8')); s.destroy(); });"
+                    "  s.once('error', reject);"
+                    "});"
+                    "if (!respAbnormal.startsWith('HTTP/1.1 403')) throw new Error('Proxy failed abnormal IP: ' + respAbnormal);"
+                    "await proxy.close();"
+                    "console.log('NODE_GUARD_AND_PROXY_OK');"
                 ),
             ],
             cwd=str(ROOT),
@@ -208,7 +248,7 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertIn("NODE_GUARD_OK", node_check.stdout)
+        self.assertIn("NODE_GUARD_AND_PROXY_OK", node_check.stdout)
 
         # 4. Enforce workspace boundary & outside-root rejection across ToolDispatcher file args (DC-007)
         with tempfile.TemporaryDirectory() as outer_td:
@@ -286,21 +326,35 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         srv = _Srv(("127.0.0.1", 0), _MockSsrfPageHandler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            # 1. Verify Python Playwright outbound guard (also used by access_assess.mjs Python fallback)
+            # 1. Verify Python Playwright outbound guard + SsrfValidatingProxy (also used by access_assess.mjs Python fallback)
+            import socket
+            proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=True)
             with sync_playwright() as pw:
-                br = pw.chromium.launch(headless=True)
+                br = pw.chromium.launch(headless=True, proxy={"server": proxy.server_url}, args=proxy.chromium_args)
                 try:
                     ctx = br.new_context(service_workers="block")
                     blocked = discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=True)
                     pg = ctx.new_page()
                     pg.goto(f"http://127.0.0.1:{srv.server_port}/", wait_until="networkidle")
                     pg.wait_for_timeout(300)
-                    blocked_urls = " | ".join(b["url"] for b in blocked)
-                    self.assertIn("10.0.0.1", blocked_urls)
-                    self.assertIn("169.254.169.254", blocked_urls)
+                    blocked_blob = " | ".join(f"{b['url']} {b['reason']}" for b in blocked)
+                    self.assertIn("10.0.0.1", blocked_blob)
+                    self.assertIn("blocked_link_local_metadata", blocked_blob)
                     if hasattr(ctx, "route_web_socket"):
-                        self.assertIn("192.168.1.99", blocked_urls)
-                    # Verify external peer IP check blocks loopback when allow_loopback=False
+                        self.assertIn("192.168.1.99", blocked_blob)
+
+                    # Verify external proxy rejects CONNECT to abnormal/metadata IPs
+                    ext_proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=False)
+                    try:
+                        for conn_dest in (b"169.254.169.254:80", b"0177.0.0.1:80", b"2130706433:80"):
+                            with socket.create_connection(("127.0.0.1", ext_proxy._srv.server_port), timeout=5) as sock:
+                                sock.sendall(b"CONNECT " + conn_dest + b" HTTP/1.1\r\nHost: x\r\n\r\n")
+                                head = sock.recv(256).decode("utf-8", errors="replace")
+                                self.assertIn("403", head, f"Proxy did not block {conn_dest!r}: {head!r}")
+                    finally:
+                        ext_proxy.close()
+
+                    # Verify external context blocks loopback navigation when allow_loopback=False
                     ctx_ext = br.new_context(service_workers="block")
                     blocked_ext = discovery_engine.install_playwright_outbound_guard(ctx_ext, allow_loopback=False)
                     pg_ext = ctx_ext.new_page()
@@ -309,6 +363,7 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                     self.assertTrue(any("127.0.0.1" in b["url"] for b in blocked_ext))
                 finally:
                     br.close()
+                    proxy.close()
 
             # 2. Verify buildPinnedChromiumArgs creates --host-resolver-rules in Node outbound_guard.mjs
             res = subprocess.run(

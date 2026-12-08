@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
-import { assertSafeOutboundUrl, buildPinnedChromiumArgs, installPlaywrightOutboundGuard, isLoopbackHostname } from './outbound_guard.mjs';
+import { assertSafeOutboundUrl, buildPinnedChromiumArgs, installPlaywrightOutboundGuard, isLoopbackHostname, startSsrfValidatingProxy } from './outbound_guard.mjs';
 const args=process.argv.slice(2);
 const target=args.find(x=>/^https?:\/\//.test(x));
 const opt=(k,d)=>{const ix=args.indexOf(k);return ix>=0?args[ix+1]:d};
@@ -24,8 +24,10 @@ await mkdir(profile,{recursive:true,mode:0o700});
 if(process.platform!=='win32')await chmod(profile,0o700).catch(()=>{});
 console.log(`DeepCloner browser mode: ${auth}. Keep browser login private. Browser profile: ${profile}`);
 let context;
+const ssrfProxy = await startSsrfValidatingProxy({ allowLoopback });
 try{
- context=await chromium.launchPersistentContext(profile,{headless:false,viewport:{width:1440,height:900},serviceWorkers:'block',args:buildPinnedChromiumArgs(pinnedTarget)});
+ context=await chromium.launchPersistentContext(profile,{headless:false,viewport:{width:1440,height:900},serviceWorkers:'block',proxy:{server:ssrfProxy.serverUrl},args:[...buildPinnedChromiumArgs(pinnedTarget),...ssrfProxy.chromiumArgs]});
+ await installPlaywrightOutboundGuard(context, { allowLoopback });
  await installPlaywrightOutboundGuard(context, { allowLoopback });
  const page=context.pages()[0]||await context.newPage();
  await page.goto(u.toString(),{waitUntil:'domcontentloaded',timeout:45000});
@@ -34,4 +36,4 @@ try{
  await rl.question('After login is complete, press Enter here to finish this session (no credentials entered here): ');
  rl.close();
  console.log('Browser session finished. Login state was NOT independently verified; verify dashboard UI before trusting it.');
-} finally {if(context)await context.close()}
+} finally {if(context)await context.close(); await ssrfProxy.close();}

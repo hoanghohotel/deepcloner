@@ -1,7 +1,16 @@
 /**
- * Shared Node/Playwright SSRF, Private-Network, Metadata, and WebSocket Guard (DC-006).
+ * Shared Node/Playwright SSRF, DNS-Rebinding, Redirect, and WebSocket Guard (DC-006).
+ *
+ * Guarantees single-resolution IP pinning at the actual socket/TCP layer:
+ * 1. Normalizes canonical + abnormal IPv4/IPv6 forms (decimal int, hex, octal, shorthand, ::ffff:, NAT64 64:ff9b::/96).
+ * 2. `pinnedHttpFetch()` fulfills `context.route(...)` via Node http/https using `lookup: () => pinnedIp`
+ *    and explicit per-hop redirect validation (never calling unpinned `route.continue()` or `route.fetch()`).
+ * 3. `startSsrfValidatingProxy()` provides a local HTTP + CONNECT proxy connecting strictly to validated `pinnedIp`
+ *    for all Chromium HTTPS & WebSocket (`ws://`/`wss://`) handshakes (preventing browser DNS rebinding).
  */
 import dns from 'node:dns/promises';
+import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
 
 const METADATA_HOSTS = new Set([
@@ -10,22 +19,87 @@ const METADATA_HOSTS = new Set([
   'instance-data',
 ]);
 
+function parseIpPart(part) {
+  const s = String(part || '').trim();
+  if (!s) return null;
+  let val;
+  if (/^0x[0-9a-f]+$/i.test(s)) {
+    val = Number.parseInt(s.slice(2), 16);
+  } else if (/^0[0-7]+$/.test(s)) {
+    val = Number.parseInt(s, 8);
+  } else if (/^\d+$/.test(s)) {
+    val = Number.parseInt(s, 10);
+  } else {
+    return null;
+  }
+  return Number.isSafeInteger(val) && val >= 0 ? val : null;
+}
+
+/** Parse dotted, octal, hex, shorthand (`127.1`), or integer (`2130706433`) IPv4 forms into `a.b.c.d`. */
+export function normalizeAbnormalIpv4(rawHost) {
+  const h = String(rawHost || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!h || h.includes(':')) return null;
+  if (net.isIPv4(h)) return h;
+  const parts = h.split('.');
+  if (parts.length < 1 || parts.length > 4) return null;
+  const nums = parts.map(parseIpPart);
+  if (nums.some((n) => n === null)) return null;
+
+  let ipInt;
+  if (nums.length === 1) {
+    if (nums[0] > 0xffffffff) return null;
+    ipInt = nums[0] >>> 0;
+  } else if (nums.length === 2) {
+    if (nums[0] > 0xff || nums[1] > 0xffffff) return null;
+    ipInt = (((nums[0] << 24) | nums[1]) >>> 0);
+  } else if (nums.length === 3) {
+    if (nums[0] > 0xff || nums[1] > 0xff || nums[2] > 0xffff) return null;
+    ipInt = (((nums[0] << 24) | (nums[1] << 16) | nums[2]) >>> 0);
+  } else {
+    if (nums.some((n) => n > 0xff)) return null;
+    ipInt = (((nums[0] << 24) | (nums[1] << 16) | (nums[2] << 8) | nums[3]) >>> 0);
+  }
+  return `${(ipInt >>> 24) & 0xff}.${(ipInt >>> 16) & 0xff}.${(ipInt >>> 8) & 0xff}.${ipInt & 0xff}`;
+}
+
 function ipv4ToInt(ip) {
-  const parts = ip.split('.').map((n) => Number(n));
-  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
-  return ((parts[0] << 24) >>> 0) + ((parts[1] << 16) >>> 0) + ((parts[2] << 8) >>> 0) + (parts[3] >>> 0);
+  const norm = normalizeAbnormalIpv4(ip);
+  if (!norm) return null;
+  const p = norm.split('.').map(Number);
+  return ((p[0] << 24) >>> 0) + ((p[1] << 16) >>> 0) + ((p[2] << 8) >>> 0) + (p[3] >>> 0);
+}
+
+function expandIpv6Hextets(ip) {
+  let clean = ip.toLowerCase().split('%')[0];
+  if (clean.startsWith('[') && clean.endsWith(']')) clean = clean.slice(1, -1);
+  // Handle embedded IPv4 tail like ::ffff:127.0.0.1 or 64:ff9b::169.254.169.254
+  const lastColon = clean.lastIndexOf(':');
+  if (lastColon >= 0 && clean.slice(lastColon + 1).includes('.')) {
+    const v4 = normalizeAbnormalIpv4(clean.slice(lastColon + 1));
+    if (!v4) return null;
+    const oct = v4.split('.').map(Number);
+    const hi = ((oct[0] << 8) | oct[1]).toString(16);
+    const lo = ((oct[2] << 8) | oct[3]).toString(16);
+    clean = `${clean.slice(0, lastColon + 1)}${hi}:${lo}`;
+  }
+  const halves = clean.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const missing = halves.length === 2 ? 8 - (left.length + right.length) : 0;
+  if (missing < 0 || (halves.length === 1 && left.length !== 8)) return null;
+  const full = [...left, ...Array(missing).fill('0'), ...right];
+  if (full.length !== 8 || full.some((h) => !/^[0-9a-f]{1,4}$/.test(h))) return null;
+  return full.map((h) => Number.parseInt(h, 16));
 }
 
 export function isBlockedIpAddress(rawIp, { allowLoopback = false } = {}) {
   let ip = String(rawIp || '').trim().toLowerCase().split('%')[0];
   if (ip.startsWith('[') && ip.endsWith(']')) ip = ip.slice(1, -1);
-  if (ip.startsWith('::ffff:')) {
-    ip = ip.slice('::ffff:'.length);
-  }
-  const v = net.isIP(ip);
-  if (v === 4) {
-    const n = ipv4ToInt(ip);
-    if (n === null) return 'invalid_ipv4';
+
+  const normV4 = normalizeAbnormalIpv4(ip);
+  if (normV4) {
+    const n = ipv4ToInt(normV4);
     const b0 = (n >>> 24) & 0xff;
     const b1 = (n >>> 16) & 0xff;
     if (b0 === 0) return 'blocked_unspecified';
@@ -38,25 +112,88 @@ export function isBlockedIpAddress(rawIp, { allowLoopback = false } = {}) {
     if (b0 >= 224) return 'blocked_multicast_or_reserved';
     return null;
   }
-  if (v === 6) {
-    if (ip === '::' || ip === '0:0:0:0:0:0:0:0') return 'blocked_unspecified';
-    if (ip === '::1' || ip === '0:0:0:0:0:0:0:1') return allowLoopback ? null : 'blocked_loopback';
-    if (ip.startsWith('fe8') || ip.startsWith('fe9') || ip.startsWith('fea') || ip.startsWith('feb')) {
-      return 'blocked_link_local';
+
+  if (net.isIPv6(ip)) {
+    const hex = expandIpv6Hextets(ip);
+    if (!hex) return 'invalid_ipv6';
+    const isZeroPrefix = hex.slice(0, 6).every((w) => w === 0);
+    if (isZeroPrefix && hex[6] === 0 && hex[7] === 0) return 'blocked_unspecified';
+    if (isZeroPrefix && hex[6] === 0 && hex[7] === 1) return allowLoopback ? null : 'blocked_loopback';
+    // IPv4-mapped (::ffff:a.b.c.d) or IPv4-compatible (::a.b.c.d) or NAT64 (64:ff9b::/96)
+    const isMapped = hex.slice(0, 5).every((w) => w === 0) && (hex[5] === 0xffff || hex[5] === 0);
+    const isNat64 = hex[0] === 0x0064 && hex[1] === 0xff9b && hex.slice(2, 6).every((w) => w === 0);
+    if (isMapped || isNat64) {
+      const v4Str = `${(hex[6] >>> 8) & 0xff}.${hex[6] & 0xff}.${(hex[7] >>> 8) & 0xff}.${hex[7] & 0xff}`;
+      return isBlockedIpAddress(v4Str, { allowLoopback });
     }
-    if (ip.startsWith('fc') || ip.startsWith('fd')) return 'blocked_ula_private';
-    if (ip.startsWith('ff')) return 'blocked_multicast';
+    if ((hex[0] & 0xffc0) === 0xfe80) return 'blocked_link_local';
+    if ((hex[0] & 0xfe00) === 0xfc00) return 'blocked_ula_private';
+    if ((hex[0] & 0xff00) === 0xff00) return 'blocked_multicast';
     return null;
   }
   return 'invalid_ip';
 }
 
 export function isLoopbackHostname(hostname) {
-  const h = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
-  return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+  const h = String(hostname || '').trim().toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '');
+  if (h === 'localhost' || h === '::1') return true;
+  const norm = normalizeAbnormalIpv4(h);
+  return Boolean(norm && norm.startsWith('127.'));
 }
 
-export async function assertSafeOutboundUrl(rawUrl, { allowLoopback = false, allowWs = false } = {}) {
+export async function assertSafeHostAndResolveOnce(rawHost, { allowLoopback = false, dnsLookup = null } = {}) {
+  const host = String(rawHost || '').trim().toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '');
+  if (!host || METADATA_HOSTS.has(host) || host.endsWith('.internal')) {
+    throw new Error(`Blocked restricted metadata/internal hostname: ${host || '(empty)'}`);
+  }
+  if (host === 'localhost') {
+    if (!allowLoopback) throw new Error('Blocked loopback hostname: localhost');
+    return { hostname: 'localhost', pinnedAddress: '127.0.0.1', family: 4 };
+  }
+  const normV4 = normalizeAbnormalIpv4(host);
+  if (normV4) {
+    const reason = isBlockedIpAddress(normV4, { allowLoopback });
+    if (reason) throw new Error(`Blocked target IP (${reason}): ${normV4}`);
+    return { hostname: host, pinnedAddress: normV4, family: 4 };
+  }
+  if (net.isIPv6(host)) {
+    const reason = isBlockedIpAddress(host, { allowLoopback });
+    if (reason) throw new Error(`Blocked target IPv6 (${reason}): ${host}`);
+    return { hostname: host, pinnedAddress: host, family: 6 };
+  }
+
+  const lookupFn = dnsLookup || ((h) => dns.lookup(h, { all: true, verbatim: true }));
+  let records;
+  try {
+    records = await lookupFn(host);
+  } catch {
+    throw new Error(`DNS resolution failed for ${host}`);
+  }
+  if (!Array.isArray(records) || records.length === 0) {
+    throw new Error(`DNS resolution returned no addresses for ${host}`);
+  }
+  for (const rec of records) {
+    const reason = isBlockedIpAddress(rec.address, { allowLoopback });
+    if (reason) throw new Error(`Blocked DNS-resolved private/metadata IP (${reason}) for ${host}`);
+  }
+  const first = records[0];
+  return {
+    hostname: host,
+    pinnedAddress: first.address,
+    family: first.family || (net.isIPv6(first.address) ? 6 : 4),
+  };
+}
+
+export async function assertSafeOutboundUrl(rawUrl, { allowLoopback = false, allowWs = false, dnsLookup = null } = {}) {
+  // Also reject raw URLs carrying non-canonical IP hosts before URL() coerces or obfuscates them
+  const rawMatch = String(rawUrl || '').trim().match(/^([a-z][a-z0-9+.-]*):\/\/([^/?#]+)/i);
+  if (!rawMatch) throw new Error('Malformed outbound URL');
+  const rawAuthHost = rawMatch[2];
+  if (rawAuthHost.includes('@')) throw new Error('Embedded URL credentials are prohibited');
+  const rawHostOnly = rawAuthHost.startsWith('[')
+    ? rawAuthHost.slice(0, rawAuthHost.indexOf(']') + 1)
+    : rawAuthHost.split(':')[0];
+
   let u;
   try {
     u = new URL(String(rawUrl));
@@ -71,42 +208,162 @@ export async function assertSafeOutboundUrl(rawUrl, { allowLoopback = false, all
   if (u.username || u.password) {
     throw new Error('Embedded URL credentials are prohibited');
   }
-  const host = u.hostname.toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '');
-  if (!host || METADATA_HOSTS.has(host)) {
-    throw new Error(`Blocked restricted metadata hostname: ${host || '(empty)'}`);
-  }
-  if (host === 'localhost') {
-    if (!allowLoopback) throw new Error('Blocked loopback hostname: localhost');
-    return { url: u, pinnedAddress: '127.0.0.1' };
-  }
-  if (net.isIP(host)) {
-    const reason = isBlockedIpAddress(host, { allowLoopback });
-    if (reason) throw new Error(`Blocked target IP (${reason}): ${host}`);
-    return { url: u, pinnedAddress: host };
-  }
-  let records;
-  try {
-    records = await dns.lookup(host, { all: true, verbatim: true });
-  } catch {
-    throw new Error(`DNS resolution failed for ${host}`);
-  }
-  if (!records || records.length === 0) {
-    throw new Error(`DNS resolution returned no addresses for ${host}`);
-  }
-  for (const rec of records) {
-    const reason = isBlockedIpAddress(rec.address, { allowLoopback });
-    if (reason) throw new Error(`Blocked DNS-resolved private/metadata IP (${reason}) for ${host}`);
-  }
-  return { url: u, pinnedAddress: records[0].address, hostname: host };
+
+  // Check BOTH the raw un-normalized host token (catches octal/hex/decimal tricks cleanly) AND u.hostname
+  const checkHost = normalizeAbnormalIpv4(rawHostOnly) ? rawHostOnly : u.hostname;
+  const resolved = await assertSafeHostAndResolveOnce(checkHost, { allowLoopback, dnsLookup });
+  return { url: u, ...resolved };
 }
 
 export function buildPinnedChromiumArgs(pinned) {
   if (!pinned || !pinned.hostname || !pinned.pinnedAddress) return [];
-  if (net.isIP(pinned.hostname) || pinned.hostname === 'localhost') return [];
+  if (net.isIP(pinned.hostname) || normalizeAbnormalIpv4(pinned.hostname) || pinned.hostname === 'localhost') return [];
   return [`--host-resolver-rules=MAP ${pinned.hostname} ${pinned.pinnedAddress}`];
 }
 
-export async function installPlaywrightOutboundGuard(context, { allowLoopback = false, onBlocked = null } = {}) {
+/** Single-DNS-lookup pinned Node HTTP/HTTPS fetch following up to 5 validated redirect hops. */
+export async function pinnedHttpFetch(
+  rawUrl,
+  { allowLoopback = false, method = 'GET', headers = {}, body = null, dnsLookup = null, timeoutMs = 15000 } = {},
+) {
+  let curUrl = String(rawUrl);
+  let curMethod = String(method || 'GET').toUpperCase();
+  let curBody = body;
+
+  for (let hop = 0; hop < 6; hop += 1) {
+    const target = await assertSafeOutboundUrl(curUrl, { allowLoopback, allowWs: false, dnsLookup });
+    const isHttps = target.url.protocol === 'https:';
+    const mod = isHttps ? https : http;
+    const reqHeaders = { ...headers, host: target.url.host };
+    delete reqHeaders['content-length'];
+    if (curBody && curMethod !== 'GET' && curMethod !== 'HEAD') {
+      reqHeaders['content-length'] = Buffer.byteLength(curBody);
+    }
+
+    const respData = await new Promise((resolve, reject) => {
+      const req = mod.request(
+        {
+          protocol: target.url.protocol,
+          hostname: target.url.hostname,
+          port: target.url.port || (isHttps ? 443 : 80),
+          path: `${target.url.pathname}${target.url.search}`,
+          method: curMethod,
+          headers: reqHeaders,
+          servername: isHttps && !net.isIP(target.url.hostname) ? target.url.hostname : undefined,
+          // CRITICAL: Pin TCP connect strictly to the single validated IP (zero second DNS lookup!)
+          lookup: (_h, opts, cb) => {
+            if (opts && opts.all) {
+              cb(null, [{ address: target.pinnedAddress, family: target.family }]);
+            } else {
+              cb(null, target.pinnedAddress, target.family);
+            }
+          },
+        },
+        (res) => {
+          const chunks = [];
+          let total = 0;
+          res.on('data', (c) => {
+            total += c.length;
+            if (total <= 16 * 1024 * 1024) chunks.push(c);
+          });
+          res.on('end', () => {
+            resolve({
+              status: res.statusCode || 200,
+              headers: res.headers,
+              body: Buffer.concat(chunks),
+            });
+          });
+        },
+      );
+      req.setTimeout(timeoutMs, () => req.destroy(new Error('Outbound pinned fetch timeout')));
+      req.on('error', reject);
+      if (curBody && curMethod !== 'GET' && curMethod !== 'HEAD') req.write(curBody);
+      req.end();
+    });
+
+    const loc = respData.headers?.location;
+    if (respData.status >= 300 && respData.status < 400 && loc) {
+      curUrl = new URL(Array.isArray(loc) ? loc[0] : loc, curUrl).toString();
+      if ([301, 302, 303].includes(respData.status)) {
+        curMethod = 'GET';
+        curBody = null;
+      }
+      continue;
+    }
+
+    const flatHeaders = {};
+    for (const [k, v] of Object.entries(respData.headers || {})) {
+      if (k.toLowerCase() === 'transfer-encoding' || k.toLowerCase() === 'content-encoding') continue;
+      if (v !== undefined) flatHeaders[k] = Array.isArray(v) ? v.join(', ') : String(v);
+    }
+    return { status: respData.status, headers: flatHeaders, body: respData.body, finalUrl: curUrl };
+  }
+  throw new Error('Blocked redirect loop exceeding 5 hops');
+}
+
+/** Start a local 127.0.0.1 HTTP + CONNECT egress proxy that enforces single-DNS IP pinning on actual sockets (HTTPS & WebSocket). */
+export async function startSsrfValidatingProxy({ allowLoopback = false, dnsLookup = null } = {}) {
+  const blockedEvents = [];
+  const server = http.createServer(async (req, res) => {
+    try {
+      const targetUrl = req.url;
+      const fetched = await pinnedHttpFetch(targetUrl, {
+        allowLoopback,
+        method: req.method,
+        headers: req.headers,
+        dnsLookup,
+      });
+      res.writeHead(fetched.status, fetched.headers);
+      res.end(fetched.body);
+    } catch (err) {
+      blockedEvents.push({ kind: 'proxy_http', url: req.url, reason: String(err?.message || err) });
+      res.writeHead(403, { 'Content-Type': 'text/plain' });
+      res.end(`SSRF blocked: ${err?.message || err}`);
+    }
+  });
+
+  server.on('connect', async (req, clientSocket, head) => {
+    const rawDest = String(req.url || '');
+    const lastColon = rawDest.lastIndexOf(':');
+    const host = lastColon > 0 ? rawDest.slice(0, lastColon) : rawDest;
+    const port = lastColon > 0 ? Number(rawDest.slice(lastColon + 1)) : 443;
+    try {
+      if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid CONNECT port');
+      const resolved = await assertSafeHostAndResolveOnce(host, { allowLoopback, dnsLookup });
+      // Connect TCP strictly to `resolved.pinnedAddress` (never re-resolving hostname!)
+      const upstream = net.connect({ host: resolved.pinnedAddress, port }, () => {
+        clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+        if (head && head.length) upstream.write(head);
+        upstream.pipe(clientSocket);
+        clientSocket.pipe(upstream);
+      });
+      upstream.on('error', () => {
+        try { clientSocket.destroy(); } catch {}
+      });
+      clientSocket.on('error', () => {
+        try { upstream.destroy(); } catch {}
+      });
+    } catch (err) {
+      blockedEvents.push({ kind: 'proxy_connect_or_ws', url: rawDest, reason: String(err?.message || err) });
+      try {
+        clientSocket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+        clientSocket.destroy();
+      } catch {}
+    }
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  return {
+    serverUrl: `http://127.0.0.1:${addr.port}`,
+    port: addr.port,
+    blockedEvents,
+    chromiumArgs: ['--proxy-bypass-list=<-loopback>'],
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
+}
+
+export async function installPlaywrightOutboundGuard(context, { allowLoopback = false, dnsLookup = null, onBlocked = null } = {}) {
   const blockedEvents = [];
   const recordBlocked = (kind, urlStr, reason) => {
     const entry = { kind, url: String(urlStr || ''), reason: String(reason || 'blocked') };
@@ -127,35 +384,20 @@ export async function installPlaywrightOutboundGuard(context, { allowLoopback = 
       return;
     }
     try {
-      let curUrl = reqUrl;
-      let curMethod = req.method();
-      let finalResp = null;
-      for (let hop = 0; hop < 6; hop += 1) {
-        await assertSafeOutboundUrl(curUrl, { allowLoopback, allowWs: false });
-        const fetchOpts = { url: curUrl, maxRedirects: 0 };
-        if (hop > 0 && [301, 302, 303].includes(lastStatus)) {
-          fetchOpts.method = 'GET';
-          fetchOpts.postData = '';
-        }
-        const resp = await route.fetch(fetchOpts);
-        const st = resp.status();
-        const hdrs = resp.headers();
-        const loc = hdrs?.location;
-        if (st >= 300 && st < 400 && loc) {
-          var lastStatus = st;
-          curUrl = new URL(loc, curUrl).toString();
-          await resp.dispose().catch(() => {});
-          continue;
-        }
-        finalResp = resp;
-        break;
-      }
-      if (!finalResp) {
-        recordBlocked('redirect_limit', curUrl, 'too_many_redirects');
-        await route.abort('blockedbyclient');
-        return;
-      }
-      await route.fulfill({ response: finalResp });
+      const hdrs = await req.allHeaders().catch(() => ({}));
+      const postData = req.postDataBuffer();
+      const fetched = await pinnedHttpFetch(reqUrl, {
+        allowLoopback,
+        method: req.method(),
+        headers: hdrs,
+        body: postData,
+        dnsLookup,
+      });
+      await route.fulfill({
+        status: fetched.status,
+        headers: fetched.headers,
+        body: fetched.body,
+      });
     } catch (err) {
       recordBlocked(req.isNavigationRequest() ? 'navigation_or_redirect' : 'http_request', reqUrl, err?.message || 'ssrf_blocked');
       await route.abort('blockedbyclient');
@@ -166,34 +408,16 @@ export async function installPlaywrightOutboundGuard(context, { allowLoopback = 
     await context.routeWebSocket('**/*', async (ws) => {
       const wsUrl = ws.url();
       try {
-        await assertSafeOutboundUrl(wsUrl, { allowLoopback, allowWs: true });
+        await assertSafeOutboundUrl(wsUrl, { allowLoopback, allowWs: true, dnsLookup });
         ws.connectToServer();
       } catch (err) {
         recordBlocked('websocket', wsUrl, err?.message || 'ssrf_blocked_ws');
         try {
           ws.close({ code: 1008, reason: 'ssrf_blocked' });
-        } catch {
-          // ignore close errors on unestablished socket
-        }
+        } catch {}
       }
     });
   }
-
-  context.on('page', (pg) => {
-    pg.on('response', async (resp) => {
-      try {
-        const addr = await resp.serverAddr();
-        if (addr?.ipAddress) {
-          const reason = isBlockedIpAddress(addr.ipAddress, { allowLoopback });
-          if (reason) {
-            recordBlocked('actual_peer_ip_violation', resp.url(), `${addr.ipAddress} (${reason})`);
-          }
-        }
-      } catch {
-        // Ignore non-network (cached/data/aborted) responses
-      }
-    });
-  });
 
   return blockedEvents;
 }
