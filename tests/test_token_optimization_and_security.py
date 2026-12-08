@@ -137,6 +137,106 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         self.assertNotIn("OPENAI_API_KEY", sanitized)
         self.assertNotIn("CUSTOM_COOKIE", sanitized)
 
+    def test_dns_rebinding_pinning_cgnat_websocket_and_workspace_confinement(self) -> None:
+        import io
+        import socket
+        import subprocess
+        from unittest import mock
+
+        # 1. CGNAT, IPv4-mapped IPv6, and restricted WebSocket URLs blocked cleanly
+        for bad_url in (
+            "http://100.64.0.1/internal",
+            "http://[::ffff:169.254.169.254]/latest/meta-data/",
+            "ws://169.254.169.254/ws",
+            "wss://10.0.0.5/socket",
+        ):
+            ok, reason = discovery_engine.validate_outbound_url(bad_url, allow_loopback=False, allow_ws=True)
+            self.assertFalse(ok, f"Expected SSRF block for {bad_url}, got ok=True ({reason})")
+
+        # 2. Prove _default_http_fetcher performs ONE pinned DNS lookup (immune to rebinding on connect)
+        lookup_calls: list[str] = []
+        pinned_connect_targets: list[str] = []
+
+        def fake_getaddrinfo(host, port, *args, **kwargs):
+            lookup_calls.append(host)
+            if len(lookup_calls) == 1:
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+            # Simulated attacker rebinding if a 2nd DNS resolution happened
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("169.254.169.254", port))]
+
+        class FakeResp:
+            status = 200
+            headers = {"Content-Type": "text/html"}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, n): return b"<html><body>pinned ok</body></html>"
+
+        def fake_opener_factory(pinned_ip, orig_host, orig_netloc):
+            pinned_connect_targets.append(pinned_ip)
+            class FakeOpener:
+                def open(self, req, timeout=8.0):
+                    return FakeResp()
+            return FakeOpener()
+
+        with mock.patch("socket.getaddrinfo", side_effect=fake_getaddrinfo):
+            res = discovery_engine._default_http_fetcher(
+                "http://rebind.example.com/",
+                _opener_factory=fake_opener_factory,
+            )
+        self.assertEqual(res["status"], 200)
+        self.assertEqual(len(lookup_calls), 1, "Must resolve DNS exactly once per hop to prevent rebinding")
+        self.assertEqual(pinned_connect_targets, ["93.184.216.34"])
+
+        # 3. Verify Node outbound_guard.mjs enforces identical SSRF & WS guards in Playwright scripts
+        node_check = subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                (
+                    "import { assertSafeOutboundUrl } from './scripts/outbound_guard.mjs';"
+                    "for (const bad of ['http://169.254.169.254/', 'http://100.64.1.1/', 'http://[::ffff:10.0.0.1]/', 'ws://192.168.1.1/']) {"
+                    "  let blocked = false; try { await assertSafeOutboundUrl(bad, { allowWs: true }); } catch { blocked = true; }"
+                    "  if (!blocked) throw new Error('Failed to block: ' + bad);"
+                    "}"
+                    "console.log('NODE_GUARD_OK');"
+                ),
+            ],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("NODE_GUARD_OK", node_check.stdout)
+
+        # 4. Enforce workspace boundary & outside-root rejection across ToolDispatcher file args (DC-007)
+        with tempfile.TemporaryDirectory() as outer_td:
+            outer = Path(outer_td)
+            ws = outer / "ws"
+            ws.mkdir()
+            outside_file = outer / "outside.json"
+            outside_file.write_text('{"url":"https://x.test"}', encoding="utf-8")
+            outside_dir = outer / "outside_src"
+            outside_dir.mkdir()
+            (outside_dir / "a.js").write_text("export const a = 1;", encoding="utf-8")
+
+            disp = ToolDispatcher(ws)
+            sid = disp.dispatch("inspect_session", {"action": "create", "target_url": "https://x.test/"})["session"]["session_id"]
+
+            for tool, args in (
+                ("capture_browser", {"session_id": sid, "capture_path": str(outside_file)}),
+                ("analyze_javascript", {"session_id": sid, "source_dir": str(outside_dir)}),
+                ("compare_snapshots", {"action": "export", "snapshot_id": "snap-missing", "file_path": str(outer / "escape.json")}),
+            ):
+                with self.assertRaises(DeepClonerError) as ctx:
+                    disp.dispatch(tool, args)
+                self.assertIn(ctx.exception.tag, (ErrorTag.INTEGRITY_ERROR, ErrorTag.NOT_FOUND))
+
+            # Explicit capture_path escape must specifically raise INTEGRITY_ERROR before file read
+            with self.assertRaises(DeepClonerError) as ctx2:
+                disp.dispatch("capture_browser", {"session_id": sid, "capture_path": "../outside.json"})
+            self.assertEqual(ctx2.exception.tag, ErrorTag.INTEGRITY_ERROR)
+
 
 if __name__ == "__main__":
     unittest.main()

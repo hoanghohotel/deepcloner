@@ -31,7 +31,7 @@ from .contracts import (
     validate_tool_arguments,
 )
 from .errors import CancellationToken, DeepClonerError, ErrorTag
-from .snapshots import SnapshotManager, compare_snapshots
+from .snapshots import SnapshotManager, assert_no_symlink_components, compare_snapshots
 from .store import DeepClonerStore
 from .token_budget import DEFAULT_AGENT_BYTE_BUDGET, TokenBudgetManager
 from .workflow import WorkflowEngine
@@ -104,6 +104,18 @@ class ToolDispatcher:
             cancel_token.check_cancelled()
             cancel_token.report_progress(100, total=100, message=f"Completed {name}")
         return result
+
+    def _resolve_workspace_path(self, raw_path: str | Path) -> Path:
+        p = Path(raw_path)
+        candidate = p if p.is_absolute() else (self.workspace / p)
+        assert_no_symlink_components(candidate)
+        resolved = candidate.resolve()
+        if not resolved.is_relative_to(self.workspace):
+            raise DeepClonerError(
+                ErrorTag.INTEGRITY_ERROR,
+                f"Refusing path outside configured workspace boundary: {p.name}",
+            )
+        return resolved
 
     def _deliver_budgeted(self, payload: Any, *, evidence_id: str, detail: str = "auto", byte_budget: int | None = None) -> dict[str, Any]:
         budget = max(512, int(byte_budget)) if byte_budget else self.byte_budget
@@ -333,10 +345,7 @@ class ToolDispatcher:
         self.store.get_session(sid)
         raw = args.get("capture_json")
         if raw is None and args.get("capture_path"):
-            raw_p = Path(args["capture_path"])
-            if raw_p.is_symlink():
-                raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, "Refusing symlinked capture_path")
-            p = raw_p.resolve()
+            p = self._resolve_workspace_path(args["capture_path"])
             if not p.is_file():
                 raise DeepClonerError(ErrorTag.NOT_FOUND, f"Capture file not found: {p}")
             if p.stat().st_size > 25 * 1024 * 1024:
@@ -393,7 +402,10 @@ class ToolDispatcher:
         sid = args["session_id"]
         self.store.get_session(sid)
         files = args.get("files")
-        source_dir = args.get("source_dir")
+        raw_source_dir = args.get("source_dir")
+        source_dir: str | None = None
+        if raw_source_dir:
+            source_dir = str(self._resolve_workspace_path(raw_source_dir))
         if not files and not source_dir:
             raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "Provide 'files' array or 'source_dir' path")
 
@@ -498,13 +510,15 @@ class ToolDispatcher:
             fp = args.get("file_path")
             if not snap_id or not fp:
                 raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "snapshot_id and file_path required for export")
-            out = self.snapshots.export_snapshot(snap_id, fp)
+            safe_fp = self._resolve_workspace_path(fp)
+            out = self.snapshots.export_snapshot(snap_id, safe_fp)
             return {"status": "OK", "exportedPath": str(out)}
         if action == "import":
             fp = args.get("file_path")
             if not fp:
                 raise DeepClonerError(ErrorTag.VALIDATION_ERROR, "file_path required for import")
-            res = self.snapshots.import_snapshot(fp, target_session_id=args.get("session_id"))
+            safe_fp = self._resolve_workspace_path(fp)
+            res = self.snapshots.import_snapshot(safe_fp, target_session_id=args.get("session_id"))
             return {"status": "OK", **res}
         if action == "diff":
             b_id = args.get("base_snapshot_id")

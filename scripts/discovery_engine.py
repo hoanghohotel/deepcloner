@@ -249,89 +249,154 @@ def _origin_of(raw_url: str) -> str:
     return f"{p.scheme.lower()}://{p.hostname.lower()}{port}"
 
 
-def validate_outbound_url(raw_url: str, *, allow_loopback: bool = False, resolve_dns: bool = False) -> tuple[bool, str]:
-    """Block SSRF against cloud metadata, link-local, private RFC1918/ULA networks, and non-HTTP schemes."""
+def resolve_and_pin_url(
+    raw_url: str,
+    *,
+    allow_loopback: bool = False,
+    resolve_dns: bool = False,
+    allow_ws: bool = False,
+) -> tuple[bool, str, str | None]:
+    """Validate outbound URL & optionally resolve DNS once, returning a pinned IP immune to TOCTOU rebinding."""
     import ipaddress
     import socket
 
     try:
         parsed = urlsplit(str(raw_url).strip())
     except ValueError:
-        return False, "malformed_url"
-    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
-        return False, "unsupported_scheme_or_host"
+        return False, "malformed_url", None
+    allowed_schemes = ("http", "https", "ws", "wss") if allow_ws else ("http", "https")
+    if parsed.scheme.lower() not in allowed_schemes or not parsed.hostname:
+        return False, "unsupported_scheme_or_host", None
+    if parsed.username or parsed.password:
+        return False, "blocked_embedded_credentials", None
     host = parsed.hostname.lower().rstrip(".")
     if host in {"metadata.google.internal", "metadata.goog", "instance-data"}:
-        return False, "blocked_metadata_hostname"
+        return False, "blocked_metadata_hostname", None
 
     def _check_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple[bool, str]:
+        if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+            ip_obj = ip_obj.ipv4_mapped
         if ip_obj.is_link_local or str(ip_obj).startswith("169.254."):
             return False, "blocked_link_local_metadata"
         if ip_obj.is_loopback:
             return (True, "ok") if allow_loopback else (False, "blocked_loopback")
+        if isinstance(ip_obj, ipaddress.IPv4Address):
+            if int(ipaddress.IPv4Address("100.64.0.0")) <= int(ip_obj) <= int(ipaddress.IPv4Address("100.127.255.255")):
+                return False, "blocked_cgnat"
         if ip_obj.is_private or ip_obj.is_reserved or ip_obj.is_multicast or ip_obj.is_unspecified:
             return False, "blocked_private_or_reserved_network"
         return True, "ok"
 
     try:
         ip_lit = ipaddress.ip_address(host)
-        return _check_ip(ip_lit)
+        ok, reason = _check_ip(ip_lit)
+        return ok, reason, (str(ip_lit) if ok else None)
     except ValueError:
         pass
 
-    if host == "localhost" and not allow_loopback:
-        return False, "blocked_loopback"
+    if host == "localhost":
+        if allow_loopback:
+            return True, "ok", "127.0.0.1"
+        return False, "blocked_loopback", None
 
-    if resolve_dns and host != "localhost":
+    if resolve_dns:
         try:
-            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+            default_port = 443 if parsed.scheme.lower() in ("https", "wss") else 80
+            infos = socket.getaddrinfo(host, parsed.port or default_port, proto=socket.IPPROTO_TCP)
+            pinned: str | None = None
             for info in infos:
                 addr_str = info[4][0].split("%")[0]
                 ok, reason = _check_ip(ipaddress.ip_address(addr_str))
                 if not ok:
-                    return False, reason
+                    return False, reason, None
+                if pinned is None:
+                    pinned = addr_str
+            if not pinned:
+                return False, "dns_resolution_empty", None
+            return True, "ok", pinned
         except OSError:
-            return False, "dns_resolution_failed"
-    return True, "ok"
+            return False, "dns_resolution_failed", None
+    return True, "ok", None
 
 
-def _default_http_fetcher(url: str, timeout: float = 8.0, allowed_origins: set[str] | None = None) -> dict[str, Any]:
-    import ipaddress
-    from urllib.request import HTTPRedirectHandler, build_opener
+def validate_outbound_url(raw_url: str, *, allow_loopback: bool = False, resolve_dns: bool = False, allow_ws: bool = False) -> tuple[bool, str]:
+    """Block SSRF against cloud metadata, link-local, CGNAT, private RFC1918/ULA networks, and non-HTTP schemes."""
+    ok, reason, _ = resolve_and_pin_url(raw_url, allow_loopback=allow_loopback, resolve_dns=resolve_dns, allow_ws=allow_ws)
+    return ok, reason
+
+
+def _build_pinned_opener(pinned_ip: str, orig_host: str, orig_netloc: str) -> Any:
+    """Build a non-redirecting urllib opener that connects strictly to `pinned_ip` without re-resolving DNS."""
+    import http.client
+    import socket
+    from urllib.request import HTTPRedirectHandler, HTTPHandler, HTTPSHandler, build_opener
+
+    class _NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
+            return None
+
+    class _PinnedHTTPConn(http.client.HTTPConnection):
+        def connect(self) -> None:
+            self.sock = socket.create_connection((pinned_ip, self.port), self.timeout, self.source_address)
+
+    class _PinnedHTTPSConn(http.client.HTTPSConnection):
+        def connect(self) -> None:
+            raw_sock = socket.create_connection((pinned_ip, self.port), self.timeout, self.source_address)
+            self.sock = self._context.wrap_socket(raw_sock, server_hostname=orig_host)
+
+    class _PinnedHTTPHandler(HTTPHandler):
+        def http_open(self, req: Any) -> Any:
+            return self.do_open(lambda h, **kw: _PinnedHTTPConn(orig_netloc, **kw), req)
+
+    class _PinnedHTTPSHandler(HTTPSHandler):
+        def https_open(self, req: Any) -> Any:
+            return self.do_open(lambda h, **kw: _PinnedHTTPSConn(orig_netloc, context=self._context, **kw), req)
+
+    return build_opener(_PinnedHTTPHandler, _PinnedHTTPSHandler, _NoRedirect)
+
+
+def _default_http_fetcher(url: str, timeout: float = 8.0, allowed_origins: set[str] | None = None, *, _opener_factory: Any = None) -> dict[str, Any]:
+    from urllib.error import HTTPError
 
     origins = allowed_origins or {_origin_of(url)}
-    # Allow loopback ONLY when origin explicitly targets localhost/127.0.0.1/::1 (e.g., local dev server or test fixture)
     allow_loop = any(
         (urlsplit(o).hostname or "").lower() in {"127.0.0.1", "localhost", "::1"}
         for o in origins
     )
-    ok_start, reason_start = validate_outbound_url(url, allow_loopback=allow_loop, resolve_dns=True)
-    if not ok_start:
-        return {"status": 403, "finalUrl": url, "contentType": "", "body": "", "blockedReason": f"ssrf_blocked:{reason_start}"}
+    current_url = url
+    for _hop in range(6):
+        ok_hop, reason_hop, pinned_ip = resolve_and_pin_url(current_url, allow_loopback=allow_loop, resolve_dns=True)
+        if not ok_hop or not pinned_ip:
+            return {"status": 403, "finalUrl": current_url, "contentType": "", "body": "", "blockedReason": f"ssrf_blocked:{reason_hop}"}
 
-    class _ScopeRedirectHandler(HTTPRedirectHandler):
-        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
-            target = urljoin(req.full_url, newurl)
-            if _origin_of(target) not in origins:
-                raise PermissionError(f"blocked_cross_origin_redirect:{_origin_of(target)}")
-            ok_redir, reason_redir = validate_outbound_url(target, allow_loopback=allow_loop, resolve_dns=True)
-            if not ok_redir:
-                raise PermissionError(f"ssrf_blocked_redirect:{reason_redir}")
-            return super().redirect_request(req, fp, code, msg, headers, target)
+        u = urlsplit(current_url)
+        opener = (_opener_factory or _build_pinned_opener)(pinned_ip, u.hostname or "", u.netloc)
+        req = Request(current_url, headers={"User-Agent": "DeepCloner-Discovery/1.0", "Host": u.netloc})
+        try:
+            with opener.open(req, timeout=timeout) as resp:
+                ctype = resp.headers.get("Content-Type", "")
+                raw = resp.read(512 * 1024)
+                body = raw.decode("utf-8", errors="replace") if ("html" in ctype or "xml" in ctype or "text" in ctype or not ctype) else ""
+                return {"status": resp.status, "finalUrl": current_url, "contentType": ctype, "body": body}
+        except HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308):
+                loc = exc.headers.get("Location") if exc.headers else None
+                if not loc:
+                    return {"status": int(exc.code), "finalUrl": current_url, "contentType": "", "body": ""}
+                next_url = urljoin(current_url, loc)
+                if _origin_of(next_url) not in origins:
+                    return {"status": 302, "finalUrl": current_url, "contentType": "", "body": "", "blockedReason": f"blocked_cross_origin_redirect:{_origin_of(next_url)}"}
+                ok_next, reason_next, _ = resolve_and_pin_url(next_url, allow_loopback=allow_loop, resolve_dns=True)
+                if not ok_next:
+                    return {"status": 403, "finalUrl": next_url, "contentType": "", "body": "", "blockedReason": f"ssrf_blocked_redirect:{reason_next}"}
+                current_url = next_url
+                continue
+            return {"status": int(exc.code), "finalUrl": current_url, "contentType": "", "body": "", "error": str(exc)}
+        except URLError as exc:
+            code = getattr(exc, "code", None)
+            return {"status": int(code) if isinstance(code, int) else None, "finalUrl": current_url, "contentType": "", "body": "", "error": str(exc)}
 
-    opener = build_opener(_ScopeRedirectHandler)
-    req = Request(url, headers={"User-Agent": "DeepCloner-Discovery/1.0"})
-    try:
-        with opener.open(req, timeout=timeout) as resp:
-            ctype = resp.headers.get("Content-Type", "")
-            raw = resp.read(512 * 1024)
-            body = raw.decode("utf-8", errors="replace") if ("html" in ctype or "xml" in ctype or "text" in ctype or not ctype) else ""
-            return {"status": resp.status, "finalUrl": resp.geturl(), "contentType": ctype, "body": body}
-    except PermissionError as exc:
-        return {"status": 302, "finalUrl": url, "contentType": "", "body": "", "blockedReason": str(exc)}
-    except URLError as exc:
-        code = getattr(exc, "code", None)
-        return {"status": int(code) if isinstance(code, int) else None, "finalUrl": url, "contentType": "", "body": "", "error": str(exc)}
+    return {"status": 310, "finalUrl": current_url, "contentType": "", "body": "", "blockedReason": "too_many_redirects"}
 
 
 def discover_website(

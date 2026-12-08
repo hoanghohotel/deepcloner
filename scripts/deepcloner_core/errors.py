@@ -163,6 +163,17 @@ def run_cancellable_popen(
     }
     if os.name != "nt":
         popen_kwargs["start_new_session"] = True
+        try:
+            import resource
+
+            cpu_limit = max(5, int(float(timeout_sec)) + 5)
+
+            def _apply_limits() -> None:
+                resource.setrlimit(resource.RLIMIT_CPU, (cpu_limit, cpu_limit))
+
+            popen_kwargs["preexec_fn"] = _apply_limits
+        except Exception:
+            pass
     proc = subprocess.Popen(cmd, **popen_kwargs)
     if cancel_token is not None:
         cancel_token.register_process(proc)

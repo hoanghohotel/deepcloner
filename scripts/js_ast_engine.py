@@ -400,7 +400,7 @@ def analyze_javascript_bundle(
         root = Path(source_dir).resolve()
         if root.is_dir():
             for fp in sorted(root.rglob("*")):
-                if fp.is_symlink():
+                if fp.is_symlink() or any(par.is_symlink() for par in fp.parents if par != root and root in par.parents):
                     omitted.append({"path": fp.name, "reason": "symlink_rejected"})
                     continue
                 if not fp.is_file():

@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { assertSafeOutboundUrl, installPlaywrightOutboundGuard, isLoopbackHostname } from './outbound_guard.mjs';
 
 const args = process.argv.slice(2);
 const target = args.find((s) => /^https?:\/\//i.test(s));
@@ -16,6 +17,8 @@ if (!target) {
 }
 const u = new URL(target);
 if (u.username || u.password) throw Error('Embedded URL credentials prohibited');
+const allowLoopback = isLoopbackHostname(u.hostname);
+await assertSafeOutboundUrl(u.toString(), { allowLoopback });
 const out = path.resolve(get('--out', 'docs/deepcloner/access-report.json'));
 
 function classify(httpStatus, finalUrl, title, hints) {
@@ -40,6 +43,7 @@ async function runNodePlaywright() {
   try {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ serviceWorkers: 'block' });
+    await installPlaywrightOutboundGuard(context, { allowLoopback });
     const page = await context.newPage();
     const response = await page.goto(u.toString(), { timeout: 20000, waitUntil: 'domcontentloaded' });
     const httpStatus = response?.status() ?? null;

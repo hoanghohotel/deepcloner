@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { assertSafeOutboundUrl, installPlaywrightOutboundGuard, isLoopbackHostname } from './outbound_guard.mjs';
 
 const args = process.argv.slice(2);
 const target = args.find(x => /^https?:\/\//i.test(x));
@@ -10,12 +11,15 @@ const opt = (flag, fallback) => { const i=args.indexOf(flag); return i>=0 ? args
 if (!target) { console.error('Usage: node capture.mjs https://example.com --out ./captures --viewport 1440x900'); process.exit(2); }
 const url = new URL(target);
 if (!['http:', 'https:'].includes(url.protocol)) process.exit(2);
+const allowLoopback = isLoopbackHostname(url.hostname);
+await assertSafeOutboundUrl(url.toString(), { allowLoopback });
 const out = path.resolve(opt('--out', 'docs/deepcloner/captures'));
 const [width,height] = opt('--viewport', '1440x900').split('x').map(Number);
 if (![width,height].every(n=>Number.isInteger(n)&&n>=240&&n<=5000)) throw new Error('Invalid viewport');
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({headless:true});
-const context = await browser.newContext({viewport:{width,height},deviceScaleFactor:1});
+const context = await browser.newContext({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block'});
+await installPlaywrightOutboundGuard(context, { allowLoopback });
 const page = await context.newPage();
 const resources=[];
 page.on('response', r => {

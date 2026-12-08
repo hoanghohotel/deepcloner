@@ -17,6 +17,20 @@ MAX_SNAPSHOT_RECORDS = 5000
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
+def assert_no_symlink_components(path: Path) -> None:
+    """Reject symlinks at the leaf OR any ancestor path component cleanly (DC-007)."""
+    cur = path
+    while True:
+        if cur.exists() and cur.is_symlink():
+            raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, f"Refusing symlink path component: {cur.name}")
+        if cur.is_symlink():
+            raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, f"Refusing symlink path component: {cur.name}")
+        parent = cur.parent
+        if parent == cur:
+            break
+        cur = parent
+
+
 def _compute_snapshot_digest(snapshot: dict[str, Any]) -> str:
     core = {
         "schema": snapshot["schema"],
@@ -198,8 +212,7 @@ class SnapshotManager:
     def export_snapshot(self, snapshot_id: str, out_path: str | Path) -> Path:
         snap = self.get_snapshot(snapshot_id)
         raw_dest = Path(out_path)
-        if raw_dest.is_symlink():
-            raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, "Refusing to export snapshot to symlink target")
+        assert_no_symlink_components(raw_dest)
         dest = raw_dest.resolve()
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -207,8 +220,7 @@ class SnapshotManager:
 
     def import_snapshot(self, bundle_path: str | Path, *, target_session_id: str | None = None) -> dict[str, Any]:
         raw_src = Path(bundle_path)
-        if raw_src.is_symlink():
-            raise DeepClonerError(ErrorTag.INTEGRITY_ERROR, "Refusing to import snapshot from symlink")
+        assert_no_symlink_components(raw_src)
         src = raw_src.resolve()
         if not src.is_file():
             raise DeepClonerError(ErrorTag.NOT_FOUND, f"Snapshot file not found: {src}")
