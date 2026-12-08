@@ -12,10 +12,10 @@ Evaluated locally in fail-closed `--mode release` against 4 independent source-i
 
 | Archetype (`appId`) | Kind | Route Coverage | Auth Boundary | Desktop Chromium SSIM / px | Mobile Chromium SSIM / px | Desktop Firefox SSIM / px | Mobile WebKit SSIM / px | Functional Equiv & A11y | Overall |
 |---|---|---|---|---|---|---|---|---|---|
-| `portal` | Enterprise interactive portal | `1.0` (`2/2`) | N/A | `1.0` / `0.0` | `1.0` / `0.0` | `0.9947`–`0.9963` / `<=0.0016` | `1.0` / `0.0` | **PASS** (2-click cyclic replay) | **PASS** |
-| `spa_tabs` | Multi-tab / filter SPA | `1.0` (`2/2`) | N/A | `1.0` / `0.0` | `1.0` / `0.0` | `0.9944`–`0.9956` / `<=0.0020` | `1.0` / `0.0` | **PASS** (2-click cyclic replay) | **PASS** |
-| `multilingual_ssr` | Bilingual LTR + RTL (`/ar.html`) | `1.0` (`2/2`) | N/A | `1.0` / `0.0` | `1.0` / `0.0` | `>=0.995` / `<=0.002` | `1.0` / `0.0` | **PASS** | **PASS** |
-| `auth_guarded` | Authenticated 403 boundary | `1.0` (`1/1` public) | `/dashboard.html` HTTP 403 preserved | `1.0` / `0.0` | `1.0` / `0.0` | `1.0` / `0.0` | `1.0` / `0.0` | **PASS** | **PASS** |
+| `portal` | Enterprise interactive portal | `1.0` (`2/2`) | N/A | `1.0` / `0.0` | `1.0` / `0.0` | `0.9947`–`0.9963` / `<=0.0016` | `1.0` / `0.0` | `uiStateReplay: PASS`, `functionalEquivalence: REPLAY_ONLY`, `businessLogic: UNSUPPORTED`, A11y `PASS` | **PASS** (Layout/Replay) |
+| `spa_tabs` | Multi-tab / filter SPA | `1.0` (`2/2`) | N/A | `1.0` / `0.0` | `1.0` / `0.0` | `0.9944`–`0.9956` / `<=0.0020` | `1.0` / `0.0` | `uiStateReplay: PASS`, `functionalEquivalence: REPLAY_ONLY`, `businessLogic: UNSUPPORTED`, A11y `PASS` | **PASS** (Layout/Replay) |
+| `multilingual_ssr` | Bilingual LTR + RTL (`/ar.html`) | `1.0` (`2/2`) | N/A | `1.0` / `0.0` | `1.0` / `0.0` | `>=0.995` / `<=0.002` | `1.0` / `0.0` | `functionalEquivalence: PASS` (Static), A11y `PASS` | **PASS** |
+| `auth_guarded` | Authenticated 403 boundary | `1.0` (`1/1` public) | `/dashboard.html` HTTP 403 preserved | `1.0` / `0.0` | `1.0` / `0.0` | `1.0` / `0.0` | `1.0` / `0.0` | `functionalEquivalence: PASS` (Static + Auth Gate), A11y `PASS` | **PASS** |
 
 - **Negative Control (`break_visual=True`)**: Deliberately broken reconstruction detected cleanly as **`FAIL`** (`negativeControlRejected: true`, `brokenPixelMismatch: 0.7931`, `brokenSsim: 0.6067`).
 - **Previously Unseen Dynamic Logic Audit (`unseen_invoice_calc`)**: Repeated toggle (`#toggle-tax`) replayed identically (`RECORDED_UI_STATE_REPLAY`), while unseen parameterized calculation (`qty=7`, `tier=enterprise`) and client validation error state (`qty=0`) honestly reported **`dynamicBusinessLogicEquivalence: "UNSUPPORTED"`** (`unsupportedCapabilities: ["parameterized_input_calculation", "client_input_validation_error_states"]`, `honestUnsupportedReported: true`).
