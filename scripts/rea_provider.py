@@ -24,8 +24,10 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 import evidence_engine  # noqa: E402
+from deepcloner_core.errors import CancellationToken, DeepClonerError, run_cancellable_popen  # noqa: E402
 
 MIN_SUPPORTED_REA_MAJOR = 7
+MAX_REA_STDOUT_BYTES = 10 * 1024 * 1024
 ENV_SECRET_KEY_RE = re.compile(
     r"(?i)(?:token|secret|password|passwd|api[_-]?key|auth|credential|session|cookie|private[_-]?key|aws_|github_|openai_|anthropic_)"
 )
@@ -64,28 +66,27 @@ def _run_rea_cmd(
     *,
     env: dict[str, str] | None = None,
     timeout_sec: float = 10.0,
+    cancel_token: CancellationToken | None = None,
 ) -> subprocess.CompletedProcess[str]:
     safe_env = _sanitized_subprocess_env(env)
     resolved_cmd = list(cmd_parts)
-    # Windows `.cmd` npm shims require shell invocation when resolved via shutil.which on .cmd,
-    # OR invoking `node <script>` directly? Prefer direct executable or safe list; on Windows,
-    # `.cmd` files cannot run cleanly with CreateProcess unless called via `cmd.exe /c` without shell=True interpolation.
     if os.name == "nt" and resolved_cmd[0].lower().endswith((".cmd", ".bat")):
         resolved_cmd = ["cmd.exe", "/d", "/s", "/c", *resolved_cmd]
-    return subprocess.run(
+    return run_cancellable_popen(
         [*resolved_cmd, *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
         env=safe_env,
-        shell=False,
-        timeout=timeout_sec,
-        check=False,
+        timeout_sec=timeout_sec,
+        max_stdout_bytes=MAX_REA_STDOUT_BYTES,
+        cancel_token=cancel_token,
     )
 
 
-def probe_rea_capability(*, env: dict[str, str] | None = None, timeout_sec: float = 8.0) -> dict[str, Any]:
+def probe_rea_capability(
+    *,
+    env: dict[str, str] | None = None,
+    timeout_sec: float = 8.0,
+    cancel_token: CancellationToken | None = None,
+) -> dict[str, Any]:
     """Detect installed REA runtime, verify version compatibility, and inspect real advertised capabilities."""
     cmd_parts = _resolve_rea_command(env)
     if not cmd_parts:
@@ -101,7 +102,7 @@ def probe_rea_capability(*, env: dict[str, str] | None = None, timeout_sec: floa
         }
 
     try:
-        ver_proc = _run_rea_cmd(cmd_parts, ["--version"], env=env, timeout_sec=timeout_sec)
+        ver_proc = _run_rea_cmd(cmd_parts, ["--version"], env=env, timeout_sec=timeout_sec, cancel_token=cancel_token)
         ver_raw = (ver_proc.stdout or ver_proc.stderr or "").strip()
         if ver_proc.returncode != 0 or not ver_raw:
             return {
@@ -129,7 +130,7 @@ def probe_rea_capability(*, env: dict[str, str] | None = None, timeout_sec: floa
                 "reason": f"REA version {ver_line!r} does not satisfy >= {MIN_SUPPORTED_REA_MAJOR}.0.0.",
             }
 
-        cap_proc = _run_rea_cmd(cmd_parts, ["capabilities", "--json"], env=env, timeout_sec=timeout_sec)
+        cap_proc = _run_rea_cmd(cmd_parts, ["capabilities", "--json"], env=env, timeout_sec=timeout_sec, cancel_token=cancel_token)
         operations: set[str] = set()
         catalog_sha: str | None = None
         package_ver = ver_line
@@ -150,7 +151,7 @@ def probe_rea_capability(*, env: dict[str, str] | None = None, timeout_sec: floa
                 pass
 
         # Also check `--help` to confirm standalone CLI command `analyze-javascript-application` exists
-        help_proc = _run_rea_cmd(cmd_parts, ["--help"], env=env, timeout_sec=timeout_sec)
+        help_proc = _run_rea_cmd(cmd_parts, ["--help"], env=env, timeout_sec=timeout_sec, cancel_token=cancel_token)
         help_text = (help_proc.stdout or "") + "\n" + (help_proc.stderr or "")
         cli_supports_js = "analyze-javascript-application" in help_text
         if cli_supports_js:
@@ -277,9 +278,12 @@ def enrich_javascript_with_rea(
     env: dict[str, str] | None = None,
     semantic_analysis: str = "structure-only",
     timeout_sec: float = 30.0,
+    cancel_token: CancellationToken | None = None,
 ) -> dict[str, Any]:
     """Execute documented REA `analyze-javascript-application` CLI when installed and compatible."""
-    probe = probe_rea_capability(env=env)
+    if cancel_token is not None:
+        cancel_token.check_cancelled()
+    probe = probe_rea_capability(env=env, cancel_token=cancel_token)
     if not probe["available"]:
         return {
             "status": "FALLBACK_NATIVE_ONLY",
@@ -319,6 +323,7 @@ def enrich_javascript_with_rea(
             ],
             env=env,
             timeout_sec=timeout_sec,
+            cancel_token=cancel_token,
         )
         if proc.returncode != 0:
             err_msg = evidence_engine.redact_sensitive_text((proc.stderr or proc.stdout or "")[:300])
@@ -342,6 +347,8 @@ def enrich_javascript_with_rea(
             "catalogDigestSha256": probe.get("catalogDigestSha256"),
             "normalizedEvidence": normalized,
         }
+    except DeepClonerError:
+        raise
     except (OSError, subprocess.TimeoutExpired, ValueError, json.JSONDecodeError) as exc:
         return {
             "status": "FALLBACK_NATIVE_ONLY",

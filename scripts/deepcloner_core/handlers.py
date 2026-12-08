@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +30,7 @@ from .contracts import (
     catalog_digest_sha256,
     validate_tool_arguments,
 )
-from .errors import DeepClonerError, ErrorTag
+from .errors import CancellationToken, DeepClonerError, ErrorTag
 from .snapshots import SnapshotManager, compare_snapshots
 from .store import DeepClonerStore
 from .token_budget import DEFAULT_AGENT_BYTE_BUDGET, TokenBudgetManager
@@ -46,12 +47,16 @@ class ToolDispatcher:
         self.snapshots = SnapshotManager(self.store)
         self.profile = profile if profile in ("full", "hot-cold") else "full"
         self.byte_budget = max(512, int(byte_budget))
+        self._tls = threading.local()
+        self._tools_lock = threading.Lock()
         self.activated_tools: set[str] = set(HOT_TOOL_NAMES) if self.profile == "hot-cold" else set(CONTRACTS_BY_NAME.keys())
 
     def advertised_contracts(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
+        with self._tools_lock:
+            active = set(self.activated_tools)
         for c in TOOL_CONTRACTS:
-            if self.profile == "hot-cold" and c.name not in self.activated_tools:
+            if self.profile == "hot-cold" and c.name not in active:
                 continue
             out.append({
                 "name": c.name,
@@ -65,7 +70,16 @@ class ToolDispatcher:
             })
         return out
 
-    def dispatch(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+    def dispatch(
+        self,
+        name: str,
+        arguments: dict[str, Any] | None = None,
+        *,
+        cancel_token: CancellationToken | None = None,
+    ) -> dict[str, Any]:
+        if cancel_token is not None:
+            cancel_token.check_cancelled()
+            cancel_token.report_progress(0, total=100, message=f"Starting {name}")
         contract = CONTRACTS_BY_NAME.get(name)
         if not contract:
             raise DeepClonerError(ErrorTag.NOT_FOUND, f"Unknown tool: {name!r}")
@@ -81,7 +95,15 @@ class ToolDispatcher:
         handler = getattr(self, f"_handle_{name}", None)
         if handler is None:
             raise DeepClonerError(ErrorTag.INTERNAL_ERROR, f"Missing handler for {name}")
-        return handler(args)
+        self._tls.cancel_token = cancel_token
+        try:
+            result = handler(args)
+        finally:
+            self._tls.cancel_token = None
+        if cancel_token is not None:
+            cancel_token.check_cancelled()
+            cancel_token.report_progress(100, total=100, message=f"Completed {name}")
+        return result
 
     def _deliver_budgeted(self, payload: Any, *, evidence_id: str, detail: str = "auto", byte_budget: int | None = None) -> dict[str, Any]:
         budget = max(512, int(byte_budget)) if byte_budget else self.byte_budget
@@ -181,7 +203,8 @@ class ToolDispatcher:
                 if n in CONTRACTS_BY_NAME:
                     c = CONTRACTS_BY_NAME[n]
                     matched.append(c)
-                    self.activated_tools.add(c.name)
+                    with self._tools_lock:
+                        self.activated_tools.add(c.name)
             page = matched
             next_offset = None
         else:
@@ -198,14 +221,17 @@ class ToolDispatcher:
             scored.sort(key=lambda pair: (pair[0], pair[1].name))
             matched = [c for _, c in scored]
             page = matched[offset : offset + limit]
-            for c in page:
-                self.activated_tools.add(c.name)
+            with self._tools_lock:
+                for c in page:
+                    self.activated_tools.add(c.name)
             next_offset = offset + len(page) if offset + len(page) < len(matched) else None
 
+        with self._tools_lock:
+            loaded_count = len(self.activated_tools)
         return {
             "profile": self.profile,
             "inventoryCount": len(TOOL_CONTRACTS),
-            "loadedCount": len(self.activated_tools),
+            "loadedCount": loaded_count,
             "totalMatches": len(matched),
             "nextOffset": next_offset,
             "catalogDigestSha256": catalog_digest_sha256(),
@@ -374,13 +400,18 @@ class ToolDispatcher:
         cache_input = {"files": files, "source_dir": source_dir}
         cached = self.store.cache_get("analyze_javascript", cache_input)
         rea_res: dict[str, Any] | None = None
+        ct = getattr(self._tls, "cancel_token", None)
         if cached is not None:
             ast_res = cached
             cache_hit = True
         else:
-            ast_res = js_ast_engine.analyze_javascript_bundle(files=files, source_dir=source_dir)
+            if ct is not None:
+                ct.report_progress(35, total=100, message="Running Babel AST parser")
+            ast_res = js_ast_engine.analyze_javascript_bundle(files=files, source_dir=source_dir, cancel_token=ct)
             if args.get("use_rea_provider"):
-                rea_res = rea_provider.enrich_javascript_with_rea(source_dir)
+                if ct is not None:
+                    ct.report_progress(70, total=100, message="Querying REA provider")
+                rea_res = rea_provider.enrich_javascript_with_rea(source_dir, cancel_token=ct)
                 ast_res["reaProvider"] = {k: v for k, v in rea_res.items() if k != "normalizedEvidence"}
             self.store.cache_put("analyze_javascript", cache_input, ast_res, session_id=sid)
             cache_hit = False

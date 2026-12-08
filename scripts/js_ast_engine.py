@@ -28,10 +28,12 @@ _ROOT_DIR = _SCRIPTS_DIR.parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 import evidence_engine  # noqa: E402
+from deepcloner_core.errors import CancellationToken, DeepClonerError, run_cancellable_popen  # noqa: E402
 
 SCHEMA_JS_ANALYSIS = "deepcloner-js-ast-analysis/v2"
 MAX_JS_FILES = 200
 MAX_JS_BYTES_PER_FILE = 1_500_000
+MAX_WORKER_STDOUT_BYTES = 10 * 1024 * 1024
 SUPPORTED_EXTENSIONS = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte")
 BABEL_WORKER_PATH = _SCRIPTS_DIR / "js_ast_babel_worker.mjs"
 
@@ -349,20 +351,21 @@ def _babel_parser_available() -> tuple[bool, str | None]:
     return proc.returncode == 0, node_exe
 
 
-def _run_babel_worker(node_exe: str, items: list[tuple[str, str]], timeout_sec: float = 25.0) -> list[dict[str, Any]]:
+def _run_babel_worker(
+    node_exe: str,
+    items: list[tuple[str, str]],
+    timeout_sec: float = 25.0,
+    cancel_token: CancellationToken | None = None,
+) -> list[dict[str, Any]]:
     payload = json.dumps({"files": [{"path": p, "content": c} for p, c in items]})
-    proc = subprocess.run(
+    proc = run_cancellable_popen(
         [node_exe, str(BABEL_WORKER_PATH)],
-        input=payload,
-        cwd=str(_ROOT_DIR),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
+        input_text=payload,
+        cwd=_ROOT_DIR,
         env=_sanitized_env(),
-        shell=False,
-        timeout=timeout_sec,
-        check=False,
+        timeout_sec=timeout_sec,
+        max_stdout_bytes=MAX_WORKER_STDOUT_BYTES,
+        cancel_token=cancel_token,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"Babel worker failed ({proc.returncode}): {proc.stderr[:300]}")
@@ -377,6 +380,7 @@ def analyze_javascript_bundle(
     max_files: int = MAX_JS_FILES,
     max_bytes_per_file: int = MAX_JS_BYTES_PER_FILE,
     use_fallback: bool = False,
+    cancel_token: CancellationToken | None = None,
 ) -> dict[str, Any]:
     """Analyze JS/TS/JSX/Vue/Svelte files & `.map` files statically under strict safety & resource bounds."""
     collected: list[tuple[str, str]] = []
@@ -434,8 +438,10 @@ def analyze_javascript_bundle(
 
     if parser_engine_used == "babel_ast" and node_exe:
         try:
-            worker_results = _run_babel_worker(node_exe, collected)
+            worker_results = _run_babel_worker(node_exe, collected, cancel_token=cancel_token)
             for item in worker_results:
+                if cancel_token is not None:
+                    cancel_token.check_cancelled()
                 p = item["path"]
                 raw_code = raw_by_path.get(p, "")
                 if not item.get("parseOk"):
@@ -456,6 +462,8 @@ def analyze_javascript_bundle(
                 item["storageRefs"] = [evidence_engine.redact_sensitive_text(s) for s in (item.get("storageRefs") or [])]
                 item["sourceMapRefs"] = SOURCE_MAP_COMMENT_RE.findall(raw_code)
                 analyzed_files.append(item)
+        except DeepClonerError:
+            raise
         except Exception as exc:
             parser_engine_used = "python_lexical_fallback"
             analyzed_files = [_analyze_file_lexical_fallback(p, c, known_paths) for p, c in collected]

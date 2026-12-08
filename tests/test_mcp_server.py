@@ -23,9 +23,25 @@ def _rpc(proc: subprocess.Popen[str], payload: dict) -> dict:
     assert proc.stdin is not None and proc.stdout is not None
     proc.stdin.write(json.dumps(payload) + "\n")
     proc.stdin.flush()
-    line = proc.stdout.readline()
-    assert line, "MCP server closed stdout unexpectedly"
-    return json.loads(line)
+    while True:
+        line = proc.stdout.readline()
+        assert line, "MCP server closed stdout unexpectedly"
+        msg = json.loads(line)
+        # Skip async JSON-RPC notifications (e.g. notifications/progress) when awaiting request response
+        if "id" in msg:
+            return msg
+
+
+def _rpc_collect_until_id(proc: subprocess.Popen[str], target_id: int | str) -> tuple[dict, list[dict]]:
+    assert proc.stdout is not None
+    notes: list[dict] = []
+    while True:
+        line = proc.stdout.readline()
+        assert line, "MCP server closed stdout unexpectedly"
+        msg = json.loads(line)
+        if msg.get("id") == target_id:
+            return msg, notes
+        notes.append(msg)
 
 
 class McpServerAndCliTests(unittest.TestCase):
@@ -240,6 +256,151 @@ class McpServerAndCliTests(unittest.TestCase):
         self.assertIn(catalog_digest_sha256(), md)
         for c in TOOL_CONTRACTS:
             self.assertIn(c.name, md)
+
+    def test_mcp_protocol_robustness_lifecycle_and_malformed_frames(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            srv_cmd = [sys.executable, str(ROOT / "scripts" / "mcp_server.py"), "--stdio", "--workspace", str(ws)]
+            proc = subprocess.Popen(srv_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+            try:
+                assert proc.stdin is not None and proc.stdout is not None
+                # 1. Pre-initialize tools/list and tools/call must fail cleanly (-32002)
+                pre = _rpc(proc, {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+                self.assertEqual(pre["error"]["code"], -32002)
+
+                # 2. Malformed JSON, non-object payload, invalid jsonrpc version, bool id, non-object params -> clean JSON-RPC errors, server stays alive
+                proc.stdin.write("{broken-json\n")
+                proc.stdin.flush()
+                self.assertEqual(json.loads(proc.stdout.readline())["error"]["code"], -32700)
+
+                for bad_msg, expected_code in (
+                    ([], -32600),
+                    ({"jsonrpc": "1.0", "id": 2, "method": "ping"}, -32600),
+                    ({"jsonrpc": "2.0", "id": True, "method": "ping"}, -32600),
+                    ({"jsonrpc": "2.0", "id": 3, "method": "ping", "params": ["bad"]}, -32602),
+                ):
+                    proc.stdin.write(json.dumps(bad_msg) + "\n")
+                    proc.stdin.flush()
+                    reply = json.loads(proc.stdout.readline())
+                    self.assertEqual(reply["error"]["code"], expected_code)
+
+                # 3. Normal initialize + progress notifications
+                init = _rpc(proc, {"jsonrpc": "2.0", "id": 4, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}})
+                self.assertEqual(init["result"]["protocolVersion"], "2025-03-26")
+                s_res = _rpc(proc, {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "create", "target_url": "https://proto.example.com/"}}})
+                sid = s_res["result"]["structuredContent"]["session"]["session_id"]
+
+                proc.stdin.write(json.dumps({
+                    "jsonrpc": "2.0",
+                    "id": 6,
+                    "method": "tools/call",
+                    "params": {
+                        "_meta": {"progressToken": "prog-js-1"},
+                        "name": "analyze_javascript",
+                        "arguments": {"session_id": sid, "files": [{"path": "a.js", "content": "export const x = 1;"}]},
+                    },
+                }) + "\n")
+                proc.stdin.flush()
+                done_msg, notes = _rpc_collect_until_id(proc, 6)
+                self.assertFalse(done_msg["result"]["isError"])
+                prog_notes = [n for n in notes if n.get("method") == "notifications/progress" and (n.get("params") or {}).get("progressToken") == "prog-js-1"]
+                self.assertGreaterEqual(len(prog_notes), 2)
+
+                # 4. Unknown method -> -32601; post-shutdown -> -32000
+                unk = _rpc(proc, {"jsonrpc": "2.0", "id": 7, "method": "tools/does_not_exist", "params": {}})
+                self.assertEqual(unk["error"]["code"], -32601)
+                _rpc(proc, {"jsonrpc": "2.0", "id": 8, "method": "shutdown", "params": {}})
+                post_shut = _rpc(proc, {"jsonrpc": "2.0", "id": 9, "method": "tools/list", "params": {}})
+                self.assertEqual(post_shut["error"]["code"], -32000)
+            finally:
+                if proc.stdin and not proc.stdin.closed:
+                    proc.stdin.close()
+                proc.wait(timeout=5)
+
+    def test_mcp_live_concurrent_notifications_cancelled_kills_subprocess(self) -> None:
+        import time
+
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            src_dir = ws / "src"
+            src_dir.mkdir()
+            (src_dir / "index.js").write_text("export function run() { return 1; }\n", encoding="utf-8")
+
+            # Fake REA CLI that answers --version/capabilities/--help fast, then blocks 20s on analyze-javascript-application
+            pid_file = ws / "slow_rea.pid"
+            fake_rea = ws / "slow_rea.py"
+            fake_rea.write_text(
+                (
+                    "import os, sys, time, json\n"
+                    f"pid_file = {str(pid_file)!r}\n"
+                    "args = sys.argv[1:]\n"
+                    "if '--version' in args:\n"
+                    "    print('7.0.0'); sys.exit(0)\n"
+                    "if 'capabilities' in args:\n"
+                    "    print(json.dumps({'capabilities':[{'groups':[{'available':True,'operations':['analyze_javascript_application']}]}]})); sys.exit(0)\n"
+                    "if '--help' in args:\n"
+                    "    print('analyze-javascript-application'); sys.exit(0)\n"
+                    "with open(pid_file, 'w') as f: f.write(str(os.getpid()))\n"
+                    "time.sleep(20)\n"
+                ),
+                encoding="utf-8",
+            )
+            env = {**os.environ, "DEEPCLONER_REA_CMD": f'"{sys.executable}" "{fake_rea}"'}
+            srv_cmd = [sys.executable, str(ROOT / "scripts" / "mcp_server.py"), "--stdio", "--workspace", str(ws)]
+            proc = subprocess.Popen(srv_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", env=env)
+            try:
+                assert proc.stdin is not None and proc.stdout is not None
+                _rpc(proc, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}})
+                s_res = _rpc(proc, {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "create", "target_url": "https://cancel.example.com/"}}})
+                sid = s_res["result"]["structuredContent"]["session"]["session_id"]
+                j_res = _rpc(proc, {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "job_create", "session_id": sid, "operation": "analyze_javascript"}}})
+                jid = j_res["result"]["structuredContent"]["job"]["job_id"]
+
+                # Launch slow in-flight tools/call (req_id=777)
+                t0 = time.monotonic()
+                proc.stdin.write(json.dumps({
+                    "jsonrpc": "2.0",
+                    "id": 777,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "analyze_javascript",
+                        "arguments": {"session_id": sid, "source_dir": str(src_dir), "use_rea_provider": True},
+                    },
+                }) + "\n")
+                proc.stdin.flush()
+
+                # Wait up to 4s for child fake_rea process to enter sleep(20)
+                deadline = time.monotonic() + 4.0
+                while not pid_file.is_file() and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertTrue(pid_file.is_file(), "Expected slow subprocess to start")
+
+                # Concurrent ping + notifications/cancelled must execute immediately while 777 is blocked!
+                proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 778, "method": "ping", "params": {}}) + "\n")
+                proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 777, "jobId": jid, "reason": "User aborted"}}) + "\n")
+                proc.stdin.flush()
+
+                responses: dict[int, dict] = {}
+                while len(responses) < 2:
+                    msg = json.loads(proc.stdout.readline())
+                    if "id" in msg:
+                        responses[int(msg["id"])] = msg
+
+                elapsed = time.monotonic() - t0
+                self.assertLess(elapsed, 6.0, f"Cancellation must terminate child quickly, took {elapsed:.2f}s")
+                self.assertIn(778, responses)
+                self.assertEqual(responses[778]["result"], {})
+                self.assertIn(777, responses)
+                self.assertEqual(responses[777]["error"]["code"], -32800)
+
+                # Persisted job state must reflect CANCELLED
+                got_jobs = _rpc(proc, {"jsonrpc": "2.0", "id": 779, "method": "tools/call", "params": {"name": "inspect_session", "arguments": {"action": "job_progress", "session_id": sid, "job_id": jid, "progress_pct": 90}}})
+                self.assertTrue(got_jobs["result"]["isError"])
+                self.assertEqual(got_jobs["result"]["structuredContent"]["tag"], "CANCELLED")
+            finally:
+                if proc.stdin and not proc.stdin.closed:
+                    proc.stdin.close()
+                proc.wait(timeout=5)
 
 
 if __name__ == "__main__":
