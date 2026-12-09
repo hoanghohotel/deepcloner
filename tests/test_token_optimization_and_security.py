@@ -477,6 +477,9 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                 return _FakeSocket(addr[0], int(addr[1]))
 
             class _FakeSSLContext:
+                verify_mode = ssl.CERT_REQUIRED
+                check_hostname = True
+
                 def wrap_socket(self, sock, server_hostname=None):
                     seen_sni_hosts.append(str(server_hostname))
                     return sock
