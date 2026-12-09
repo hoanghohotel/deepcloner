@@ -449,7 +449,9 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                         if hasattr(ctx, "route_web_socket"):
                             self.assertIn("192.168.1.99", blocked_blob)
                             ws_state = pg.evaluate("() => window.__wsRef ? window.__wsRef.readyState : -1")
-                            self.assertNotEqual(ws_state, 1, "Blocked WebSocket must never stay OPEN")
+                            self.assertEqual(ws_state, 3, "Blocked WebSocket must transition to CLOSED (3)")
+                            ws_log = pg.evaluate("() => window.__wsLog")
+                            self.assertIn(1008, ws_log)
 
                         # Verify external proxy rejects CONNECT to abnormal/metadata IPs
                         ext_proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=False)

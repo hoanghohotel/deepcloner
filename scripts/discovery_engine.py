@@ -699,7 +699,7 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
             except Exception:
                 pass
 
-        def _check_ws(ws: Any) -> None:
+        def _check_ws(ws: Any) -> Any:
             ws_url = ws.url
             ok, reason, _ = resolve_and_pin_url(ws_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=True)
             if not ok:
@@ -717,13 +717,15 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
                     task = loop.create_task(_close_blocked_ws_nonblocking(ws))
                     pending_ws_close_tasks.add(task)
                     task.add_done_callback(pending_ws_close_tasks.discard)
-                elif impl is None and hasattr(ws, "close"):
+                    return task
+                if impl is None and hasattr(ws, "close"):
                     try:
                         ws.close(code=1008, reason="ssrf_blocked")
                     except Exception:
                         pass
-                return
+                return None
             ws.connect_to_server()
+            return None
 
         context.route_web_socket("**/*", _check_ws)
 
