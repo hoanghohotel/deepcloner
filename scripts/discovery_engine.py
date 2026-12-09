@@ -686,24 +686,26 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
 
         pending_ws_close_tasks: set[Any] = set()
 
-        async def _close_blocked_ws_nonblocking(ws_route: Any) -> None:
+        async def _close_blocked_ws_nonblocking(ws_route: Any, entry: dict[str, str]) -> None:
             impl = getattr(ws_route, "_impl_obj", None)
             channel = getattr(impl, "_channel", None)
             if channel is None:
                 return
             try:
                 await asyncio.wait_for(
-                    channel.closePage(code=1008, reason="ssrf_blocked", wasClean=True, timeout=1000),
-                    timeout=1.0,
+                    channel.closePage(code=1008, reason="ssrf_blocked", wasClean=True, timeout=400),
+                    timeout=0.4,
                 )
-            except Exception:
-                pass
+                entry["closeStatus"] = "channel_closed"
+            except Exception as exc:
+                entry["closeStatus"] = f"channel_timeout_or_err:{type(exc).__name__}"
 
         def _check_ws(ws: Any) -> Any:
             ws_url = ws.url
             ok, reason, _ = resolve_and_pin_url(ws_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=True)
             if not ok:
-                blocked.append({"kind": "websocket", "url": ws_url, "reason": reason})
+                entry = {"kind": "websocket", "url": ws_url, "reason": reason}
+                blocked.append(entry)
                 try:
                     if hasattr(ws, "on_message"):
                         ws.on_message(lambda _msg: None)
@@ -714,7 +716,7 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
                 loop = getattr(ws, "_loop", None)
                 impl = getattr(ws, "_impl_obj", None)
                 if loop is not None and not loop.is_closed() and getattr(impl, "_channel", None) is not None:
-                    task = loop.create_task(_close_blocked_ws_nonblocking(ws))
+                    task = loop.create_task(_close_blocked_ws_nonblocking(ws, entry))
                     pending_ws_close_tasks.add(task)
                     task.add_done_callback(pending_ws_close_tasks.discard)
                     return task
@@ -728,6 +730,55 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
             return None
 
         context.route_web_socket("**/*", _check_ws)
+
+        if hasattr(context, "expose_binding") and hasattr(context, "add_init_script") and not getattr(context, "_dc_ws_guard_installed", False):
+            def _dc_ws_check(_source: Any, raw_ws_url: str) -> dict[str, Any]:
+                ok, reason, _ = resolve_and_pin_url(
+                    str(raw_ws_url or ""),
+                    allow_loopback=allow_loopback,
+                    resolve_dns=True,
+                    allow_ws=True,
+                )
+                return {"blocked": (not ok), "reason": reason}
+
+            try:
+                context.expose_binding("__dc_ws_check", _dc_ws_check)
+                context.add_init_script(
+                    """(() => {
+  if (globalThis.__dcWsWrapped) return;
+  globalThis.__dcWsWrapped = true;
+  const BaseWS = globalThis.WebSocket;
+  const checkFn = globalThis.__dc_ws_check;
+  if (typeof BaseWS !== 'function' || typeof checkFn !== 'function') return;
+  class DeepClonerGuardedWebSocket extends BaseWS {
+    constructor(url, protocols) {
+      super(url, protocols);
+      this.__dcBlocked = false;
+      Promise.resolve(checkFn(this.url)).then((res) => {
+        if (res && res.blocked) {
+          this.__dcBlocked = true;
+          try {
+            if (this.readyState !== 3) {
+              Object.defineProperty(this, 'readyState', { value: 3, writable: true, configurable: true });
+              this.dispatchEvent(new CloseEvent('close', { code: 1008, reason: 'ssrf_blocked', wasClean: true }));
+            }
+          } catch (_) {}
+        }
+      }).catch(() => {});
+    }
+    send(data) {
+      if (this.__dcBlocked || this.readyState === 3) {
+        throw new DOMException('WebSocket is already in CLOSING or CLOSED state.');
+      }
+      return super.send(data);
+    }
+  }
+  globalThis.WebSocket = DeepClonerGuardedWebSocket;
+})();"""
+                )
+                setattr(context, "_dc_ws_guard_installed", True)
+            except Exception:
+                pass
 
     return blocked
 
