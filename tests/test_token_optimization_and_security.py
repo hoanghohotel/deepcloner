@@ -360,6 +360,23 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         import socketserver
         import subprocess
         import threading
+        import time
+
+        ws_upstream_hits: list[tuple[str, int]] = []
+
+        class _WsSinkHandler(socketserver.BaseRequestHandler):
+            def handle(self) -> None:
+                ws_upstream_hits.append(self.client_address)
+                try:
+                    self.request.settimeout(2.0)
+                    _ = self.request.recv(1024)
+                except OSError:
+                    pass
+
+        class _WsSinkServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+            block_on_close = False
 
         class _MockSsrfPageHandler(http.server.BaseHTTPRequestHandler):
             timeout = 5.0
@@ -381,9 +398,10 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                 self.end_headers()
                 self.wfile.write(
                     b"<!doctype html><html><body><h1>SSRF Test</h1><script>"
+                    b"window.__wsLog = [];"
                     b"fetch('http://10.0.0.1/steal').catch(()=>{});"
                     b"fetch('/redir-meta').catch(()=>{});"
-                    b"try{ new WebSocket('ws://192.168.1.99/ws'); }catch(e){}"
+                    b"try{ const w=new WebSocket('ws://192.168.1.99/ws'); w.onclose=(e)=>window.__wsLog.push(e.code); window.__wsRef=w; }catch(e){}"
                     b"if(navigator.serviceWorker){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }"
                     b"</script></body></html>"
                 )
@@ -396,14 +414,23 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
             daemon_threads = True
             block_on_close = False
 
+        base_thread_ids = {t.ident for t in threading.enumerate()}
         srv = _Srv(("127.0.0.1", 0), _MockSsrfPageHandler)
-        threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
+        srv_thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.1}, name="DeepCloner-TestHttpSrv", daemon=True)
+        srv_thread.start()
+        ws_srv = _WsSinkServer(("127.0.0.1", 0), _WsSinkHandler)
+        ws_thread = threading.Thread(target=ws_srv.serve_forever, kwargs={"poll_interval": 0.1}, name="DeepCloner-TestWsSink", daemon=True)
+        ws_thread.start()
         try:
             # 1. Verify Python Playwright outbound guard + SsrfValidatingProxy (also used by access_assess.mjs Python fallback)
             import faulthandler
             import socket
             proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=True)
-            faulthandler.dump_traceback_later(60, repeat=False)
+            proxy_port = proxy._srv.server_port
+            srv_port = srv.server_port
+            ws_port = ws_srv.server_port
+            faulthandler.dump_traceback_later(30, repeat=False)
+            t_start = time.monotonic()
             try:
                 with sync_playwright() as pw:
                     br = pw.chromium.launch(headless=True, proxy={"server": proxy.server_url}, args=proxy.chromium_args)
@@ -414,33 +441,50 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                         ctx.set_default_timeout(8000)
                         blocked = discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=True)
                         pg = ctx.new_page()
-                        pg.goto(f"http://127.0.0.1:{srv.server_port}/", wait_until="networkidle", timeout=8000)
+                        pg.goto(f"http://127.0.0.1:{srv_port}/", wait_until="networkidle", timeout=8000)
                         pg.wait_for_timeout(300)
                         blocked_blob = " | ".join(f"{b['url']} {b['reason']}" for b in blocked)
                         self.assertIn("10.0.0.1", blocked_blob)
                         self.assertIn("blocked_link_local_metadata", blocked_blob)
                         if hasattr(ctx, "route_web_socket"):
                             self.assertIn("192.168.1.99", blocked_blob)
+                            ws_state = pg.evaluate("() => window.__wsRef ? window.__wsRef.readyState : -1")
+                            self.assertNotEqual(ws_state, 1, "Blocked WebSocket must never stay OPEN")
 
                         # Verify external proxy rejects CONNECT to abnormal/metadata IPs
                         ext_proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=False)
+                        ext_port = ext_proxy._srv.server_port
                         try:
                             for conn_dest in (b"169.254.169.254:80", b"0177.0.0.1:80", b"2130706433:80"):
-                                with socket.create_connection(("127.0.0.1", ext_proxy._srv.server_port), timeout=5) as sock:
+                                with socket.create_connection(("127.0.0.1", ext_port), timeout=5) as sock:
                                     sock.sendall(b"CONNECT " + conn_dest + b" HTTP/1.1\r\nHost: x\r\n\r\n")
                                     head = sock.recv(256).decode("utf-8", errors="replace")
                                     self.assertIn("403", head, f"Proxy did not block {conn_dest!r}: {head!r}")
                         finally:
                             ext_proxy.close()
+                        self.assertEqual(ext_proxy._srv.socket.fileno(), -1)
+                        self.assertFalse(ext_proxy._thread.is_alive())
 
-                        # Verify external context blocks loopback navigation when allow_loopback=False
+                        # Verify external context blocks loopback navigation AND blocked WebSocket never reaches real TCP upstream
                         ctx_ext = br.new_context(service_workers="block")
                         ctx_ext.set_default_timeout(5000)
                         blocked_ext = discovery_engine.install_playwright_outbound_guard(ctx_ext, allow_loopback=False)
                         pg_ext = ctx_ext.new_page()
                         with self.assertRaises(Exception):
-                            pg_ext.goto(f"http://127.0.0.1:{srv.server_port}/", timeout=5000)
+                            pg_ext.goto(f"http://127.0.0.1:{srv_port}/", timeout=5000)
                         self.assertTrue(any("127.0.0.1" in b["url"] for b in blocked_ext))
+
+                        if hasattr(ctx_ext, "route_web_socket"):
+                            pg_ws = ctx_ext.new_page()
+                            pg_ws.set_content(
+                                f"<script>window.__blkState=-1; const w=new WebSocket('ws://127.0.0.1:{ws_port}/forbidden'); "
+                                "w.onclose=(e)=>{window.__blkCode=e.code; window.__blkState=w.readyState;};</script>"
+                            )
+                            pg_ws.wait_for_timeout(350)
+                            self.assertTrue(any(b["kind"] == "websocket" and f":{ws_port}/forbidden" in b["url"] for b in blocked_ext))
+                            self.assertEqual(ws_upstream_hits, [], "Blocked WebSocket must never connect to upstream TCP listener")
+                            blk_state = pg_ws.evaluate("() => window.__blkState")
+                            self.assertEqual(blk_state, 3, "Blocked WebSocket must transition to CLOSED without hanging")
                     finally:
                         for c_obj in (ctx_ext, ctx):
                             if c_obj is not None:
@@ -452,8 +496,16 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                                     pass
                         br.close()
                         proxy.close()
+                elapsed = time.monotonic() - t_start
+                self.assertLess(elapsed, 25.0, f"Playwright SSRF/WebSocket check exceeded bounded timeout: {elapsed:.2f}s")
             finally:
                 faulthandler.cancel_dump_traceback_later()
+
+            # Verify proxy socket and thread shut down cleanly with no lingering listeners
+            self.assertEqual(proxy._srv.socket.fileno(), -1)
+            self.assertFalse(proxy._thread.is_alive())
+            with self.assertRaises(OSError):
+                socket.create_connection(("127.0.0.1", proxy_port), timeout=1.0).close()
 
             # 2. Verify buildPinnedChromiumArgs creates --host-resolver-rules in Node outbound_guard.mjs
             res = subprocess.run(
@@ -477,6 +529,15 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
         finally:
             srv.shutdown()
             srv.server_close()
+            ws_srv.shutdown()
+            ws_srv.server_close()
+            srv_thread.join(timeout=2.0)
+            ws_thread.join(timeout=2.0)
+
+        self.assertEqual(srv.socket.fileno(), -1)
+        self.assertEqual(ws_srv.socket.fileno(), -1)
+        leftover = [t.name for t in threading.enumerate() if t.is_alive() and t.ident not in base_thread_ids]
+        self.assertEqual(leftover, [], f"Orphaned threads detected after browser/proxy shutdown: {leftover}")
 
 
 if __name__ == "__main__":

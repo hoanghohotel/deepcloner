@@ -449,7 +449,9 @@ export async function installPlaywrightOutboundGuard(context, { allowLoopback = 
       } catch (err) {
         recordBlocked('websocket', wsUrl, err?.message || 'ssrf_blocked_ws');
         try {
-          ws.close({ code: 1008, reason: 'ssrf_blocked' });
+          if (typeof ws.onMessage === 'function') ws.onMessage(() => {});
+          if (typeof ws.onClose === 'function') ws.onClose(() => {});
+          Promise.resolve(ws.close({ code: 1008, reason: 'ssrf_blocked' })).catch(() => {});
         } catch {}
       }
     });

@@ -633,12 +633,19 @@ class SsrfValidatingProxy:
         self._srv = _ThreadedProxy(("127.0.0.1", 0), _ProxyHandler)
         self.server_url = f"http://127.0.0.1:{self._srv.server_port}"
         self.chromium_args = ["--proxy-bypass-list=<-loopback>"]
-        threading.Thread(target=self._srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
+        self._thread = threading.Thread(
+            target=self._srv.serve_forever,
+            kwargs={"poll_interval": 0.1},
+            name="DeepCloner-SsrfValidatingProxy",
+            daemon=True,
+        )
+        self._thread.start()
 
     def close(self) -> None:
         self._stop_event.set()
         self._srv.shutdown()
         self._srv.server_close()
+        self._thread.join(timeout=2.0)
 
 
 def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = False) -> list[dict[str, str]]:
@@ -675,15 +682,46 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
     context.route("**/*", _check_route)
 
     if hasattr(context, "route_web_socket"):
+        import asyncio
+
+        pending_ws_close_tasks: set[Any] = set()
+
+        async def _close_blocked_ws_nonblocking(ws_route: Any) -> None:
+            impl = getattr(ws_route, "_impl_obj", None)
+            channel = getattr(impl, "_channel", None)
+            if channel is None:
+                return
+            try:
+                await asyncio.wait_for(
+                    channel.closePage(code=1008, reason="ssrf_blocked", wasClean=True, timeout=1000),
+                    timeout=1.0,
+                )
+            except Exception:
+                pass
+
         def _check_ws(ws: Any) -> None:
             ws_url = ws.url
             ok, reason, _ = resolve_and_pin_url(ws_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=True)
             if not ok:
                 blocked.append({"kind": "websocket", "url": ws_url, "reason": reason})
                 try:
-                    ws.close(code=1008, reason="ssrf_blocked")
+                    if hasattr(ws, "on_message"):
+                        ws.on_message(lambda _msg: None)
+                    if hasattr(ws, "on_close"):
+                        ws.on_close(lambda *_args: None)
                 except Exception:
                     pass
+                loop = getattr(ws, "_loop", None)
+                impl = getattr(ws, "_impl_obj", None)
+                if loop is not None and not loop.is_closed() and getattr(impl, "_channel", None) is not None:
+                    task = loop.create_task(_close_blocked_ws_nonblocking(ws))
+                    pending_ws_close_tasks.add(task)
+                    task.add_done_callback(pending_ws_close_tasks.discard)
+                elif impl is None and hasattr(ws, "close"):
+                    try:
+                        ws.close(code=1008, reason="ssrf_blocked")
+                    except Exception:
+                        pass
                 return
             ws.connect_to_server()
 
