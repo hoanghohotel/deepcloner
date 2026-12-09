@@ -1,6 +1,8 @@
-# DeepCloner v1.5.1 — Multi-Strategy Evidence-First Skill
+# DeepCloner v2.0.0 — Next-Generation Evidence-First Website Analysis & Reconstruction Platform
 
-DeepCloner helps authorized website inspection and development for Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot and Grok Build. Modes: Foundation, Selective, Full, Extend. Inspection: automatic (when permitted), interactive login, user-operated browser extension, or offline evidence. It does **not** evade anti-bot controls or guarantee a perfect clone.
+DeepCloner is a local-first, website-agnostic AI Skill, Unified CLI (`scripts/deepcloner_cli.py`), and `stdio` MCP Server (`scripts/mcp_server.py`) for Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot, Antigravity, OpenCode, Cline, Windsurf, Qoder, Amp, and Grok Build. Modes: `foundation`, `selective`, `full`, `extend`. Architectural patterns for retained SQLite snapshots, progressive `hot-cold` MCP discovery, token budgets, and static JS graph semantics adapt MIT-licensed concepts from [morluto/rea](https://github.com/morluto/rea). It does **not** evade logins, CAPTCHA, MFA, or WAF controls.
+
+- **Next-Gen Docs**: [GAP_ANALYSIS.md](GAP_ANALYSIS.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [MCP_TOOLS.md](MCP_TOOLS.md) | [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) | [SECURITY_REPORT.md](SECURITY_REPORT.md) | [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md)
 
 ## Full documentation (3 languages)
 - [English — Complete guide](docs/guide-en.md)

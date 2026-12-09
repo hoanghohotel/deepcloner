@@ -1,6 +1,6 @@
-# DeepCloner v1.6.1 Compatibility Matrix
+# DeepCloner v2.0.0 Compatibility Matrix
 
-This matrix documents all **12 AI agent platforms**, **4 browser extensions**, and **OS support** for DeepCloner `1.6.1`.
+This matrix documents all **12 AI agent platforms**, **4 browser extensions**, and **OS support** for DeepCloner `2.0.0`.
 
 > **Live Discovery Status**: In live runtime tests on commit PR #9, OpenAI Codex (`codex-cli 0.172.0` / `gpt-6.2-astra`) and isolated Antigravity subagent sessions passed live execution (`examples/02-independent-website/CODEX_EXECUTION_SUMMARY.json`). All other 10 agent hosts and 4 browser extension targets remain `NOT_TESTED` for live host runtime discovery; offline archive structure, manifests, `SKILL.md` frontmatter, secret scanning, and SHA256 checksums are validated by `scripts/validate_packages.py`.
 
@@ -49,7 +49,7 @@ All browser extension packages are built from `browser-extension/build.py` as **
 | OS | CI Runner | Python Universal Installer (`universal_installer.py`) | Node.js Scripts (`scripts/*.mjs`) | Browser Extensions (MV3) | Notes |
 |----|-----------|-------------------------------------------------------|-----------------------------------|--------------------------|-------|
 | **Windows** | `windows-2025` | Supported (Python 3.11+, `PYTHONUTF8=1`) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Symlinked target paths and path-traversal entries are rejected by installer & validator. |
-| **macOS** | `macos-15` | Supported (Python 3.11+) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Temporary paths normalized for `/private/var` vs `/var` in CI. |
+| **macOS** | `macos-15-intel` | Supported (Python 3.11+) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Temporary paths normalized for `/private/var` vs `/var` in CI. |
 | **Linux** | `ubuntu-24.04` | Supported (Python 3.11 / 3.12) | Supported (Node 22+) | Supported (Chrome / Brave / Edge / Firefox) | Primary release build and security QA runner. |
 
 ---

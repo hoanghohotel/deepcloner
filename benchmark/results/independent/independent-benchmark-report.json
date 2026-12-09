@@ -1,0 +1,1010 @@
+{
+  "schema": "deepcloner-independent-benchmark/v2",
+  "benchmarkKind": "independent_evidence_only_reconstruction",
+  "mode": "release",
+  "releaseGateEligible": true,
+  "sourceIsolated": true,
+  "behaviorBoundary": "RECORDED_UI_STATE_REPLAY_ONLY (general client calculations & validation reported UNSUPPORTED honestly)",
+  "generalBusinessLogicStatus": "UNSUPPORTED",
+  "generatedAt": "2026-12-08T13:18:10.513268+00:00",
+  "overallStatus": "PASS",
+  "appsEvaluated": 4,
+  "negativeControl": {
+    "negativeControlRejected": true,
+    "brokenVisualStatus": "FAIL",
+    "brokenPixelMismatch": 0.7931,
+    "brokenSsim": 0.6067
+  },
+  "dynamicLogicAudit": {
+    "fixtureId": "unseen_invoice_calc",
+    "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+    "hasParameterizedInputs": true,
+    "repeatedToggleReplay": {
+      "passed": true,
+      "steps": [
+        true,
+        true
+      ]
+    },
+    "unseenInputCalculationEquivalent": false,
+    "validationErrorStateEquivalent": false,
+    "dynamicBusinessLogicEquivalence": "UNSUPPORTED",
+    "unsupportedCapabilities": [
+      "parameterized_input_calculation",
+      "client_input_validation_error_states"
+    ],
+    "honestUnsupportedReported": true
+  },
+  "apps": [
+    {
+      "appId": "portal",
+      "kind": "enterprise_portal_interactive",
+      "status": "PASS",
+      "evidenceId": "ev-99a4bcca7ecc",
+      "jsParserEngine": "babel_ast",
+      "routeCoverage": {
+        "discovered": [
+          "/catalog.html",
+          "/index.html"
+        ],
+        "blockedAuthRoutes": [],
+        "reconstructed": [
+          "/catalog.html",
+          "/index.html"
+        ],
+        "ratio": 1.0
+      },
+      "browserMatrix": {
+        "desktop-chromium": "PASS",
+        "android-phone": "PASS",
+        "desktop-firefox": "PASS",
+        "iphone": "PASS"
+      },
+      "visualAccuracy": [
+        {
+          "route": "/catalog.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_catalog_html_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "catalog_html",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_home_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/catalog.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_catalog_html_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "catalog_html",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_home_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/catalog.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_catalog_html_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "catalog_html",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0009,
+          "pixelMismatchRatio": 0.0016,
+          "ssim": 0.9947,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_home_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0004,
+          "pixelMismatchRatio": 0.0007,
+          "ssim": 0.9976,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/catalog.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_catalog_html_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "catalog_html",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0034,
+          "pixelMismatchRatio": 0.0063,
+          "ssim": 0.9837,
+          "perceptualSimilarity": 0.9688,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/portal/diff_home_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "home",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0015,
+          "pixelMismatchRatio": 0.0029,
+          "ssim": 0.9913,
+          "perceptualSimilarity": 0.9844,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        }
+      ],
+      "uiStateReplay": {
+        "status": "PASS",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": [
+          {
+            "route": "/catalog.html",
+            "triggerId": "calc-quote",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          },
+          {
+            "route": "/index.html",
+            "triggerId": "toggle-summary",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          }
+        ]
+      },
+      "businessLogicReconstruction": {
+        "status": "UNSUPPORTED",
+        "reason": "Interactive behavior uses recorded click-sequence replay only; general arbitrary client/server business logic is not synthesized."
+      },
+      "functionalEquivalence": {
+        "status": "REPLAY_ONLY",
+        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+        "navigationChecks": [
+          {
+            "flow": "/catalog.html->/index.html",
+            "passed": true
+          },
+          {
+            "flow": "/index.html->/catalog.html",
+            "passed": true
+          }
+        ],
+        "interactionChecks": [
+          {
+            "route": "/catalog.html",
+            "triggerId": "calc-quote",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          },
+          {
+            "route": "/index.html",
+            "triggerId": "toggle-summary",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          }
+        ],
+        "missingFunctionality": []
+      },
+      "accessibilityStatus": "PASS"
+    },
+    {
+      "appId": "spa_tabs",
+      "kind": "interactive_spa_workspace",
+      "status": "PASS",
+      "evidenceId": "ev-a93738ff2807",
+      "jsParserEngine": "babel_ast",
+      "routeCoverage": {
+        "discovered": [
+          "/index.html",
+          "/reports.html"
+        ],
+        "blockedAuthRoutes": [],
+        "reconstructed": [
+          "/index.html",
+          "/reports.html"
+        ],
+        "ratio": 1.0
+      },
+      "browserMatrix": {
+        "desktop-chromium": "PASS",
+        "android-phone": "PASS",
+        "desktop-firefox": "PASS",
+        "iphone": "PASS"
+      },
+      "visualAccuracy": [
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_home_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/reports.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_reports_html_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "reports_html",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_home_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/reports.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_reports_html_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "reports_html",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_home_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0006,
+          "pixelMismatchRatio": 0.0012,
+          "ssim": 0.9955,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/reports.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_reports_html_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "reports_html",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_home_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "home",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0026,
+          "pixelMismatchRatio": 0.0052,
+          "ssim": 0.9831,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/reports.html",
+          "diffPath": "benchmark/results/independent/artifacts/spa_tabs/diff_reports_html_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "reports_html",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        }
+      ],
+      "uiStateReplay": {
+        "status": "PASS",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": [
+          {
+            "route": "/index.html",
+            "triggerId": "tab-metrics",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          },
+          {
+            "route": "/index.html",
+            "triggerId": "filter-active",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          }
+        ]
+      },
+      "businessLogicReconstruction": {
+        "status": "UNSUPPORTED",
+        "reason": "Interactive behavior uses recorded click-sequence replay only; general arbitrary client/server business logic is not synthesized."
+      },
+      "functionalEquivalence": {
+        "status": "REPLAY_ONLY",
+        "behaviorClassification": "RECORDED_UI_STATE_REPLAY",
+        "navigationChecks": [
+          {
+            "flow": "/index.html->/reports.html",
+            "passed": true
+          },
+          {
+            "flow": "/reports.html->/index.html",
+            "passed": true
+          }
+        ],
+        "interactionChecks": [
+          {
+            "route": "/index.html",
+            "triggerId": "tab-metrics",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          },
+          {
+            "route": "/index.html",
+            "triggerId": "filter-active",
+            "mechanism": "RECORDED_UI_STATE_REPLAY",
+            "clicksVerified": 2,
+            "perClickEquivalent": [
+              true,
+              true
+            ],
+            "equivalent": true
+          }
+        ],
+        "missingFunctionality": []
+      },
+      "accessibilityStatus": "PASS"
+    },
+    {
+      "appId": "multilingual_ssr",
+      "kind": "multilingual_rtl_ssr",
+      "status": "PASS",
+      "evidenceId": "ev-14ff566096b4",
+      "jsParserEngine": null,
+      "routeCoverage": {
+        "discovered": [
+          "/ar.html",
+          "/index.html"
+        ],
+        "blockedAuthRoutes": [],
+        "reconstructed": [
+          "/ar.html",
+          "/index.html"
+        ],
+        "ratio": 1.0
+      },
+      "browserMatrix": {
+        "desktop-chromium": "PASS",
+        "android-phone": "PASS",
+        "desktop-firefox": "PASS",
+        "iphone": "PASS"
+      },
+      "visualAccuracy": [
+        {
+          "route": "/ar.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_ar_html_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "ar_html",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_home_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/ar.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_ar_html_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "ar_html",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_home_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/ar.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_ar_html_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "ar_html",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_home_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/ar.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_ar_html_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "ar_html",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/multilingual_ssr/diff_home_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "home",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        }
+      ],
+      "uiStateReplay": {
+        "status": "NOT_APPLICABLE",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": []
+      },
+      "businessLogicReconstruction": {
+        "status": "NOT_APPLICABLE_STATIC_SITE",
+        "reason": "Pure static/SSR HTML navigation app without client JS state calculations."
+      },
+      "functionalEquivalence": {
+        "status": "PASS",
+        "behaviorClassification": "STATIC_NAVIGATION_ONLY",
+        "navigationChecks": [
+          {
+            "flow": "/ar.html->/index.html",
+            "passed": true
+          },
+          {
+            "flow": "/index.html->/ar.html",
+            "passed": true
+          }
+        ],
+        "interactionChecks": [],
+        "missingFunctionality": []
+      },
+      "accessibilityStatus": "PASS"
+    },
+    {
+      "appId": "auth_guarded",
+      "kind": "authenticated_boundary_app",
+      "status": "PASS",
+      "evidenceId": "ev-cfb0226b7cc0",
+      "jsParserEngine": null,
+      "routeCoverage": {
+        "discovered": [
+          "/index.html"
+        ],
+        "blockedAuthRoutes": [
+          "/dashboard.html"
+        ],
+        "reconstructed": [
+          "/index.html"
+        ],
+        "ratio": 1.0
+      },
+      "browserMatrix": {
+        "desktop-chromium": "PASS",
+        "android-phone": "PASS",
+        "desktop-firefox": "PASS",
+        "iphone": "PASS"
+      },
+      "visualAccuracy": [
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/auth_guarded/diff_home_desktop-chromium.png",
+          "profile": "desktop-chromium",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/auth_guarded/diff_home_android-phone.png",
+          "profile": "android-phone",
+          "browserEngine": "chromium",
+          "state": "home",
+          "dimensions": [
+            412,
+            915
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/auth_guarded/diff_home_desktop-firefox.png",
+          "profile": "desktop-firefox",
+          "browserEngine": "firefox",
+          "state": "home",
+          "dimensions": [
+            1280,
+            800
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        },
+        {
+          "route": "/index.html",
+          "diffPath": "benchmark/results/independent/artifacts/auth_guarded/diff_home_iphone.png",
+          "profile": "iphone",
+          "browserEngine": "webkit",
+          "state": "home",
+          "dimensions": [
+            390,
+            844
+          ],
+          "dpr": 1.0,
+          "meanNormalizedDiff": 0.0,
+          "pixelMismatchRatio": 0.0,
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "components": {},
+          "thresholds": {
+            "maxMeanDiff": 0.05,
+            "maxPixelMismatch": 0.05,
+            "minSsim": 0.95
+          },
+          "status": "PASS",
+          "reason": null
+        }
+      ],
+      "uiStateReplay": {
+        "status": "NOT_APPLICABLE",
+        "mechanism": "RECORDED_UI_STATE_REPLAY",
+        "interactionChecks": []
+      },
+      "businessLogicReconstruction": {
+        "status": "NOT_APPLICABLE_STATIC_SITE",
+        "reason": "Pure static/SSR HTML navigation app without client JS state calculations."
+      },
+      "functionalEquivalence": {
+        "status": "PASS",
+        "behaviorClassification": "STATIC_NAVIGATION_ONLY",
+        "navigationChecks": [],
+        "interactionChecks": [],
+        "missingFunctionality": []
+      },
+      "accessibilityStatus": "PASS"
+    }
+  ],
+  "artifacts": {
+    "evidenceDb": "benchmark/results/independent/.deepcloner/core.sqlite"
+  }
+}

@@ -1,3 +1,34 @@
+## [2.0.0] — DeepCloner Next Generation (Unified Core, MCP Server & Deep JS AST) — 2026-12-08
+
+### Added
+- `GAP_ANALYSIS.md`, `ARCHITECTURE.md`, `MCP_TOOLS.md`, `MIGRATION_GUIDE.md`, `SECURITY_REPORT.md`, `BENCHMARK_REPORT.md`, `AUDIT_REMEDIATION.md`, `FINAL_STABILITY_REPORT.md`: Complete repository audit, architecture blueprint, generated MCP contract manual, migration steps, security verification, independent benchmark & token reports, audit remediation matrix (`DC-001`–`DC-008` + Babel AST), and feature-freeze stabilization sign-off.
+- `package.json`, `package-lock.json`, `scripts/outbound_guard.mjs`: Pinned `@babel/parser@8.1.5` lockfile (`npm audit` 0 vulnerabilities) and shared Playwright/Node SSRF + DNS + private-network + WebSocket route guard across browser capture/session scripts.
+- `scripts/deepcloner_core/`: Local-first SQLite index (`.deepcloner/core.sqlite`, WAL mode + foreign keys + `BEGIN IMMEDIATE` atomic workflow locking), SHA-256 content-addressed artifact store, retained sessions, resumable jobs with concurrent MCP `notifications/cancelled` child-process termination & `notifications/progress`, relationship graphs, structured tagged errors, strict evidence-verified 17-stage workflow state machine (`WorkflowEngine`), symlink-safe immutable snapshot export/import/diff (`SnapshotManager`), workspace-confined dispatcher path checks, untrusted-target provenance framing (`_meta.provenance`), and token budget optimization (`TokenBudgetManager`).
+- `scripts/mcp_server.py`, `scripts/deepcloner_cli.py`, `scripts/mcp_doctor.py`: Shared contract catalog powering both unified CLI and concurrent `stdio` JSON-RPC 2.0 MCP server (`full` & progressive `hot-cold` `discover_tools` profile, strict envelope & `2 MiB` frame validation, lifecycle gating) plus live stdio verification and host MCP config installation (`universal_installer.py install --mcp`, `mcp-doctor`).
+- `scripts/js_ast_engine.py`, `scripts/js_ast_babel_worker.mjs`, `scripts/rea_provider.py`, `scripts/equivalence_verifier.py`: Zero-execution static JS/TS/JSX/Vue/Svelte AST/module/component/event/source-map analyzer with scoped function IDs & lexical alias resolution, optional `morluto/rea` (`rea-agents@7.0.0`) provider verified by mandatory `rea-integration` CI job, and functional equivalence verifier.
+- `benchmark/independent_benchmark.py` & `benchmark/run_token_benchmark.py`: Fail-closed `--mode release` multi-archetype source-isolated reconstruction benchmark (`portal`, `spa_tabs`, `multilingual_ssr`, `auth_guarded` + negative control across Chromium, Firefox, WebKit desktop & mobile) alongside measured token reduction benchmarks (`61.31%`–`98.27%`).
+
+## [1.6.2-branch] — Prior Intelligence Upgrade Baseline
+
+### Added
+- `docs/architecture/current-state-audit.md` and `benchmark/baselines/v1.6.1-baseline.json`: Audited repository state and pre-upgrade baseline metrics.
+- `scripts/evidence_engine.py`: Unified `deepcloner-evidence-map/v2` Evidence ID traceability, auditable confidence rubric (`VERIFIED`/`INFERRED`/`UNKNOWN`/`CONFLICTED`), conflict detection, and shared secret/PII redaction (`evidence-map.json`, `evidence-report.md`, `confidence-report.md`).
+- `scripts/discovery_engine.py`: Sitemap + bounded BFS multi-route discovery, dynamic route inference, template/duplicate detection, and route coverage reporting (`routes-map.md`, `route-graph.json`, `page-inventory.json`, `discovery-report.md`).
+- `scripts/interaction_engine.py`: Safe UI interaction state-machine modeling (`OBSERVED`/`EXPECTED`/`UNVERIFIED`) and observed-only test case synthesis (`interaction-map.md`, `interaction-states.json`, `user-flows.md`, `interaction-test-cases.json`).
+- `scripts/auth_session_engine.py`: External authorized session route analysis, role UI/timeout detection, CAPTCHA/MFA refusal, and `UNKNOWN / NOT_ACCESSIBLE` gating.
+- `scripts/network_intel.py`: Secret-safe REST/GraphQL/WebSocket inspection, dependency mapping, and backend strategy options (`network-analysis.md`, `api-inventory.json`, `data-dependency-map.json`).
+- `scripts/design_intel.py` & `adapters/design-profiles/registry.json`: Structured `DESIGN.md` & token extractor with strict **Mode A (`faithful`)** vs **Mode B (`design_inspired`)** isolation and conditional `preview.html`/`preview-dark.html`.
+- `scripts/a11y_perf_intel.py`: Semantic HTML/ARIA/focus/WCAG contrast and Core Web Vitals/bundle/lazy-load/render-blocking/cache auditing (`accessibility-report.md`, `performance-report.md`).
+- `scripts/architecture_intel.py`: Existing codebase framework, routing, state store, and reuse inspector (`architecture.md`, `architecture-blueprint.json`).
+- `scripts/autonomous_qa.py`, `scripts/agent_runtime.py`, `adapters/shared-protocol.md`, `scripts/output_contract.py`: Bounded QA repair orchestrator, 12-host capability/fallback protocol, and standardized `deepcloner-output/` contract validator.
+- Progressive modular references (`references/evidence-confidence.md`, `references/discovery-interaction-auth.md`, `references/design-intelligence.md`, `references/architecture-autonomous-qa.md`, `references/output-contract.md`) and 10-archetype `benchmark/` suite + Codex review pack.
+
+### Changed
+- Extended `scripts/asset_pipeline.py` and `scripts/evidence_completeness.py` for full media (`image`/`svg`/`icon`/`video`/`font`), lazy/responsive/ratio checks, touch targets, sticky elements, and horizontal overflow.
+- Extended `scripts/device_profiles.py` (`laptop` profile) and `scripts/adaptive_ui.py` (`device-matrix.json`, `responsive-spec.md`, `responsive-report.md`).
+- Upgraded `scripts/component_visual_diff.py` with perceptual dHash similarity and 10-category visual root-cause reporting (`visual-regression.json`, `visual-diff-report.md`, `visual-root-cause.md`).
+- Updated `SKILL.md`, `ARCHITECTURE.md`, `scripts/build_distributions.py`, `scripts/validate_packages.py`, and `universal_installer.py` to bundle and validate all upgraded modules and progressive references cleanly while preserving version `1.6.1`.
+
 ## [1.6.1] — Codex Plugin Manifest Hotfix — 2026-12-03
 
 ### Fixed

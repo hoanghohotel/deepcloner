@@ -1,0 +1,64 @@
+name: Independent QA
+on:
+  push:
+    branches: ['master', 'main', 'feature/**', 'feat/**']
+  pull_request:
+    branches: ['master', 'main']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: independent-qa-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  functional-and-packaging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Install pinned Babel AST parser from lockfile
+        run: npm ci --ignore-scripts
+      - run: python -m pip install Pillow==11.1.0 playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Run functional and packaging checks
+        env:
+          REQUIRE_PLAYWRIGHT: '1'
+        run: bash ci/independent_qa.sh "$RUNNER_TEMP/independent-qa"
+      - name: Emit failure diagnostics annotation
+        if: ${{ failure() }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "independent-qa"
+          parts = []
+          st = out_dir / "status.txt"
+          if st.is_file():
+              parts.append("STATUS: " + st.read_text(encoding="utf-8", errors="replace").strip())
+          log = out_dir / "tests.log"
+          if log.is_file():
+              txt = log.read_text(encoding="utf-8", errors="replace")
+              idx = txt.find("======================================================================")
+              snippet = txt[idx:] if idx != -1 else txt[-3200:]
+              parts.append(snippet[-3400:])
+          msg = "\n".join(parts)
+          escaped = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error title=Independent QA failure::{escaped}")
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: independent-qa-results
+          path: |
+            ${{ runner.temp }}/independent-qa/*.log
+            ${{ runner.temp }}/independent-qa/status.txt
+            ${{ runner.temp }}/independent-qa/dist/SHA256SUMS.txt
+          retention-days: 14

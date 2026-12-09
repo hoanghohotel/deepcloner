@@ -144,7 +144,37 @@ def check_local_scanners(root: Path) -> list[dict]:
     return results
 
 
-def build_report(root: Path = ROOT, threshold: float = 80.0, include_coverage: bool = True) -> dict:
+def check_independent_benchmark(root: Path) -> dict:
+    if importlib.util.find_spec('playwright') is None:
+        return {
+            'id': 'independent-reconstruction-benchmark',
+            'status': 'NOT_TESTED',
+            'details': 'playwright not installed in current Python environment',
+        }
+    bench_script = root / 'benchmark' / 'independent_benchmark.py'
+    if not bench_script.is_file():
+        return {
+            'id': 'independent-reconstruction-benchmark',
+            'status': 'FAIL',
+            'details': f'Missing benchmark runner: {bench_script}',
+        }
+    with tempfile.TemporaryDirectory() as td:
+        proc = subprocess.run(
+            [sys.executable, str(bench_script), '--mode', 'release', '--out-dir', td],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return {
+            'id': 'independent-reconstruction-benchmark',
+            'status': 'PASS' if proc.returncode == 0 else 'FAIL',
+            'exitCode': proc.returncode,
+            'details': 'Executed source-isolated multi-archetype reconstruction benchmark in release mode',
+        }
+
+
+def build_report(root: Path = ROOT, threshold: float = 80.0, include_coverage: bool = True, include_independent_benchmark: bool = False) -> dict:
     checks = [
         check_unittest(root),
         check_js_syntax(root),
@@ -152,6 +182,8 @@ def build_report(root: Path = ROOT, threshold: float = 80.0, include_coverage: b
     ]
     if include_coverage:
         checks.append(check_coverage(root, threshold=threshold))
+    if include_independent_benchmark or importlib.util.find_spec('playwright') is not None:
+        checks.append(check_independent_benchmark(root))
     checks.extend(check_local_scanners(root))
 
     statuses = {c['status'] for c in checks}
@@ -176,9 +208,10 @@ def main(argv=None) -> int:
     ap.add_argument('--out', default='quality-gate-report.json')
     ap.add_argument('--threshold', type=float, default=80.0)
     ap.add_argument('--skip-coverage', action='store_true')
+    ap.add_argument('--include-independent-benchmark', action='store_true')
     args = ap.parse_args(argv)
 
-    report = build_report(ROOT, threshold=args.threshold, include_coverage=not args.skip_coverage)
+    report = build_report(ROOT, threshold=args.threshold, include_coverage=not args.skip_coverage, include_independent_benchmark=args.include_independent_benchmark)
     out_path = Path(args.out)
     out_path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'overallStatus': report['overallStatus'], 'out': str(out_path)}))

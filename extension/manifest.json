@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DeepCloner Browser Companion",
-  "version": "1.6.1",
+  "version": "2.0.0",
   "description": "User-controlled, local evidence collection for authorized website inspections.",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {"default_popup": "popup.html", "default_title": "DeepCloner Capture"}

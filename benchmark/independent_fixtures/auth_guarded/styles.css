@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background-color: #fafafa; color: #18181b; line-height: 1.5; }
+.auth-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background-color: #f4f4f5; border-bottom: 1px solid #d4d4d8; }
+.main-nav a { margin-left: 16px; color: #1d4ed8; text-decoration: none; font-weight: 600; }
+.auth-main { max-width: 960px; margin: 0 auto; padding: 28px 24px; }

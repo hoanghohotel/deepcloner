@@ -15,7 +15,7 @@ import sys
 import tempfile
 import uuid
 
-def _canonical_version(default: str = '1.6.1') -> str:
+def _canonical_version(default: str = '2.0.0') -> str:
     """Resolve canonical package version from adapters/registry.json when present."""
     reg_path = Path(__file__).resolve().parent / 'adapters' / 'registry.json'
     if reg_path.is_file():
@@ -117,6 +117,15 @@ def payload(source: Path, to: Path) -> None:
         if (source / dirname).is_dir():
             shutil.copytree(source / dirname, to / dirname,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '.DS_Store'))
+    for fname in ('registry.json', 'shared-protocol.md'):
+        src_adp = source / 'adapters' / fname
+        if src_adp.is_file():
+            (to / 'adapters').mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_adp, to / 'adapters' / fname)
+    profiles_dir = source / 'adapters' / 'design-profiles'
+    if profiles_dir.is_dir():
+        shutil.copytree(profiles_dir, to / 'adapters' / 'design-profiles',
+                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '.DS_Store'))
     (to / MARKER).write_text(json.dumps({
         'tool': 'deepcloner-universal-installer',
         'installer_version': VERSION,
@@ -440,12 +449,22 @@ def prompt_interactive_selection(project: Path, scope: str) -> list[str]:
     return list(dict.fromkeys(chosen))
 
 
+def _load_mcp_doctor(source: Path):
+    doc_path = source / 'scripts' / 'mcp_doctor.py'
+    if not doc_path.is_file():
+        raise RuntimeError(f'Missing MCP doctor module: {doc_path}')
+    spec = importlib.util.spec_from_file_location('mcp_doctor', doc_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='DeepCloner universal installer / doctor (offline; stdlib only)')
     parser.add_argument(
         'action',
         nargs='?',
-        choices=['install', 'doctor', 'detect', 'uninstall', 'rollback', 'version', 'export'],
+        choices=['install', 'doctor', 'detect', 'uninstall', 'rollback', 'version', 'export', 'mcp-doctor'],
         default='install',
     )
     parser.add_argument('--platform', default='detect', help='detect | all | codex,claude,gemini,cursor,copilot,grok,opencode,cline,windsurf,amp,qoder,antigravity')
@@ -453,6 +472,7 @@ def main(argv=None):
     parser.add_argument('--project', default='.', help='Project root (default current directory)')
     parser.add_argument('--out', default='dist', help='Output directory for export action')
     parser.add_argument('--force', action='store_true', help='Backup and replace existing DeepCloner skill directories')
+    parser.add_argument('--mcp', action='store_true', help='Also install or inspect project MCP server configs')
     parser.add_argument('--dry-run', action='store_true', help='Print actions without writes')
     parser.add_argument('--interactive', action='store_true', help='Interactively select target platforms')
     parser.add_argument('--version', action='store_true', help='Print installer and skill version and exit')
@@ -467,6 +487,13 @@ def main(argv=None):
             print('Detected (heuristic): ' + (', '.join(found) if found else 'none'))
             print('If missing, choose --platform explicitly; browser/IDE detection is not guaranteed.')
             return 0
+        if args.action == 'mcp-doctor':
+            mod = _load_mcp_doctor(source)
+            rep = mod.run_stdio_doctor(workspace=project)
+            selected_plats = resolve_selection(args, project) if args.platform != 'detect' else list(TARGETS)
+            rep['clientConfigs'] = mod.check_mcp_configs(selected_plats, project)
+            print(json.dumps(rep, indent=2))
+            return 0 if rep['status'] == 'PASS' else 1
         if args.interactive:
             selected = prompt_interactive_selection(project, args.scope)
         else:
@@ -479,7 +506,12 @@ def main(argv=None):
             return 0
         plan = build_plan(selected, project, args.scope)
         if args.action == 'doctor':
-            return doctor(plan)
+            rc = doctor(plan)
+            if args.mcp:
+                mod = _load_mcp_doctor(source)
+                for row in mod.check_mcp_configs(selected, project):
+                    print(f"[MCP] {row['platform']}: {row['status']} ({row['configPath']})")
+            return rc
         if args.action == 'uninstall':
             uninstall_plan(plan, args.dry_run)
             return 0
@@ -487,6 +519,10 @@ def main(argv=None):
             rollback_plan(plan, args.dry_run)
             return 0
         install_plan(plan, source, args.force, args.dry_run)
+        if args.mcp:
+            mod = _load_mcp_doctor(source)
+            for row in mod.install_mcp_configs(selected, project, dry_run=args.dry_run):
+                print(f"[MCP] {row['platform']}: {row['status']} ({row['configPath']})")
         if not args.dry_run:
             print('Installed. Restart agent/session and verify skill discovery in its UI.')
             print('Codex often uses $deepcloner; invocation differs by host.')

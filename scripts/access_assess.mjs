@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { assertSafeOutboundUrl, buildPinnedChromiumArgs, installPlaywrightOutboundGuard, isLoopbackHostname, startSsrfValidatingProxy } from './outbound_guard.mjs';
 
 const args = process.argv.slice(2);
 const target = args.find((s) => /^https?:\/\//i.test(s));
@@ -16,6 +17,8 @@ if (!target) {
 }
 const u = new URL(target);
 if (u.username || u.password) throw Error('Embedded URL credentials prohibited');
+const allowLoopback = isLoopbackHostname(u.hostname);
+const pinnedTarget = await assertSafeOutboundUrl(u.toString(), { allowLoopback });
 const out = path.resolve(get('--out', 'docs/deepcloner/access-report.json'));
 
 function classify(httpStatus, finalUrl, title, hints) {
@@ -36,10 +39,16 @@ async function runNodePlaywright() {
   const pw = await import('playwright');
   const chromium = pw.chromium || pw.default?.chromium;
   if (!chromium) throw new Error('Playwright chromium export missing');
+  const ssrfProxy = await startSsrfValidatingProxy({ allowLoopback });
   let browser;
   try {
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({
+      headless: true,
+      proxy: { server: ssrfProxy.serverUrl },
+      args: [...buildPinnedChromiumArgs(pinnedTarget), ...ssrfProxy.chromiumArgs],
+    });
     const context = await browser.newContext({ serviceWorkers: 'block' });
+    await installPlaywrightOutboundGuard(context, { allowLoopback });
     const page = await context.newPage();
     const response = await page.goto(u.toString(), { timeout: 20000, waitUntil: 'domcontentloaded' });
     const httpStatus = response?.status() ?? null;
@@ -51,25 +60,39 @@ async function runNodePlaywright() {
     return { status, reason, httpStatus, finalUrl, title };
   } finally {
     if (browser) await browser.close();
+    await ssrfProxy.close();
   }
 }
 
 function runPythonPlaywrightFallback() {
+  const scriptsDir = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');
   const pyScript = [
     'import json, sys, urllib.parse',
+    `sys.path.insert(0, ${JSON.stringify(scriptsDir)})`,
+    'import discovery_engine',
     'from playwright.sync_api import sync_playwright',
     'url = sys.argv[1]',
+    'pu0 = urllib.parse.urlparse(url)',
+    'allow_lb = (pu0.hostname or "").lower() in {"127.0.0.1", "localhost", "::1"}',
+    'ok, reason, pinned = discovery_engine.resolve_and_pin_url(url, allow_loopback=allow_lb, resolve_dns=True)',
+    'if not ok: raise RuntimeError(f"SSRF blocked: {reason}")',
+    'launch_args = [f"--host-resolver-rules=MAP {pu0.hostname} {pinned}"] if (pinned and not allow_lb and pu0.hostname != pinned) else []',
+    'proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=allow_lb)',
     'with sync_playwright() as p:',
-    '  b = p.chromium.launch(headless=True)',
-    '  ctx = b.new_context(service_workers="block")',
-    '  pg = ctx.new_page()',
-    '  resp = pg.goto(url, timeout=20000, wait_until="domcontentloaded")',
-    '  pu = urllib.parse.urlparse(pg.url)',
-    '  hints = ""',
-    '  try: hints = pg.locator("body").inner_text(timeout=4000)[:1600]',
-    '  except Exception: pass',
-    '  print(json.dumps({"httpStatus": resp.status if resp else None, "finalUrl": f"{pu.scheme}://{pu.netloc}{pu.path}", "title": (pg.title() or "")[:120], "hints": hints}))',
-    '  ctx.close(); b.close()',
+    '  try:',
+    '    b = p.chromium.launch(headless=True, proxy={"server": proxy.server_url}, args=[*launch_args, *proxy.chromium_args])',
+    '    ctx = b.new_context(service_workers="block")',
+    '    discovery_engine.install_playwright_outbound_guard(ctx, allow_loopback=allow_lb)',
+    '    pg = ctx.new_page()',
+    '    resp = pg.goto(url, timeout=20000, wait_until="domcontentloaded")',
+    '    pu = urllib.parse.urlparse(pg.url)',
+    '    hints = ""',
+    '    try: hints = pg.locator("body").inner_text(timeout=4000)[:1600]',
+    '    except Exception: pass',
+    '    print(json.dumps({"httpStatus": resp.status if resp else None, "finalUrl": f"{pu.scheme}://{pu.netloc}{pu.path}", "title": (pg.title() or "")[:120], "hints": hints}))',
+    '    ctx.close(); b.close()',
+    '  finally:',
+    '    proxy.close()',
   ].join('\n');
   const candidates = [process.env.DEEPCLONER_PYTHON, 'python3', 'python'].filter(Boolean);
   let lastErr = null;

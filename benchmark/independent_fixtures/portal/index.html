@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora Ledger — Home</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <strong class="brand-name">Aurora Ledger</strong>
+    <nav class="main-nav">
+      <a href="/index.html">Home</a>
+      <a href="/catalog.html">Catalog</a>
+    </nav>
+  </header>
+  <main class="container">
+    <h1>Treasury Visibility Without Guesswork</h1>
+    <p>Inspect cash positions across connected business accounts with auditable exports.</p>
+    <div class="action-bar">
+      <button id="toggle-summary" class="primary-btn" type="button">Show Audit Note</button>
+    </div>
+    <p id="audit-note" hidden>Export logs retained for 90 days.</p>
+    <section class="feature-grid">
+      <article class="card"><h2>Real-Time Balances</h2><p>Live account snapshots.</p></article>
+      <article class="card"><h2>Policy Controls</h2><p>Approval thresholds enforced.</p></article>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

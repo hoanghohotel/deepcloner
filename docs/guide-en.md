@@ -160,3 +160,21 @@ python scripts/adaptive_ui.py snapshots.json --out out/multi-device
 python scripts/i18n_scaffold.py --out my-app --source-locale fr --default-locale fr --target-locales ja,ar
 ```
 
+
+## v2.0.0 — Next Generation Core, MCP Server & Deep JS AST
+
+DeepCloner v2.0.0 introduces a local-first SQLite core (`.deepcloner/core.sqlite`), atomic evidence-enforced 17-stage workflow gates, SHA-256 content-addressed artifact blobs, a unified CLI (`scripts/deepcloner_cli.py`), a concurrent `stdio` JSON-RPC 2.0 MCP server (`scripts/mcp_server.py`) with `notifications/cancelled` process termination and `notifications/progress`, progressive `hot-cold` tool discovery (`discover_tools`), pinned `@babel/parser@8.1.5` zero-execution JS AST/alias/source-map tracing (`scripts/js_ast_engine.py`), DNS-rebinding-pinned discovery & Playwright outbound SSRF guards, optional `rea-agents@7.0.0` integration (`scripts/rea_provider.py`), fail-closed multi-archetype independent benchmarks (`benchmark/independent_benchmark.py --mode release`), immutable snapshot diffs, and measured token-budget optimization (`ESTIMATED_JSON_BYTES_PER_TOKEN = 3`).
+
+```bash
+# Install skills + local MCP configs across supported project hosts
+python universal_installer.py install --platform claude,codex,cursor,gemini --project . --mcp
+python universal_installer.py mcp-doctor --platform claude,codex,cursor,gemini --project .
+
+# Unified CLI & Token Benchmark
+python scripts/deepcloner_cli.py assess-access --json '{"target_url":"https://example.com/"}'
+python scripts/deepcloner_cli.py mcp-doctor --profile hot-cold
+python benchmark/run_token_benchmark.py
+python benchmark/independent_benchmark.py --mode release
+```
+
+See [MCP_TOOLS.md](../MCP_TOOLS.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md), [SECURITY_REPORT.md](../SECURITY_REPORT.md), and [AUDIT_REMEDIATION.md](../AUDIT_REMEDIATION.md).

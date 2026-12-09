@@ -25,5 +25,9 @@ profiles/
 captures/
 evidence/
 reviewed-capture.json
+benchmark/results/independent/artifacts/
+benchmark/results/independent/reconstructed_site/
+benchmark/results/independent/recon_*/
+benchmark/results/independent/negative_control_broken/
 .DS_Store
 Thumbs.db

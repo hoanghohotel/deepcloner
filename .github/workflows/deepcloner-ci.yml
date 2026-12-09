@@ -26,7 +26,11 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install Pillow==11.1.0
+      - name: Install pinned Babel AST parser from lockfile (dev-only for JS/TS AST tests)
+        run: npm ci --ignore-scripts
       - run: python -m unittest discover -s tests -v
+      - name: Verify DeepCloner stdio MCP Server Doctor
+        run: python scripts/deepcloner_cli.py mcp-doctor --profile hot-cold
       - name: Check JavaScript syntax
         run: |
           for f in scripts/*.mjs extension/*.js; do node --check "$f" || exit 1; done
@@ -71,12 +75,18 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
       - run: python -m pip install Pillow==11.1.0 playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
-      - name: Run skill generalization suite (Playwright required)
+      - run: npm ci --ignore-scripts
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - name: Run skill generalization & independent reconstruction benchmark (fail-closed release mode)
         env:
           REQUIRE_PLAYWRIGHT: '1'
-        run: python -m unittest tests/test_skill_generalization.py -v
+        run: |
+          python -m unittest tests/test_skill_generalization.py tests/test_independent_benchmark.py -v
+          python benchmark/independent_benchmark.py --mode release --out-dir "$RUNNER_TEMP/ind-bench"
   fixture-accessibility:
     name: Local Fixture Accessibility (axe-core)
     runs-on: ubuntu-24.04
@@ -187,11 +197,11 @@ jobs:
           retention-days: 7
   installer-platforms:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [ubuntu-24.04, windows-2025, macos-15-intel]
     env:
       PYTHONUTF8: '1'
     steps:
@@ -257,9 +267,31 @@ jobs:
             ${{ runner.temp }}/dist/validation-report.json
           if-no-files-found: error
           retention-days: 14
+  rea-integration:
+    name: Real REA Provider Integration (rea-agents@7.0.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - run: python -m pip install Pillow==11.1.0
+      - run: npm ci --ignore-scripts
+      - name: Install pinned rea-agents CLI
+        run: npm install --global rea-agents@7.0.0 --ignore-scripts
+      - name: Run strict real-REA integration & Babel AST tests (fails if REA unavailable)
+        env:
+          REQUIRE_REAL_REA: '1'
+        run: python -m unittest tests/test_js_ast_and_rea_provider.py -v
   quality-gate:
     if: ${{ always() }}
-    needs: [core, browser-fixture, skill-generalization, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension, distribution-packages]
+    needs: [core, browser-fixture, skill-generalization, fixture-accessibility, fixture-lighthouse, installer-platforms, native-extension, distribution-packages, rea-integration]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed
@@ -272,4 +304,5 @@ jobs:
           INSTALLER: ${{ needs.installer-platforms.result }}
           NATIVE: ${{ needs.native-extension.result }}
           DIST: ${{ needs.distribution-packages.result }}
-        run: test "$CORE" = success && test "$BROWSER" = success && test "$SKILL_GEN" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success && test "$DIST" = success
+          REA: ${{ needs.rea-integration.result }}
+        run: test "$CORE" = success && test "$BROWSER" = success && test "$SKILL_GEN" = success && test "$A11Y" = success && test "$LHCI" = success && test "$INSTALLER" = success && test "$NATIVE" = success && test "$DIST" = success && test "$REA" = success

@@ -2,7 +2,7 @@ name: DeepCloner Security QA
 
 on:
   push:
-    branches: [master, main, 'feature/**']
+    branches: [master, main, 'feature/**', 'feat/**']
   pull_request:
   workflow_dispatch:
 
