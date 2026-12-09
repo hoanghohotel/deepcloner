@@ -38,11 +38,20 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import os
-          log = Path(os.environ["RUNNER_TEMP"]) / "independent-qa" / "tests.log"
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "independent-qa"
+          parts = []
+          st = out_dir / "status.txt"
+          if st.is_file():
+              parts.append("STATUS: " + st.read_text(encoding="utf-8", errors="replace").strip())
+          log = out_dir / "tests.log"
           if log.is_file():
-              tail = "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-80:])
-              escaped = tail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-              print(f"::error title=Independent QA tail::{escaped}")
+              txt = log.read_text(encoding="utf-8", errors="replace")
+              idx = txt.find("======================================================================")
+              snippet = txt[idx:] if idx != -1 else txt[-3200:]
+              parts.append(snippet[-3400:])
+          msg = "\n".join(parts)
+          escaped = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error title=Independent QA failure::{escaped}")
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: ${{ !cancelled() }}
