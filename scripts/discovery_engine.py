@@ -495,42 +495,68 @@ def _pinned_http_bytes_fetch(
     timeout: float = 12.0,
 ) -> tuple[int, dict[str, str], bytes]:
     """Single-DNS-lookup pinned HTTP/HTTPS fetch returning raw bytes + headers for browser route fulfillment."""
-    from urllib.error import HTTPError
+    import http.client
+    import ssl
 
     cur_url = str(raw_url)
     cur_method = method.upper()
     cur_body = body_bytes
-    for hop in range(6):
+    for _hop in range(6):
         ok, reason, pinned_ip = resolve_and_pin_url(cur_url, allow_loopback=allow_loopback, resolve_dns=True, allow_ws=False)
         if not ok or not pinned_ip:
             raise PermissionError(f"ssrf_blocked:{reason}")
+        ip_obj = ipaddress.ip_address(pinned_ip)
+        ok_ip, reason_ip = _check_ip_allowed(ip_obj, allow_loopback=allow_loopback)
+        if not ok_ip:
+            raise PermissionError(f"ssrf_blocked:{reason_ip}")
+        pinned_addr = str(ip_obj)
         u = urlsplit(cur_url)
-        opener = _build_pinned_opener(pinned_ip, u.hostname or "", u.netloc)
-        req_hdrs = {k: v for k, v in (headers or {}).items() if k.lower() not in ("host", "content-length")}
+        scheme = "https" if u.scheme.lower() == "https" else "http"
+        port = int(u.port or (443 if scheme == "https" else 80))
+        orig_host = u.hostname or ""
+        req_path = u.path if u.path.startswith("/") else (f"/{u.path}" if u.path else "/")
+        req_target = f"{req_path}?{u.query}" if u.query else req_path
+        if any(c in req_target for c in ("\r", "\n", "\x00")):
+            raise PermissionError("ssrf_blocked:invalid_request_target")
+        req_hdrs = {
+            k: v
+            for k, v in (headers or {}).items()
+            if k.lower() not in ("host", "content-length", "connection", "proxy-connection")
+        }
         req_hdrs["Host"] = u.netloc
-        safe_req_url = _build_pinned_request_url(cur_url, pinned_ip, allow_loopback=allow_loopback)
-        req = Request(
-            safe_req_url,
-            data=(cur_body if cur_method not in ("GET", "HEAD") else None),
-            headers=req_hdrs,
-            method=cur_method,
+        req_hdrs["Connection"] = "close"
+
+        pinned_http_cls, pinned_https_cls = _make_pinned_conn_classes(pinned_addr, orig_host)
+        conn: http.client.HTTPConnection = (
+            pinned_https_cls(pinned_addr, port=port, timeout=timeout, context=ssl.create_default_context())
+            if scheme == "https"
+            else pinned_http_cls(pinned_addr, port=port, timeout=timeout)
         )
         try:
-            with opener.open(req, timeout=timeout) as resp:
-                raw = resp.read(8 * 1024 * 1024)
-                out_hdrs = {k: v for k, v in resp.headers.items() if k.lower() not in ("transfer-encoding", "content-encoding")}
-                return int(resp.status), out_hdrs, raw
-        except HTTPError as exc:
-            if exc.code in (301, 302, 303, 307, 308):
-                loc = exc.headers.get("Location") if exc.headers else None
+            conn.request(
+                cur_method,
+                req_target,
+                body=(cur_body if cur_method not in ("GET", "HEAD") else None),
+                headers=req_hdrs,
+            )
+            resp = conn.getresponse()
+            raw = resp.read(8 * 1024 * 1024)
+            out_hdrs = {
+                k: v
+                for k, v in resp.getheaders()
+                if k.lower() not in ("transfer-encoding", "content-encoding")
+            }
+            if resp.status in (301, 302, 303, 307, 308):
+                loc = resp.getheader("Location")
                 if loc:
                     cur_url = urljoin(cur_url, loc)
-                    if exc.code in (301, 302, 303):
+                    if resp.status in (301, 302, 303):
                         cur_method = "GET"
                         cur_body = None
                     continue
-            out_hdrs = {k: v for k, v in (exc.headers.items() if exc.headers else []) if k.lower() not in ("transfer-encoding", "content-encoding")}
-            return int(exc.code), out_hdrs, exc.read(1024 * 1024)
+            return int(resp.status), out_hdrs, raw
+        finally:
+            conn.close()
     raise PermissionError("blocked_too_many_redirects")
 
 
@@ -556,9 +582,16 @@ class SsrfValidatingProxy:
                 host_port = self.path
                 if ":" in host_port and not host_port.endswith("]"):
                     host, port_s = host_port.rsplit(":", 1)
-                    port = int(port_s)
+                    try:
+                        port = int(port_s)
+                    except ValueError:
+                        self.send_error(400, "Invalid CONNECT target")
+                        return
                 else:
                     host, port = host_port, 443
+                if port < 1 or port > 65535:
+                    self.send_error(400, "Invalid CONNECT port")
+                    return
                 ok, reason, pinned_ip = resolve_and_pin_host(host, port, allow_loopback=proxy_ref.allow_loopback, resolve_dns=True)
                 if not ok or not pinned_ip:
                     proxy_ref.blocked_events.append({"kind": "proxy_connect_or_ws", "url": host_port, "reason": reason})
@@ -783,15 +816,10 @@ def install_playwright_outbound_guard(context: Any, *, allow_loopback: bool = Fa
     return blocked
 
 
-def _build_pinned_opener(pinned_ip: str, orig_host: str, orig_netloc: str) -> Any:
-    """Build a non-redirecting urllib opener that connects strictly to `pinned_ip` without re-resolving DNS."""
+def _make_pinned_conn_classes(pinned_ip: str, orig_host: str) -> tuple[type[Any], type[Any]]:
+    """Create HTTPConnection/HTTPSConnection subclasses pinned strictly to `pinned_ip` with SNI `orig_host`."""
     import http.client
     import socket
-    from urllib.request import HTTPRedirectHandler, HTTPHandler, HTTPSHandler, build_opener
-
-    class _NoRedirect(HTTPRedirectHandler):
-        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
-            return None
 
     class _PinnedHTTPConn(http.client.HTTPConnection):
         def connect(self) -> None:
@@ -801,6 +829,19 @@ def _build_pinned_opener(pinned_ip: str, orig_host: str, orig_netloc: str) -> An
         def connect(self) -> None:
             raw_sock = socket.create_connection((pinned_ip, self.port), self.timeout, self.source_address)
             self.sock = self._context.wrap_socket(raw_sock, server_hostname=orig_host)
+
+    return _PinnedHTTPConn, _PinnedHTTPSConn
+
+
+def _build_pinned_opener(pinned_ip: str, orig_host: str, orig_netloc: str) -> Any:
+    """Build a non-redirecting urllib opener that connects strictly to `pinned_ip` without re-resolving DNS."""
+    from urllib.request import HTTPRedirectHandler, HTTPHandler, HTTPSHandler, build_opener
+
+    class _NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
+            return None
+
+    _PinnedHTTPConn, _PinnedHTTPSConn = _make_pinned_conn_classes(pinned_ip, orig_host)
 
     class _PinnedHTTPHandler(HTTPHandler):
         def http_open(self, req: Any) -> Any:
@@ -817,9 +858,9 @@ def _default_http_fetcher(url: str, timeout: float = 8.0, allowed_origins: set[s
     from urllib.error import HTTPError
 
     origins = allowed_origins or {_origin_of(url)}
-    allow_loop = any(
-        (urlsplit(o).hostname or "").lower() in {"127.0.0.1", "localhost", "::1"}
-        for o in origins
+    allow_loop = bool(
+        allowed_origins
+        and any((urlsplit(o).hostname or "").lower() in {"127.0.0.1", "localhost", "::1"} for o in allowed_origins)
     )
     current_url = url
     for _hop in range(6):

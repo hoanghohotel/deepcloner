@@ -348,6 +348,221 @@ class TokenOptimizationAndSecurityTests(unittest.TestCase):
                 disp.dispatch("capture_browser", {"session_id": sid, "capture_path": "../outside.json"})
             self.assertEqual(ctx2.exception.tag, ErrorTag.INTEGRITY_ERROR)
 
+    def test_zero_upstream_socket_ssrf_http_https_redirect_rebinding_connect_and_ws(self) -> None:
+        import http.server
+        import socket
+        import socketserver
+        import ssl
+        import subprocess
+        import threading
+        from unittest import mock
+
+        sink_hits: list[bytes] = []
+
+        class _TcpSinkHandler(socketserver.BaseRequestHandler):
+            def handle(self) -> None:
+                try:
+                    self.request.settimeout(1.0)
+                    sink_hits.append(self.request.recv(512))
+                except OSError:
+                    sink_hits.append(b"<err>")
+
+        class _TcpSinkServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+            block_on_close = False
+
+        class _RedirectHandler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:  # noqa: N802
+                target = f"http://127.0.0.1:{sink_port}/secret" if "http-hop" in self.path else f"https://127.0.0.1:{sink_port}/secret"
+                self.send_response(302)
+                self.send_header("Location", target)
+                self.end_headers()
+
+            def log_message(self, format: str, *args) -> None:  # noqa: A002
+                return
+
+        class _QuietHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+            block_on_close = False
+
+        sink_srv = _TcpSinkServer(("127.0.0.1", 0), _TcpSinkHandler)
+        sink_port = sink_srv.server_address[1]
+        sink_thread = threading.Thread(target=sink_srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+        sink_thread.start()
+
+        redir_srv = _QuietHTTPServer(("127.0.0.1", 0), _RedirectHandler)
+        redir_port = redir_srv.server_port
+        redir_thread = threading.Thread(target=redir_srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+        redir_thread.start()
+
+        ext_proxy = discovery_engine.SsrfValidatingProxy(allow_loopback=False)
+        ext_proxy_port = ext_proxy._srv.server_port
+        try:
+            # 1. Blocked HTTP, HTTPS, and WebSocket URLs must reject BEFORE any socket connection reaches sink_srv
+            for url_str in (
+                f"http://127.0.0.1:{sink_port}/steal",
+                f"https://127.0.0.1:{sink_port}/steal",
+                f"http://2130706433:{sink_port}/steal",
+                f"https://0177.0.0.1:{sink_port}/steal",
+                f"http://[::ffff:127.0.0.1]:{sink_port}/steal",
+                f"http://[64:ff9b::127.0.0.1]:{sink_port}/steal",
+            ):
+                with self.assertRaises(PermissionError):
+                    discovery_engine._pinned_http_bytes_fetch(url_str, allow_loopback=False)
+                res_fetch = discovery_engine._default_http_fetcher(url_str)
+                self.assertEqual(res_fetch["status"], 403)
+                self.assertIn("ssrf_blocked", res_fetch["blockedReason"])
+
+            for ws_url in (
+                f"ws://127.0.0.1:{sink_port}/ws",
+                f"wss://127.0.0.1:{sink_port}/wss",
+                f"wss://[64:ff9b::127.0.0.1]:{sink_port}/wss",
+            ):
+                ok_ws, _ = discovery_engine.validate_outbound_url(ws_url, allow_loopback=False, allow_ws=True)
+                self.assertFalse(ok_ws)
+
+            # 2. HTTP proxy requests + CONNECT tunnels (HTTP/HTTPS/WS/abnormal ports) must never connect upstream when blocked
+            for raw_req in (
+                f"GET http://127.0.0.1:{sink_port}/proxy HTTP/1.1\r\nHost: 127.0.0.1:{sink_port}\r\n\r\n".encode(),
+                f"CONNECT 127.0.0.1:{sink_port} HTTP/1.1\r\nHost: 127.0.0.1:{sink_port}\r\n\r\n".encode(),
+                f"CONNECT [::ffff:127.0.0.1]:{sink_port} HTTP/1.1\r\nHost: x\r\n\r\n".encode(),
+                b"CONNECT 127.0.0.1:99999 HTTP/1.1\r\nHost: x\r\n\r\n",
+                b"CONNECT 127.0.0.1:notaport HTTP/1.1\r\nHost: x\r\n\r\n",
+            ):
+                with socket.create_connection(("127.0.0.1", ext_proxy_port), timeout=5) as sock:
+                    sock.sendall(raw_req)
+                    status_line = sock.recv(256).decode("utf-8", errors="replace")
+                    self.assertTrue(
+                        status_line.startswith(("HTTP/1.0 403", "HTTP/1.1 403", "HTTP/1.0 400", "HTTP/1.1 400")),
+                        f"Unexpected proxy status for {raw_req!r}: {status_line!r}",
+                    )
+
+            # 3. Redirects from public-DNS alias -> blocked HTTP/HTTPS loopback must fail BEFORE connecting to sink_port
+            class _FakeSocket:
+                def __init__(self, target_host: str, target_port: int):
+                    self.target_host = target_host
+                    self.target_port = target_port
+
+                def sendall(self, data: bytes) -> None:
+                    return None
+
+                def close(self) -> None:
+                    return None
+
+            seen_pinned_targets: list[tuple[str, int]] = []
+            seen_sni_hosts: list[str] = []
+
+            class _FakeHTTPResp:
+                def __init__(self, status: int, hdrs: list[tuple[str, str]], body: bytes):
+                    self.status = status
+                    self._hdrs = hdrs
+                    self._body = body
+
+                def read(self, n: int = -1) -> bytes:
+                    return self._body[:n] if n >= 0 else self._body
+
+                def getheaders(self) -> list[tuple[str, str]]:
+                    return self._hdrs
+
+                def getheader(self, name: str, default=None):
+                    for k, v in self._hdrs:
+                        if k.lower() == name.lower():
+                            return v
+                    return default
+
+            def fake_create_conn(addr, timeout=None, source_address=None):
+                seen_pinned_targets.append((addr[0], int(addr[1])))
+                return _FakeSocket(addr[0], int(addr[1]))
+
+            class _FakeSSLContext:
+                def wrap_socket(self, sock, server_hostname=None):
+                    seen_sni_hosts.append(str(server_hostname))
+                    return sock
+
+            # 3a. Simulate DNS rebinding during HTTPS + redirect to blocked 127.0.0.1 sink
+            rebind_calls = 0
+
+            def rebind_getaddrinfo(host, port, *args, **kwargs):
+                nonlocal rebind_calls
+                rebind_calls += 1
+                if rebind_calls == 1:
+                    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))]
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))]
+
+            with (
+                mock.patch("socket.getaddrinfo", side_effect=rebind_getaddrinfo),
+                mock.patch("socket.create_connection", side_effect=fake_create_conn),
+                mock.patch.object(ssl, "create_default_context", return_value=_FakeSSLContext()),
+                mock.patch(
+                    "http.client.HTTPSConnection.getresponse",
+                    return_value=_FakeHTTPResp(302, [("Location", f"https://127.0.0.1:{sink_port}/ssrf")], b""),
+                ),
+                mock.patch("http.client.HTTPSConnection.close", return_value=None),
+            ):
+                with self.assertRaises(PermissionError) as ctx_redir:
+                    discovery_engine._pinned_http_bytes_fetch("https://rebind.example/start", allow_loopback=False)
+            self.assertIn("ssrf_blocked", str(ctx_redir.exception))
+            self.assertEqual(seen_pinned_targets, [("93.184.216.34", 443)])
+            self.assertEqual(seen_sni_hosts, ["rebind.example"])
+
+            # 3b. Cross-origin redirect in _default_http_fetcher from loopback server -> loopback sink must block without connecting
+            res_cross_http = discovery_engine._default_http_fetcher(
+                f"http://127.0.0.1:{redir_port}/http-hop",
+                allowed_origins={f"http://127.0.0.1:{redir_port}"},
+            )
+            self.assertIn("blocked_cross_origin_redirect", res_cross_http.get("blockedReason", ""))
+            res_cross_https = discovery_engine._default_http_fetcher(
+                f"http://127.0.0.1:{redir_port}/https-hop",
+                allowed_origins={f"http://127.0.0.1:{redir_port}"},
+            )
+            self.assertIn("blocked_cross_origin_redirect", res_cross_https.get("blockedReason", ""))
+
+            # 4. Node outbound_guard.mjs: pinnedHttpFetch + startSsrfValidatingProxy CONNECT/HTTP block without connecting upstream
+            node_out = subprocess.run(
+                [
+                    "node",
+                    "--input-type=module",
+                    "-e",
+                    (
+                        "import http from 'node:http'; import net from 'node:net';"
+                        "import { pinnedHttpFetch, startSsrfValidatingProxy } from './scripts/outbound_guard.mjs';"
+                        f"const redirUrl = 'http://127.0.0.1:{redir_port}/http-hop';"
+                        "let threw = false;"
+                        "try { await pinnedHttpFetch(redirUrl, { allowLoopback: false }); } catch { threw = true; }"
+                        "if (!threw) throw new Error('Expected pinnedHttpFetch to block loopback/redirect');"
+                        "const px = await startSsrfValidatingProxy({ allowLoopback: false });"
+                        "const httpCode = await new Promise((resolve, reject) => {"
+                        "  const s = net.connect({ host: '127.0.0.1', port: px.port }, () => {"
+                        f"    s.write('GET http://127.0.0.1:{sink_port}/x HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\n\\r\\n');"
+                        "  });"
+                        "  s.once('data', (d) => { resolve(d.toString('utf8')); s.destroy(); });"
+                        "  s.once('error', reject);"
+                        "});"
+                        "if (!httpCode.startsWith('HTTP/1.1 403')) throw new Error('Expected proxy HTTP 403: ' + httpCode);"
+                        "await px.close();"
+                        "console.log('NODE_ZERO_SOCKET_OK');"
+                    ),
+                ],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("NODE_ZERO_SOCKET_OK", node_out.stdout)
+
+            # Confirm ZERO TCP connections ever reached the protected sink socket across ALL checks
+            self.assertEqual(sink_hits, [], f"Blocked SSRF path contacted upstream sink socket: {sink_hits!r}")
+        finally:
+            ext_proxy.close()
+            redir_srv.shutdown()
+            redir_srv.server_close()
+            sink_srv.shutdown()
+            sink_srv.server_close()
+            redir_thread.join(timeout=2.0)
+            sink_thread.join(timeout=2.0)
+
     def test_live_browser_playwright_ssrf_redirects_websocket_and_service_worker_blocked(self) -> None:
         try:
             from playwright.sync_api import sync_playwright
